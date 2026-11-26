@@ -10,7 +10,6 @@ export const compressionMiddleware = (options = {}) => {
   const level = options.level !== undefined ? options.level : 6; // Optimal compression/CPU trade-off
 
   return (req, res, next) => {
-    // Check if client accepts compression
     const acceptEncoding = req.headers['accept-encoding'] || '';
     if (!acceptEncoding.includes('gzip') && !acceptEncoding.includes('deflate')) {
       return next();
@@ -20,9 +19,18 @@ export const compressionMiddleware = (options = {}) => {
     const originalJson = res.json.bind(res);
     const originalSend = res.send.bind(res);
 
+    const restoreMethods = () => {
+      res.json = originalJson;
+      res.send = originalSend;
+    };
+
     const compressAndSend = (data, isJson = false) => {
+      restoreMethods();
+
       let bodyBuffer;
-      if (Buffer.isBuffer(data)) {
+      if (data === undefined || data === null) {
+        return isJson ? originalJson(data) : originalSend(data);
+      } else if (Buffer.isBuffer(data)) {
         bodyBuffer = data;
       } else if (typeof data === 'object') {
         bodyBuffer = Buffer.from(JSON.stringify(data));
@@ -32,33 +40,32 @@ export const compressionMiddleware = (options = {}) => {
 
       // Skip compression for small payloads
       if (bodyBuffer.length < threshold) {
-        if (isJson) {
-          res.setHeader('Content-Type', 'application/json');
-        }
-        return originalSend(data);
+        return isJson ? originalJson(data) : originalSend(data);
       }
 
       // Compress asynchronously
       const compressFn = useGzip ? zlib.gzip : zlib.deflate;
       compressFn(bodyBuffer, { level }, (err, compressed) => {
-        if (err) {
-          console.error('[Compression Error]:', err.message);
-          return originalSend(data);
+        if (err || res.headersSent) {
+          if (err) console.error('[Compression Error]:', err.message);
+          return !res.headersSent ? (isJson ? originalJson(data) : originalSend(data)) : undefined;
         }
 
         res.setHeader('Vary', 'Accept-Encoding');
         res.setHeader('Content-Encoding', useGzip ? 'gzip' : 'deflate');
         if (isJson) {
-          res.setHeader('Content-Type', 'application/json');
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
         }
         res.setHeader('Content-Length', compressed.length);
         res.end(compressed);
       });
+
+      return res;
     };
 
     res.json = (data) => compressAndSend(data, true);
     res.send = (data) => {
-      if (typeof data === 'object' && !Buffer.isBuffer(data)) {
+      if (typeof data === 'object' && data !== null && !Buffer.isBuffer(data)) {
         return compressAndSend(data, true);
       }
       return compressAndSend(data, false);

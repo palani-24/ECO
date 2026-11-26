@@ -6,7 +6,7 @@ import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import connectDB from './config/db.js';
+import connectDB, { getDBStatus } from './config/db.js';
 import { initSocket } from './config/socket.js';
 import { compressionMiddleware } from './middleware/compression.js';
 
@@ -25,11 +25,13 @@ import { startMorningWasteScheduler } from './services/morningScheduler.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Load Env
+// Load Env (works both locally and in serverless contexts)
 dotenv.config({ path: path.join(__dirname, '.env') });
 
-// Connect DB
-connectDB();
+// Warm up DB connection in background without crashing unhandled
+connectDB().catch((err) => {
+  console.warn('Initial DB connection warning:', err.message);
+});
 
 const app = express();
 const server = http.createServer(app);
@@ -72,6 +74,43 @@ const limiter = rateLimit({
 });
 app.use('/api/', limiter);
 
+// Database Healthcheck Endpoint (verifies live MongoDB connection to ecoreward)
+app.get(['/api/health', '/api'], async (req, res) => {
+  try {
+    await connectDB();
+    const db = getDBStatus();
+    return res.status(db.connected ? 200 : 503).json({
+      success: db.connected,
+      message: db.connected ? 'EcoReward API & MongoDB connected' : 'Database not connected',
+      database: db.dbName,
+      dbStatus: db,
+      timestamp: new Date()
+    });
+  } catch (err) {
+    return res.status(503).json({
+      success: false,
+      message: 'Database connection failed',
+      error: err.message,
+      dbStatus: getDBStatus(),
+      timestamp: new Date()
+    });
+  }
+});
+
+// Ensure DB connection is ready before handling API requests (important for serverless cold starts)
+app.use('/api', async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    res.status(503).json({
+      success: false,
+      message: 'Database connection unavailable. Please check MONGODB_URI configuration.',
+      error: err.message
+    });
+  }
+});
+
 // API Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/user', userRoutes);
@@ -109,7 +148,7 @@ app.use((err, req, res, next) => {
 });
 
 const PORT = process.env.PORT || 5000;
-if (process.env.NODE_ENV !== 'test') {
+if (process.env.NODE_ENV !== 'test' && !process.env.VERCEL) {
   server.listen(PORT, () => {
     console.log(`🚀 Server & WebSockets running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
     // Start automated 6:00 AM IST daily morning waste alert scheduler

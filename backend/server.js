@@ -1,6 +1,6 @@
+import './config/env.js';
 import http from 'http';
 import express from 'express';
-import dotenv from 'dotenv';
 import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
@@ -9,6 +9,7 @@ import { fileURLToPath } from 'url';
 import connectDB, { getDBStatus } from './config/db.js';
 import { initSocket } from './config/socket.js';
 import { compressionMiddleware } from './middleware/compression.js';
+import { sanitizeNoSQL, authLimiter } from './middleware/security.js';
 
 // Route Imports
 import authRoutes from './routes/authRoutes.js';
@@ -24,9 +25,6 @@ import { startMorningWasteScheduler } from './services/morningScheduler.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-
-// Load Env (works both locally and in serverless contexts)
-dotenv.config({ path: path.join(__dirname, '.env') });
 
 // Warm up DB connection in background without crashing unhandled
 connectDB().catch((err) => {
@@ -65,6 +63,9 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads'), {
 // Body parser with 50mb limit for profile image uploads
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
+
+// Strip MongoDB operator keys ($..., .) from request body, query, params
+app.use(sanitizeNoSQL);
 
 // Rate Limiting (Prevent abuse)
 const limiter = rateLimit({
@@ -112,7 +113,7 @@ app.use('/api', async (req, res, next) => {
 });
 
 // API Routes
-app.use('/api/auth', authRoutes);
+app.use('/api/auth', authLimiter, authRoutes);
 app.use('/api/user', userRoutes);
 app.use('/api/driver', driverRoutes);
 app.use('/api/admin', adminRoutes);

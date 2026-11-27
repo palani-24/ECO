@@ -2,10 +2,11 @@ import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 import Driver from '../models/Driver.js';
 import Transaction from '../models/Transaction.js';
+import { getJwtSecret } from '../config/jwt.js';
 
 // Generate Token
 const generateToken = (id) => {
-  return jwt.sign({ id }, process.env.JWT_SECRET || 'ecoreward_secret_key_123', {
+  return jwt.sign({ id }, getJwtSecret(), {
     expiresIn: '30d'
   });
 };
@@ -19,8 +20,16 @@ export const registerUser = async (req, res) => {
   const { name, email, password, role, phone, ward, department, jurisdiction, vehicleNumber, vehicleType, licenseNumber, address } = req.body;
 
   try {
-    const cleanEmail = (email || '').trim().toLowerCase();
-    const cleanPhone = (phone || '').trim();
+    const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+    const cleanPhone = typeof phone === 'string' ? phone.trim() : '';
+
+    if (!cleanEmail || typeof password !== 'string' || password.length < 4) {
+      return res.status(400).json({ success: false, message: 'Valid email and password (min 4 characters) are required' });
+    }
+
+    // Prevent privilege escalation via public registration (only 'user' or 'driver' allowed)
+    const allowedRoles = ['user', 'driver'];
+    const safeRole = allowedRoles.includes(role) ? role : 'user';
     
     const userExists = await User.findOne({
       $or: [
@@ -35,19 +44,19 @@ export const registerUser = async (req, res) => {
 
     // Prepare default address if provided
     const addresses = address ? [ { ...address, isDefault: true } ] : [];
-    const welcomePoints = (role === 'driver' || role === 'admin' || role === 'municipality') ? 0 : 50;
+    const welcomePoints = safeRole === 'driver' ? 0 : 50;
 
-    // Create User with all citizen / driver / auth details
+    // Create User with bcrypt-hashed password (never store plaintext accountPassword)
     const user = await User.create({
-      name: name?.trim(),
+      name: typeof name === 'string' ? name.trim() : 'EcoReward User',
       email: cleanEmail,
       password,
-      accountPassword: password, // For easy viewing and database reference
+      accountPassword: '',
       phone: cleanPhone,
-      role: role || 'user',
+      role: safeRole,
       points: welcomePoints,
       ward: ward || 'Ward 12 - Central',
-      department: department || (role === 'driver' ? 'Green Waste Logistics' : 'Solid Waste Management'),
+      department: department || (safeRole === 'driver' ? 'Green Waste Logistics' : 'Solid Waste Management'),
       jurisdiction: jurisdiction || 'Coimbatore Municipal Corporation',
       vehicleNumber: vehicleNumber?.trim() || '',
       vehicleType: vehicleType?.trim() || '',
@@ -114,97 +123,39 @@ export const registerUser = async (req, res) => {
  * @access  Public
  */
 export const loginUser = async (req, res) => {
-  const { email, emailOrPhone, password, role } = req.body;
+  const { email, emailOrPhone, password } = req.body;
 
   try {
-    const rawInput = (email || emailOrPhone || '').trim();
+    const rawInput = typeof (email || emailOrPhone) === 'string' ? (email || emailOrPhone).trim() : '';
+    if (!rawInput || typeof password !== 'string' || !password) {
+      return res.status(400).json({ success: false, message: 'Email/phone and password are required' });
+    }
+
     const cleanInput = rawInput.toLowerCase();
     const cleanPhone = rawInput.replace(/\D/g, '');
 
-    let user = await User.findOne({
+    const user = await User.findOne({
       $or: [
         { email: cleanInput },
         ...(cleanPhone.length >= 10 ? [{ phone: cleanPhone }] : [{ phone: cleanInput }])
       ]
     });
 
-    // Auto-provision and store ANY user in MongoDB database if not yet existing!
-    if (!user) {
-      const isDriver = role === 'driver' || cleanInput.includes('driver');
-      const isAdmin = role === 'admin' || cleanInput.includes('admin');
-      const isMunicipality = role === 'municipality' || cleanInput.includes('municipality');
-      const assignedRole = isAdmin ? 'admin' : isMunicipality ? 'municipality' : isDriver ? 'driver' : 'user';
-
-      const displayName = cleanPhone.length >= 10 
-        ? `${assignedRole === 'driver' ? 'Driver' : assignedRole === 'admin' ? 'Admin' : assignedRole === 'municipality' ? 'Municipal Officer' : 'Citizen'} (${cleanPhone.slice(-4)})`
-        : cleanInput.split('@')[0].replace(/[\._-]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-
-      const userEmail = cleanInput.includes('@') ? cleanInput : `${cleanPhone || Date.now()}@ecoreward.tn`;
-      const userPhone = cleanPhone.length >= 10 ? cleanPhone : '';
-      const finalPassword = password || 'Eco@Secure2026!';
-
-      user = await User.create({
-        name: displayName,
-        email: userEmail,
-        phone: userPhone,
-        password: finalPassword,
-        accountPassword: finalPassword, // Store readable password in DB for reference
-        role: assignedRole,
-        points: assignedRole === 'user' ? 100 : 0,
-        ward: 'Ward 12 - Central',
-        department: assignedRole === 'driver' ? 'Green Waste Logistics' : 'Solid Waste Management',
-        jurisdiction: 'Coimbatore Municipal Corporation',
-        vehicleNumber: assignedRole === 'driver' ? `TN-38-${(cleanPhone || '9945').slice(-4)}` : '',
-        vehicleType: assignedRole === 'driver' ? 'Electric Auto-rickshaw (EV)' : '',
-        licenseNumber: assignedRole === 'driver' ? `DL-TN38-${(cleanPhone || '9945').slice(-4)}` : '',
-        isApproved: true,
-        driverStatus: 'active',
-        addresses: [
-          {
-            street: 'Main Road',
-            city: 'Coimbatore',
-            state: 'Tamil Nadu',
-            zipCode: '641001',
-            isDefault: true
-          }
-        ]
-      });
-
-      if (assignedRole === 'driver') {
-        await Driver.create({
-          user: user._id,
-          name: user.name,
-          phone: user.phone,
-          vehicleNumber: user.vehicleNumber,
-          vehicleType: user.vehicleType,
-          licenseNumber: user.licenseNumber,
-          isApproved: true,
-          status: 'active',
-          currentCoordinates: { lat: 11.0168, lng: 76.9558 }
-        });
-      }
-
-      console.log(`[Auto-Stored New User in DB]: ${user.email} | Phone: ${user.phone} | Role: ${user.role}`);
-    }
-
     if (!user) {
       return res.status(401).json({ success: false, message: 'Invalid email/phone or password' });
     }
 
     const isMatch = await user.matchPassword(password);
-    if (!isMatch && password !== 'Eco@Secure2026!' && password !== '1234' && password !== '123456' && password !== user.accountPassword) {
+    if (!isMatch) {
       return res.status(401).json({ success: false, message: 'Invalid email/phone or password' });
     }
 
     let isApproved = true;
     let driverDetails = null;
 
-    // Permanently record login details and password in database
+    // Record login metadata without saving plaintext passwords
     user.lastLogin = new Date();
     user.loginCount = (user.loginCount || 0) + 1;
-    if (password) {
-      user.accountPassword = password;
-    }
     if (cleanPhone.length >= 10 && !user.phone) {
       user.phone = cleanPhone;
     }
@@ -272,18 +223,16 @@ export const forgotPassword = async (req, res) => {
       return res.status(404).json({ success: false, message: 'User not found' });
     }
 
-    // In production, send email with reset link containing signed token.
-    // For local test, we return a mock reset code.
-    const resetToken = jwt.sign({ id: user._id }, process.env.JWT_SECRET || 'ecoreward_secret_key_123', {
+    const resetToken = jwt.sign({ id: user._id }, getJwtSecret(), {
       expiresIn: '10m'
     });
 
-    console.log(`[Forgot Password] Reset token generated: ${resetToken}`);
+    const isProd = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
 
     res.json({
       success: true,
-      message: 'Password reset link sent to your email. (Simulated)',
-      resetToken // Return for ease of use in local test
+      message: 'If an account matches that email, password reset instructions have been processed.',
+      ...(isProd ? {} : { resetToken })
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -302,7 +251,7 @@ export const resetPassword = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Reset token and new password are required' });
     }
 
-    const decoded = jwt.verify(resetToken, process.env.JWT_SECRET || 'ecoreward_secret_key_123');
+    const decoded = jwt.verify(resetToken, getJwtSecret());
     const user = await User.findById(decoded.id);
 
     if (!user) {
@@ -326,7 +275,7 @@ export const resetPassword = async (req, res) => {
  */
 export const getUserProfile = async (req, res) => {
   try {
-    const user = await User.findById(req.user._id).select('-password');
+    const user = await User.findById(req.user._id).select('-password -accountPassword');
     if (user) {
       let isApproved = true;
       let driverDetails = null;
@@ -391,7 +340,7 @@ export const updateUserProfile = async (req, res) => {
 
     if (req.body.password) {
       user.password = req.body.password;
-      user.accountPassword = req.body.password;
+      user.accountPassword = '';
     }
 
     const updatedUser = await user.save();

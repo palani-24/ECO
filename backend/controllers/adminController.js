@@ -7,6 +7,7 @@ import Coupon from '../models/Coupon.js';
 import AdminSettings from '../models/AdminSettings.js';
 import { sendNotification } from '../services/notificationService.js';
 import { emitToUser, emitToRole, broadcastEvent } from '../config/socket.js';
+import { escapeRegex } from '../middleware/security.js';
 
 // Get Admin Analytics Dashboard Metrics
 export const getAdminAnalytics = async (req, res) => {
@@ -118,17 +119,18 @@ export const getAllUsers = async (req, res) => {
       query.role = role;
     }
     if (search) {
+      const safeSearch = escapeRegex(search);
       query.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { email: { $regex: search, $options: 'i' } },
-        { phone: { $regex: search, $options: 'i' } },
-        { ward: { $regex: search, $options: 'i' } },
-        { department: { $regex: search, $options: 'i' } },
-        { jurisdiction: { $regex: search, $options: 'i' } },
-        { vehicleNumber: { $regex: search, $options: 'i' } }
+        { name: { $regex: safeSearch, $options: 'i' } },
+        { email: { $regex: safeSearch, $options: 'i' } },
+        { phone: { $regex: safeSearch, $options: 'i' } },
+        { ward: { $regex: safeSearch, $options: 'i' } },
+        { department: { $regex: safeSearch, $options: 'i' } },
+        { jurisdiction: { $regex: safeSearch, $options: 'i' } },
+        { vehicleNumber: { $regex: safeSearch, $options: 'i' } }
       ];
     }
-    const users = await User.find(query).select('-password').sort({ createdAt: -1 }).lean();
+    const users = await User.find(query).select('-password -accountPassword').sort({ createdAt: -1 }).lean();
     res.json({ success: true, count: users.length, data: users });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -149,12 +151,12 @@ export const createUser = async (req, res) => {
       return res.status(400).json({ success: false, message: 'User with this email already exists' });
     }
 
-    const rawPassword = password || '1234';
+    const rawPassword = password || 'Eco@Secure2026!';
     const user = new User({
       name,
       email,
       password: rawPassword,
-      accountPassword: rawPassword,
+      accountPassword: '',
       phone: phone || '',
       role: role || 'user',
       points: points !== undefined ? Number(points) : (role === 'user' ? 1000 : 0),
@@ -193,7 +195,7 @@ export const createUser = async (req, res) => {
       });
     }
 
-    const sanitizedUser = await User.findById(user._id).select('-password');
+    const sanitizedUser = await User.findById(user._id).select('-password -accountPassword');
     res.status(201).json({ success: true, message: 'User created successfully with all details', data: sanitizedUser });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -242,7 +244,7 @@ export const updateUser = async (req, res) => {
 
     if (password) {
       user.password = password;
-      user.accountPassword = password;
+      user.accountPassword = '';
     }
 
     await user.save();
@@ -262,7 +264,7 @@ export const updateUser = async (req, res) => {
       }
     }
 
-    const updatedUser = await User.findById(user._id).select('-password');
+    const updatedUser = await User.findById(user._id).select('-password -accountPassword');
     res.json({ success: true, message: 'User details updated successfully', data: updatedUser });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -294,7 +296,7 @@ export const deleteUser = async (req, res) => {
 // Get All Drivers with User Details
 export const getAllDrivers = async (req, res) => {
   try {
-    const drivers = await Driver.find({}).populate('user', '-password').sort({ createdAt: -1 }).lean();
+    const drivers = await Driver.find({}).populate('user', '-password -accountPassword').sort({ createdAt: -1 }).lean();
     res.json({ success: true, data: drivers });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });

@@ -279,82 +279,47 @@ const DriverDashboard = () => {
         <DriverLayout>
       <div className={`space-y-6 w-full pb-8 transition-all ${daylightMode ? 'daylight-mode p-3' : ''}`}>
 
-        {/* Executive Pilot Cockpit Glass Banner */}
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-950/90 via-slate-900 to-teal-950/90 border border-emerald-500/30 p-5 sm:p-6 text-white shadow-xl backdrop-blur-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-center space-x-3.5">
-            <div className="relative">
-              <div className="h-12 w-12 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-600 text-slate-950 flex items-center justify-center text-xl flex-shrink-0 shadow-lg shadow-emerald-950/40 border border-emerald-300">
-                <FaTruck />
+        {/* Driver Command Hero */}
+        <div className="page-hero p-5 sm:p-6">
+          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5">
+              <div className="relative shrink-0">
+                <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-xl shadow-lg shadow-emerald-500/20">
+                  <FaTruck />
+                </div>
+                {isOnline && <span className="absolute -top-1 -right-1 h-3.5 w-3.5 bg-emerald-400 rounded-full border-2 border-white dark:border-slate-900 animate-pulse" />}
               </div>
-              {isOnline && (
-                <span className="absolute -top-1 -right-1 h-3.5 w-3.5 bg-emerald-400 rounded-full border-2 border-slate-900 animate-ping"></span>
-              )}
-            </div>
-
-            <div>
-              <div className="flex items-center space-x-2">
-                <h1 className="font-black text-white text-base sm:text-lg tracking-tight">
-                  EV PILOT COCKPIT
-                </h1>
-                <span className="px-2 py-0.5 rounded-full text-[9px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                  HUD v2.4
-                </span>
-              </div>
-              <div className="flex items-center space-x-2 text-xs pt-0.5">
-                <span className={`font-black uppercase tracking-wider text-[11px] ${isOnline ? 'text-emerald-400' : 'text-slate-400'}`}>
-                  {isOnline ? '🟢 Online & Ready' : '🔴 Standby Offline'}
-                </span>
-                <span className="text-slate-500 font-mono text-[11px]">• {driverProfile?.vehicleNumber || 'TN-38-ECO-9945'}</span>
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="section-kicker">EV Pilot Cockpit</span>
+                  <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold border ${isOnline ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20' : 'bg-slate-500/10 text-slate-600 dark:text-slate-300 border-slate-500/20'}`}>
+                    {isOnline ? 'Online & Ready' : 'Standby Offline'}
+                  </span>
+                </div>
+                <h1 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white">Driver Operations Dashboard</h1>
+                <p className="text-sm text-slate-600 dark:text-slate-300">{driverProfile?.vehicleNumber || 'TN-38-ECO-9945'} • {driverProfile?.vehicleType || 'EV Fleet Vehicle'}</p>
               </div>
             </div>
-          </div>
 
-          <div className="flex items-center space-x-2.5 w-full sm:w-auto justify-end">
-            <button 
-              onClick={() => {
-                triggerHaptic(30);
-                setDaylightMode(!daylightMode);
-                addToast(!daylightMode ? '☀️ High-Contrast Daylight Mode Enabled' : 'Standard Cockpit Mode', 'info', 'Cockpit Optics');
-              }}
-              className={`px-3.5 py-2 rounded-xl text-xs font-black flex items-center space-x-1.5 transition cursor-pointer border ${
-                daylightMode 
-                  ? 'bg-amber-400 text-slate-950 border-amber-300 shadow-md shadow-amber-400/30' 
-                  : 'bg-slate-800/80 text-amber-300 border-slate-700 hover:bg-slate-700'
-              }`}
-              title="Toggle High-Contrast Outdoor Daylight Mode"
-            >
-              <FaSun className="h-3.5 w-3.5" />
-              <span>{daylightMode ? 'Sunlight ON' : 'Sunlight Mode'}</span>
-            </button>
-
-            <button 
-              onClick={() => setShowSosModal(true)}
-              className="px-3.5 py-2 bg-rose-600/90 hover:bg-rose-600 text-white font-black rounded-xl text-xs flex items-center space-x-1.5 shadow-sm border border-rose-500/40 transition cursor-pointer"
-            >
-              <FaExclamationTriangle className="h-3 w-3" />
-              <span>SOS Alert</span>
-            </button>
-
-            <button 
-              onClick={toggleOnline}
-              className={`flex items-center space-x-2 px-4 py-2 rounded-xl font-black text-xs transition-all shadow-sm cursor-pointer ${
-                isOnline
-                  ? 'bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 shadow-emerald-500/30 border border-emerald-300'
-                  : 'bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700'
-              }`}
-            >
-              {isOnline ? (
-                <>
-                  <FaToggleOn className="h-4 w-4" />
-                  <span>ONLINE</span>
-                </>
-              ) : (
-                <>
-                  <FaToggleOff className="h-4 w-4" />
-                  <span>OFFLINE</span>
-                </>
-              )}
-            </button>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button 
+                onClick={() => { triggerHaptic(30); setDaylightMode(!daylightMode); addToast(!daylightMode ? '☀️ High-Contrast Daylight Mode Enabled' : 'Standard Cockpit Mode', 'info', 'Cockpit Optics'); }}
+                className={`px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer border ${daylightMode ? 'bg-amber-400 text-slate-950 border-amber-300' : 'bg-white/80 dark:bg-slate-800/70 text-slate-700 dark:text-slate-200 border-slate-200/80 dark:border-slate-700/80 hover:bg-white dark:hover:bg-slate-800'}`}
+              >
+                <FaSun className="h-3.5 w-3.5" />
+                <span>{daylightMode ? 'Sunlight ON' : 'Sunlight'}</span>
+              </button>
+              <button onClick={() => setShowSosModal(true)} className="px-3.5 py-2.5 bg-rose-500/10 hover:bg-rose-500/15 text-rose-600 dark:text-rose-400 font-bold rounded-xl text-xs flex items-center gap-1.5 border border-rose-500/20 transition cursor-pointer">
+                <FaExclamationTriangle className="h-3 w-3" /><span>SOS Alert</span>
+              </button>
+              <button 
+                onClick={toggleOnline}
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-black text-xs transition-all cursor-pointer border ${isOnline ? 'bg-white/80 dark:bg-slate-800/70 border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800' : 'bg-emerald-600 border-emerald-500 text-white hover:bg-emerald-500 shadow-md shadow-emerald-500/20'}`}
+              >
+                {isOnline ? <FaToggleOff className="text-lg" /> : <FaToggleOn className="text-lg" />}
+                <span>{isOnline ? 'Go Offline' : 'Go Online'}</span>
+              </button>
+            </div>
           </div>
         </div>
 

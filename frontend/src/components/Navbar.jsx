@@ -133,8 +133,8 @@ const Navbar = () => {
     <>
       <nav className={`sticky top-0 z-50 ${
         isLandingPage 
-          ? 'bg-white/95 dark:bg-[#0c1524]/95 backdrop-blur-xl border-b border-slate-200/90 dark:border-slate-800/90 text-slate-900 dark:text-white' 
-          : 'bg-gradient-to-r from-emerald-600 via-emerald-600 to-teal-700 text-white shadow-md border-b border-emerald-500/40'
+          ? 'bg-white/80 dark:bg-[#07131f]/80 backdrop-blur-2xl border-b border-slate-200/70 dark:border-slate-800/80 text-slate-900 dark:text-white shadow-[0_1px_0_rgba(255,255,255,0.6)] dark:shadow-none' 
+          : 'bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-900/10 border-b border-emerald-400/20'
       } transition-colors duration-300`}>
         <div className="w-full px-3 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-14">
@@ -163,12 +163,18 @@ const Navbar = () => {
             {/* LANDING PAGE NAVIGATION */}
             {isLandingPage ? (
               <>
-                <div className="hidden md:flex items-center space-x-6 text-xs font-extrabold">
-                  <Link to="/" className="text-slate-800 dark:text-slate-200 hover:text-emerald-500 transition-colors">Home</Link>
-                  <a href="#about" className="text-slate-700 dark:text-slate-300 hover:text-emerald-500 transition-colors">About</a>
-                  <a href="#features" className="text-slate-700 dark:text-slate-300 hover:text-emerald-500 transition-colors">Features</a>
-                  <a href="#how-it-works" className="text-slate-700 dark:text-slate-300 hover:text-emerald-500 transition-colors">How It Works</a>
-                  <a href="#contact" className="text-slate-700 dark:text-slate-300 hover:text-emerald-500 transition-colors">Contact</a>
+                <div className="hidden md:flex items-center gap-1 text-xs font-bold">
+                  {[
+                    { label: 'Home', href: '/', type: 'route' },
+                    { label: 'About', href: '#about', type: 'hash' },
+                    { label: 'Features', href: '#features', type: 'hash' },
+                    { label: 'How It Works', href: '#how-it-works', type: 'hash' },
+                    { label: 'Contact', href: '#contact', type: 'hash' },
+                  ].map((item) => item.type === 'route' ? (
+                    <Link key={item.label} to={item.href} className="px-3 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-500/8 transition-all">{item.label}</Link>
+                  ) : (
+                    <a key={item.label} href={item.href} className="px-3 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-500/8 transition-all">{item.label}</a>
+                  ))}
                 </div>
 
                 <div className="hidden md:flex items-center space-x-3">
@@ -183,18 +189,18 @@ const Navbar = () => {
                   {user ? (
                     <Link 
                       to={getDashboardLink()} 
-                      className="px-4 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-extrabold text-xs shadow transition-all hover:scale-105"
+                      className="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-extrabold text-xs shadow-md shadow-emerald-600/20 hover:shadow-emerald-500/30 hover:-translate-y-0.5 transition-all"
                     >
                       Dashboard
                     </Link>
                   ) : (
-                    <div className="flex items-center space-x-2 text-xs font-extrabold">
-                      <Link to="/login" className="px-3.5 py-1.5 text-slate-800 dark:text-slate-200 hover:text-emerald-600 transition-colors">
+                    <div className="flex items-center gap-2 text-xs font-bold">
+                      <Link to="/login" className="px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-500/8 transition-all">
                         Login
                       </Link>
                       <Link 
                         to="/signup" 
-                        className="px-4 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-extrabold shadow transition-all hover:scale-105"
+                        className="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-extrabold shadow-md shadow-emerald-600/20 hover:shadow-emerald-500/30 hover:-translate-y-0.5 transition-all"
                       >
                         Sign Up
                       </Link>

@@ -131,151 +131,71 @@ const MunicipalityDashboard = () => {
     <UserLayout>
       <div className="space-y-6 w-full pb-8">
         
-        {/* Executive Frosted Glass Hero Banner */}
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-950/90 via-slate-900 to-teal-950/90 border border-emerald-500/30 p-6 sm:p-7 text-white shadow-xl backdrop-blur-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div className="absolute -top-24 -right-24 w-72 h-72 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
-
-          <div className="relative z-10 flex items-center space-x-4">
-            <div className="relative flex-shrink-0">
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 p-0.5 shadow-lg shadow-emerald-950/50">
-                <div className="w-full h-full rounded-2xl bg-slate-950/80 flex items-center justify-center text-3xl">
-                  🏛️
+        {/* Municipality Command Hero */}
+        <div className="page-hero p-6 sm:p-7">
+          <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-5">
+            <div className="flex items-start gap-4">
+              <div className="relative flex-shrink-0">
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-2xl shadow-lg shadow-emerald-500/20">🏛️</div>
+                <span className="absolute -bottom-1 -right-1 bg-emerald-500 text-white text-[9px] font-black px-1.5 py-0.5 rounded-md shadow uppercase">Live</span>
+              </div>
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="section-kicker">Municipal Command Center</span>
+                  <span className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-bold border border-slate-200/70 dark:border-slate-700/70">{currentDistrict.corporation.toUpperCase()}</span>
                 </div>
+                <h1 className="page-title">Welcome, {user?.name || `${currentDistrict.name} Officer`}</h1>
+                <p className="page-subtitle max-w-2xl">Monitor waste diversion, fleet operations, grievances, and ESG impact for {currentDistrict.name} from one command view.</p>
               </div>
-              <span className="absolute -bottom-1 -right-1 bg-emerald-400 text-slate-950 text-[9px] font-black px-1.5 py-0.5 rounded-md shadow uppercase tracking-wider">
-                LIVE
-              </span>
             </div>
 
-            <div className="space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-                  Welcome, {user?.name || `${currentDistrict.name} Municipal Officer`}! 👋
-                </h1>
-                <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold border border-emerald-400/30 uppercase tracking-wide">
-                  {currentDistrict.corporation.toUpperCase()} • COMMAND CENTER
-                </span>
-              </div>
-              <p className="text-xs sm:text-sm text-emerald-100/80 font-medium max-w-xl">
-                Real-time solid waste telemetry, GIS fleet tracking, citizen grievance triage, and ISO 14001 ESG balance sheet for {currentDistrict.name}.
-              </p>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button onClick={openDistrictModal} className="px-3.5 py-2.5 rounded-xl bg-white/80 dark:bg-slate-800/70 hover:bg-white dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs border border-slate-200/80 dark:border-slate-700/80 transition flex items-center gap-2">
+                <MapPin className="w-4 h-4 text-emerald-500" /><span>{currentDistrict.name}</span>
+              </button>
+              <button onClick={() => setShowDispatchModal(true)} className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs shadow-md shadow-emerald-500/20 transition flex items-center gap-2">
+                <Truck className="w-4 h-4" /><span>Dispatch Fleet</span>
+              </button>
+              <button onClick={() => setShowAiScanner(true)} className="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-slate-900 font-bold text-xs transition flex items-center gap-2">
+                <Camera className="w-4 h-4" /><span>AI Audit</span>
+              </button>
+              <button onClick={fetchStats} title="Refresh Live Data" className="p-2.5 rounded-xl bg-white/80 dark:bg-slate-800/70 hover:bg-white dark:hover:bg-slate-800 text-slate-500 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80 transition">
+                <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+              </button>
             </div>
-          </div>
-
-          <div className="relative z-10 flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-end">
-            <motion.button
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.97 }}
-              onClick={openDistrictModal}
-              className="px-3.5 py-2.5 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-black rounded-xl text-xs border border-emerald-400/40 shadow-md transition flex items-center space-x-1.5 cursor-pointer"
-              title="Switch among all 38 Tamil Nadu districts"
-            >
-              <MapPin className="w-4 h-4 text-emerald-300" />
-              <span>{currentDistrict.name} (38 Districts)</span>
-            </motion.button>
-
-            <motion.button
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.97 }}
-              onClick={() => setShowDispatchModal(true)}
-              className="px-4 py-2.5 bg-gradient-to-r from-emerald-400 to-teal-400 hover:from-emerald-300 hover:to-teal-300 text-slate-950 font-black rounded-xl text-xs shadow-md transition flex items-center space-x-2 cursor-pointer"
-            >
-              <Truck className="w-4 h-4" />
-              <span>Dispatch Fleet</span>
-            </motion.button>
-
-            <motion.button
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.97 }}
-              onClick={() => setShowAiScanner(true)}
-              className="px-4 py-2.5 bg-slate-900/90 hover:bg-slate-800 text-emerald-300 font-black rounded-xl text-xs border border-emerald-500/30 shadow-md transition flex items-center space-x-2 cursor-pointer"
-            >
-              <Camera className="w-4 h-4 text-emerald-400" />
-              <span>AI Audit</span>
-            </motion.button>
-
-            <button
-              onClick={fetchStats}
-              title="Refresh Live Data"
-              className="p-2.5 bg-slate-900/80 hover:bg-slate-800 text-slate-300 hover:text-white rounded-xl border border-slate-700 transition cursor-pointer"
-            >
-              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-            </button>
           </div>
         </div>
 
         {/* 4 Harmonious Executive Metric Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          
-          {/* Card 1: Total Waste Diverted */}
-          <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center space-x-4 hover:border-emerald-500/40 transition-all group">
-            <div className="h-12 w-12 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0 text-xl border border-emerald-500/20 group-hover:scale-110 transition-transform">
-              <FaCoins />
-            </div>
-            <div>
-              <div className="text-2xl font-black text-slate-900 dark:text-white leading-tight">
-                {summary.totalTons} <span className="text-xs font-bold text-emerald-600 uppercase">Tons</span>
+        <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+          {[
+            { label: 'Waste Diverted', value: summary.totalTons, unit: 'Tons', meta: `${summary.pickupEfficiencyPct}% efficiency`, icon: FaCoins, tone: 'emerald' },
+            { label: 'Active Fleets', value: summary.activeDrivers, unit: 'Fleets', meta: 'Live ward routes', icon: FaTruck, tone: 'sky', to: '/municipality/heatmap' },
+            { label: 'Open Grievances', value: summary.openGrievances, unit: 'Open', meta: 'Citizen spot dumps', icon: FaExclamationTriangle, tone: 'rose', to: '/municipality/grievances' },
+            { label: 'Landfill Saved', value: `₹${(summary.landfillTippingSaved || 42500).toLocaleString()}`, unit: '', meta: 'Tipping cost avoided', icon: FaRupeeSign, tone: 'teal', onClick: () => setShowSavingsModal(true) },
+          ].map((card) => {
+            const Icon = card.icon;
+            const tones = {
+              emerald: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
+              sky: 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20',
+              rose: 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20',
+              teal: 'bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/20',
+            };
+            const cls = "stat-card h-full flex items-center gap-4 hover:border-emerald-500/30 transition-colors cursor-pointer";
+            const body = (
+              <div className={card.onClick ? cls : cls.replace('cursor-pointer', '')}>
+                <div className={`h-12 w-12 rounded-2xl flex items-center justify-center text-xl border shrink-0 ${tones[card.tone]}`}><Icon /></div>
+                <div className="min-w-0">
+                  <div className="text-2xl font-black text-slate-900 dark:text-white leading-tight">{card.value} {card.unit && <span className="text-xs font-bold text-slate-500 uppercase">{card.unit}</span>}</div>
+                  <p className="text-sm font-semibold text-slate-700 dark:text-slate-200 mt-0.5">{card.label}</p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">{card.meta}</p>
+                </div>
               </div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 block mt-0.5">
-                Total Waste Diverted ({summary.pickupEfficiencyPct}%)
-              </span>
-            </div>
-          </div>
-
-          {/* Card 2: Active Fleets */}
-          <Link
-            to="/municipality/heatmap"
-            className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center space-x-4 hover:border-sky-500/40 transition-all group cursor-pointer"
-          >
-            <div className="h-12 w-12 rounded-2xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center flex-shrink-0 text-xl border border-sky-500/20 group-hover:scale-110 transition-transform">
-              <FaTruck />
-            </div>
-            <div>
-              <div className="text-2xl font-black text-slate-900 dark:text-white leading-tight">
-                {summary.activeDrivers} <span className="text-xs font-bold text-sky-600 uppercase">Fleets</span>
-              </div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 block mt-0.5">
-                Active Ward Routes
-              </span>
-            </div>
-          </Link>
-
-          {/* Card 3: Citizen Grievances */}
-          <Link
-            to="/municipality/grievances"
-            className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center space-x-4 hover:border-rose-500/40 transition-all group cursor-pointer"
-          >
-            <div className="h-12 w-12 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center flex-shrink-0 text-xl border border-rose-500/20 group-hover:scale-110 transition-transform">
-              <FaExclamationTriangle />
-            </div>
-            <div>
-              <div className="text-2xl font-black text-slate-900 dark:text-white leading-tight">
-                {summary.openGrievances} <span className="text-xs font-bold text-rose-600 uppercase">Pending</span>
-              </div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 block mt-0.5">
-                Citizen Spot Dumps
-              </span>
-            </div>
-          </Link>
-
-          {/* Card 4: Landfill Cost Saved */}
-          <div 
-            onClick={() => setShowSavingsModal(true)}
-            className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center space-x-4 hover:border-teal-500/40 transition-all group cursor-pointer"
-          >
-            <div className="h-12 w-12 rounded-2xl bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center flex-shrink-0 text-xl border border-teal-500/20 group-hover:scale-110 transition-transform">
-              <FaRupeeSign />
-            </div>
-            <div>
-              <div className="text-2xl font-black text-slate-900 dark:text-white leading-tight">
-                ₹{(summary.landfillTippingSaved || 42500).toLocaleString()}
-              </div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 block mt-0.5">
-                Landfill Tipping Saved
-              </span>
-            </div>
-          </div>
-
+            );
+            if (card.to) return <Link key={card.label} to={card.to}>{body}</Link>;
+            if (card.onClick) return <button key={card.label} onClick={card.onClick} className="text-left">{body}</button>;
+            return <div key={card.label}>{body}</div>;
+          })}
         </div>
 
         {/* Live Fleet Tracking & Recent Activity */}

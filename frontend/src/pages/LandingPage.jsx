@@ -792,32 +792,13 @@ const LandingPage = () => {
         )}
       </AnimatePresence>
 
-      {/* HERO SECTION WITH LUXURY EMERALD & PEARL GLASS */}
+      {/* HERO SECTION */}
       <section 
         onMouseMove={handleMouseMove}
-        className="relative pt-8 pb-14 md:pt-14 md:pb-24 overflow-hidden border-b border-emerald-500/20 dark:border-slate-800 transition-colors duration-300"
-        style={{
-          backgroundImage: "radial-gradient(ellipse at 50% -20%, rgba(16, 185, 129, 0.2), transparent 70%), url('/images/white_ambient_curves_bg.png')",
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          backgroundRepeat: 'no-repeat'
-        }}
+        className="relative pt-10 pb-16 md:pt-16 md:pb-24 overflow-hidden border-b border-emerald-500/10 dark:border-slate-800/80 transition-colors duration-300"
       >
-        {/* Soft Ambient Atmospheric Light / Frost Overlay */}
-        <div className={`absolute inset-0 pointer-events-none transition-colors duration-300 ${
-          isDarkMode 
-            ? 'bg-slate-950/85 backdrop-blur-[2px]' 
-            : 'bg-gradient-to-b from-emerald-50/60 via-white/50 to-emerald-50/40 backdrop-blur-[1px]'
-        }`} />
-
-        {/* Subtle Cyber Grid Dots */}
-        <div 
-          className="absolute inset-0 pointer-events-none opacity-[0.05] dark:opacity-[0.12]"
-          style={{
-            backgroundImage: 'radial-gradient(#10b981 1.2px, transparent 1.2px)',
-            backgroundSize: '28px 28px'
-          }}
-        />
+        <div className={`absolute inset-0 pointer-events-none ${isDarkMode ? 'bg-[radial-gradient(ellipse_at_top,rgba(16,185,129,0.16),transparent_55%),linear-gradient(180deg,#07131f_0%,#06121a_100%)]' : 'bg-[radial-gradient(ellipse_at_top,rgba(16,185,129,0.18),transparent_52%),linear-gradient(180deg,#f7fcfa_0%,#edf7f3_100%)]'}`} />
+        <div className="absolute inset-0 pointer-events-none opacity-[0.35] dark:opacity-[0.18]" style={{ backgroundImage: 'linear-gradient(to right, rgba(148,163,184,0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.12) 1px, transparent 1px)', backgroundSize: '42px 42px' }} />
 
         {/* Particle Canvas Background */}
         {isDesktop && (
@@ -1596,17 +1577,110 @@ const LandingPage = () => {
         </div>
       </section>
 
+      {/* CINEMATIC ABOUT SECTION */}
+      <section id="about" className={`cinematic-section py-24 sm:py-28 border-b ${isDarkMode ? 'bg-[#030a12] border-slate-800/80 text-white' : 'bg-slate-950 border-slate-800 text-white'}`}>
+        <div className="absolute inset-0">
+          <img src="/images/eco_city_skyline_banner.jpg" alt="" className="w-full h-full object-cover opacity-25 scale-105" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#030a12]/70 via-[#030a12]/80 to-[#030a12]" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(16,185,129,0.16),transparent_55%)]" />
+        </div>
+        <div className="cinematic-grain" />
+        <div className="cinematic-vignette" />
+
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-80px' }}
+              transition={{ duration: 0.8, ease: 'easeOut' }}
+              className="lg:col-span-6 space-y-6"
+            >
+              <span className="cinematic-kicker"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_12px_#34d399]" />Our Story</span>
+              <h2 className="cinematic-title text-4xl sm:text-5xl lg:text-6xl leading-[1.02]">
+                Built for a <span className="bg-gradient-to-r from-emerald-300 via-teal-200 to-amber-200 bg-clip-text text-transparent">Cleaner Tomorrow</span>
+              </h2>
+              <p className="cinematic-subtitle max-w-2xl text-base sm:text-lg">
+                EcoReward is Tamil Nadu's AI-powered circular waste platform — turning everyday scrap into instant value. We connect citizens, electric pickup fleets, recyclers, and municipalities through one cinematic, transparent ecosystem where every kilogram creates measurable impact.
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                {[
+                  { icon: FaLeaf, label: 'Mission', value: 'Zero-waste neighborhoods', color: 'text-emerald-300' },
+                  { icon: FaMicrochip, label: 'Technology', value: 'Neural AI + live logistics', color: 'text-cyan-300' },
+                  { icon: FaShieldAlt, label: 'Trust', value: 'Verified payouts & tracking', color: 'text-amber-300' },
+                ].map((item, i) => {
+                  const Icon = item.icon;
+                  return (
+                    <div key={i} className="cinematic-panel rounded-2xl p-4">
+                      <Icon className={`${item.color} h-4 w-4 mb-2`} />
+                      <p className="text-[10px] uppercase tracking-[0.2em] text-slate-400 font-bold">{item.label}</p>
+                      <p className="text-sm font-semibold text-white/95 mt-1 leading-snug">{item.value}</p>
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="flex flex-wrap gap-3 pt-2">
+                <Link to="/signup" onClick={() => playSciFiSound('click')} className="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-black text-sm shadow-[0_15px_40px_-15px_rgba(16,185,129,0.9)] hover:scale-[1.02] transition-all inline-flex items-center gap-2">
+                  Join the Movement <FaArrowRight className="h-3.5 w-3.5" />
+                </Link>
+                <a href="#features" onClick={() => playSciFiSound('click')} className="px-7 py-3.5 rounded-2xl border border-white/15 bg-white/5 hover:bg-white/10 text-white font-bold text-sm backdrop-blur transition-all">
+                  Explore Features
+                </a>
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 20 }}
+              whileInView={{ opacity: 1, scale: 1, y: 0 }}
+              viewport={{ once: true, margin: '-80px' }}
+              transition={{ duration: 0.9, ease: 'easeOut', delay: 0.1 }}
+              className="lg:col-span-6 relative"
+            >
+              <div className="cinematic-frame relative rounded-[32px] overflow-hidden border border-white/10 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)]">
+                <img src="/images/cinematic_eco_dashboard_bg.jpg" alt="EcoReward cinematic platform" className="w-full h-[320px] sm:h-[420px] object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#030a12] via-[#030a12]/10 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-r from-[#030a12]/45 via-transparent to-transparent" />
+                <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
+                  <span className="px-3 py-1.5 rounded-full bg-black/40 border border-white/10 text-[10px] font-mono font-bold uppercase tracking-widest text-emerald-300 backdrop-blur-md">EcoReward / Live Ecosystem</span>
+                  <span className="px-3 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-[10px] font-mono font-bold text-emerald-200 backdrop-blur-md">● REC</span>
+                </div>
+                <div className="absolute bottom-0 inset-x-0 p-5 sm:p-6">
+                  <div className="grid grid-cols-3 gap-3">
+                    {[
+                      { k: '45K+', v: 'Citizens' },
+                      { k: '820T+', v: 'Waste Diverted' },
+                      { k: '38', v: 'TN Districts' },
+                    ].map((s, i) => (
+                      <div key={i} className="rounded-2xl bg-black/35 border border-white/10 backdrop-blur-md p-3 text-center">
+                        <div className="text-lg sm:text-xl font-black text-white">{s.k}</div>
+                        <div className="text-[10px] uppercase tracking-wider text-slate-300 font-semibold">{s.v}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              <div className="absolute -bottom-5 -left-2 sm:-left-5 cinematic-panel rounded-2xl p-3 sm:p-4 flex items-center gap-3 shadow-2xl">
+                <img src="/images/hand_holding_sprout.jpg" alt="" className="w-12 h-12 rounded-xl object-cover border border-white/10" />
+                <div>
+                  <p className="text-[10px] uppercase tracking-widest text-emerald-300 font-bold">Real Impact</p>
+                  <p className="text-sm font-bold text-white">Every pickup plants hope</p>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
       {/* SMART INFRASTRUCTURE FEATURES */}
-      <section id="features" className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        <div className="text-center max-w-3xl mx-auto mb-14 space-y-3">
-          <span className={`px-3.5 py-1.5 rounded-full border text-xs font-mono font-bold uppercase tracking-widest ${
-            isDarkMode ? 'bg-[#091b2e] text-emerald-400 border-emerald-500/30' : 'bg-slate-100 text-emerald-700 border-slate-200'
-          }`}>
-            Platform Capabilities
-          </span>
-          <h2 className={`text-3xl sm:text-5xl font-black ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>Smart Eco Infrastructure</h2>
-          <p className={`text-sm font-medium ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>
-            Cyber ecosystem designed for speed, security, and circular waste recycling.
+      <section id="features" className={`cinematic-section py-24 sm:py-28 ${isDarkMode ? 'bg-[#050d16]' : 'bg-slate-950'} text-white`}>
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(16,185,129,0.12),transparent_45%),radial-gradient(ellipse_at_bottom_right,rgba(20,184,166,0.08),transparent_40%)]" />
+        <div className="cinematic-grain" />
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <div className="text-center max-w-3xl mx-auto mb-14 space-y-4">
+          <span className="cinematic-kicker mx-auto"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_12px_#34d399]" />Platform Capabilities</span>
+          <h2 className="cinematic-title text-4xl sm:text-5xl lg:text-6xl">Smart Eco <span className="bg-gradient-to-r from-emerald-300 via-teal-200 to-cyan-200 bg-clip-text text-transparent">Infrastructure</span></h2>
+          <p className="cinematic-subtitle max-w-2xl mx-auto">
+            A cinematic, AI-driven ecosystem designed for speed, trust, and circular waste transformation across every district.
           </p>
         </div>
 
@@ -1614,47 +1688,61 @@ const LandingPage = () => {
           {mockupFeatures.map((feat, idx) => {
             const Icon = feat.icon;
             return (
-              <div 
-                key={idx} 
+              <motion.div 
+                key={idx}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: '-60px' }}
+                transition={{ duration: 0.55, delay: idx * 0.07 }}
                 onMouseMove={handleCardMouseMove}
                 onMouseLeave={handleCardMouseLeave}
-                className={`tilt-card p-7 rounded-3xl border transition-all duration-150 shadow-xl space-y-4 group cursor-pointer gpu-layer ${
-                  isDarkMode ? 'bg-[#091b2e] border-slate-800 hover:border-emerald-500/60' : 'bg-white border-slate-200 hover:border-emerald-500/60 shadow-lg'
-                }`}
+                className="tilt-card cinematic-panel cinematic-frame p-7 rounded-3xl space-y-4 group cursor-pointer gpu-layer relative overflow-hidden"
               >
-                <div className="h-12 w-12 rounded-2xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center text-xl border border-emerald-500/20">
+                <div className="absolute top-0 right-0 w-28 h-28 bg-gradient-to-bl from-emerald-500/15 to-transparent rounded-bl-full opacity-0 group-hover:opacity-100 transition-opacity" />
+                <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-teal-500/10 text-emerald-300 flex items-center justify-center text-xl border border-emerald-400/20 shadow-[0_0_30px_-12px_rgba(16,185,129,0.8)] group-hover:scale-105 transition-transform">
                   <Icon />
                 </div>
-                <h3 className={`text-lg font-black group-hover:text-emerald-500 transition-colors ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{feat.title}</h3>
-                <p className={`text-xs font-medium leading-relaxed ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>{feat.desc}</p>
-              </div>
+                <h3 className="text-lg font-black text-white group-hover:text-emerald-200 transition-colors">{feat.title}</h3>
+                <p className="text-sm font-medium leading-relaxed text-slate-300/90">{feat.desc}</p>
+                <div className="pt-1 flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-emerald-300/80">
+                  <span className="h-px w-6 bg-emerald-400/50" /> Cinematic Experience
+                </div>
+              </motion.div>
             );
           })}
+        </div>
         </div>
       </section>
 
       {/* CINEMATIC VIDEO SHOWCASE */}
-      <section id="video-tour" className={`py-20 relative overflow-hidden border-y ${
-        isDarkMode ? 'bg-[#040c14] border-slate-800' : 'bg-white border-slate-200'
-      }`}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-10">
-          <div className="text-center max-w-3xl mx-auto space-y-3">
-            <div className={`inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full border text-xs font-mono font-bold uppercase tracking-widest ${
-              isDarkMode ? 'bg-[#091b2e] border-emerald-500/30 text-emerald-400' : 'bg-slate-100 border-slate-200 text-emerald-700'
-            }`}>
-              <FaVideo className="h-3.5 w-3.5 text-emerald-500" />
-              <span>Cinematic Platform Showcase</span>
-            </div>
-            <h2 className={`text-3xl sm:text-5xl font-black tracking-tight ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
-              Experience the Future of <span className={isDarkMode ? "animate-cyberEmeraldGlint" : "bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent"}>Waste Logistics</span>
+      <section id="video-tour" className="cinematic-section py-24 sm:py-28 relative overflow-hidden border-y border-slate-800/80 bg-[#02080f] text-white">
+        <div className="absolute inset-0">
+          <img src="/images/cinematic_eco_dashboard_bg.jpg" alt="" className="w-full h-full object-cover opacity-15 scale-105" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#02080f]/60 via-[#02080f]/85 to-[#02080f]" />
+        </div>
+        <div className="cinematic-grain" />
+        <div className="cinematic-vignette" />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-12">
+          <div className="text-center max-w-3xl mx-auto space-y-4">
+            <span className="cinematic-kicker mx-auto"><FaVideo className="h-3.5 w-3.5 text-emerald-400" /><span>Cinematic Platform Showcase</span></span>
+            <h2 className="cinematic-title text-4xl sm:text-5xl lg:text-6xl">
+              Experience the Future of <span className="bg-gradient-to-r from-emerald-300 via-teal-200 to-amber-200 bg-clip-text text-transparent">Waste Logistics</span>
             </h2>
-            <p className={`text-sm font-medium ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>
-              Watch how neural AI recognition, driver dispatch, and instant rewards work seamlessly.
+            <p className="cinematic-subtitle max-w-2xl mx-auto">
+              Watch how neural AI recognition, EV dispatch, and instant rewards flow together in one seamless cinematic experience.
             </p>
           </div>
 
-          <div className="relative max-w-4xl mx-auto rounded-3xl overflow-hidden border border-slate-800 shadow-2xl bg-slate-950">
-            <div className="relative aspect-video w-full overflow-hidden group">
+          <div className="relative max-w-5xl mx-auto">
+            <div className="absolute -inset-4 bg-gradient-to-r from-emerald-500/15 via-teal-500/10 to-amber-500/10 blur-3xl rounded-full pointer-events-none" />
+            <div className="cinematic-frame relative rounded-[32px] overflow-hidden border border-white/10 shadow-[0_40px_100px_-35px_rgba(0,0,0,0.95)] bg-slate-950">
+              <div className="absolute top-0 inset-x-0 z-20 flex items-center justify-between px-5 py-4 bg-gradient-to-b from-black/55 to-transparent pointer-events-none">
+                <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.2em] text-slate-200">
+                  <span className="h-2 w-2 rounded-full bg-red-400 animate-pulse shadow-[0_0_10px_rgba(248,113,113,0.9)]" /> EcoReward Film
+                </div>
+                <span className="text-[10px] font-mono text-slate-300/80">4K / AI / EV / IMPACT</span>
+              </div>
+              <div className="relative aspect-video w-full overflow-hidden group">
               <video 
                 ref={videoRef}
                 src="/videos/eco-waste-management.mp4" 
@@ -1666,7 +1754,8 @@ const LandingPage = () => {
                 className="w-full h-full object-cover rounded-3xl"
               />
 
-              <div className="absolute bottom-0 inset-x-0 p-4 bg-slate-950/90 flex items-center justify-between gap-3 opacity-95 group-hover:opacity-100 transition-opacity">
+              <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-black/35 via-transparent to-transparent" />
+              <div className="absolute bottom-0 inset-x-0 p-4 sm:p-5 bg-gradient-to-t from-slate-950/95 via-slate-950/75 to-transparent flex items-center justify-between gap-3 opacity-100 sm:opacity-95 group-hover:opacity-100 transition-opacity">
                 <div className="flex items-center space-x-3">
                   <button 
                     onClick={togglePlay}
@@ -1720,8 +1809,8 @@ const LandingPage = () => {
                 </button>
               </div>
             </div>
+            </div>
           </div>
-
         </div>
       </section>
 
@@ -2300,48 +2389,97 @@ const LandingPage = () => {
       {/* FINAL CALL TO ACTION BANNER WITH LUXURY GLASSMORPHISM */}
       <section className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full mb-12 sm:mb-0">
         <div 
-          className="relative rounded-[36px] p-10 sm:p-14 overflow-hidden border border-emerald-500/30 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-8 text-slate-900 dark:text-white transition-all luxury-pearl-card"
+          className="relative rounded-[36px] p-10 sm:p-14 overflow-hidden border border-emerald-500/25 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-8 text-slate-900 dark:text-white transition-all luxury-pearl-card"
           style={{
-            backgroundImage: "radial-gradient(circle at 100% 0%, rgba(16, 185, 129, 0.2), transparent 50%), radial-gradient(circle at 0% 100%, rgba(245, 158, 11, 0.15), transparent 50%), url('/images/white_ambient_curves_bg.png')",
+            backgroundImage: "radial-gradient(circle at 100% 0%, rgba(16, 185, 129, 0.2), transparent 50%), radial-gradient(circle at 0% 100%, rgba(245, 158, 11, 0.12), transparent 50%), url('/images/white_ambient_curves_bg.png')",
             backgroundSize: 'cover',
             backgroundPosition: 'center',
             backgroundRepeat: 'no-repeat'
           }}
         >
-          {/* Frosted Glass Overlay */}
-          <div className="absolute inset-0 bg-white/70 dark:bg-slate-950/85 backdrop-blur-xl pointer-events-none" />
+          <div className="absolute inset-0 bg-white/72 dark:bg-slate-950/82 backdrop-blur-xl pointer-events-none" />
 
-          <div className="space-y-3 text-center md:text-left z-10">
-            <span className="px-4 py-1.5 rounded-full bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 text-[11px] font-mono font-bold uppercase tracking-widest backdrop-blur-md border border-emerald-500/30 shadow-xs inline-flex items-center gap-1.5">
+          <div className="space-y-4 text-center md:text-left z-10 max-w-2xl">
+            <span className="px-4 py-1.5 rounded-full bg-emerald-500/12 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 text-[11px] font-mono font-bold uppercase tracking-widest border border-emerald-500/25 inline-flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-emerald-500 animate-ping"></span>
-              Join 45,800+ Eco Citizens Across Tamil Nadu ♻️
+              Join 45,800+ Eco Citizens Across Tamil Nadu
             </span>
-            <h2 className="text-3xl sm:text-5xl font-black tracking-tight drop-shadow-sm">
-              Recycle Today, <span className="bg-gradient-to-r from-emerald-600 via-teal-500 to-amber-500 bg-clip-text text-transparent">Reward Tomorrow.</span>
+            <h2 className="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
+              Recycle Today, <span className="bg-gradient-to-r from-emerald-600 via-teal-500 to-cyan-600 bg-clip-text text-transparent">Reward Tomorrow.</span>
             </h2>
-            <p className="text-xs sm:text-base text-slate-700 dark:text-slate-300 max-w-xl font-semibold">
-              Turn recyclables into instant UPI cash and rewards across all 38 districts of Tamil Nadu. Doorstep EV collection at zero cost!
+            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 font-medium leading-relaxed">
+              Turn recyclables into instant UPI cash and EcoPoints across all 38 districts of Tamil Nadu. Doorstep EV collection, transparent weighing, and verified rewards — all in one platform.
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center gap-3.5 z-10 flex-shrink-0">
+          <div className="flex flex-col sm:flex-row items-center gap-3.5 z-10 flex-shrink-0 w-full md:w-auto">
             <Link 
               to="/signup" 
               onClick={() => playSciFiSound('click')}
-              className="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-sm rounded-2xl shadow-xl shadow-emerald-600/30 hover:scale-105 active:scale-95 transition-all flex items-center justify-center space-x-2"
+              className="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-sm rounded-2xl shadow-xl shadow-emerald-600/25 hover:shadow-emerald-500/35 hover:-translate-y-0.5 active:scale-[0.98] transition-all flex items-center justify-center space-x-2"
             >
               <span>Create Free Account</span>
               <FaArrowRight />
             </Link>
             <Link 
               to="/login" 
-              className="w-full sm:w-auto px-7 py-4 bg-white/90 hover:bg-emerald-50 dark:bg-slate-800/90 dark:hover:bg-slate-700 text-slate-900 dark:text-white font-bold text-sm rounded-2xl border-2 border-emerald-500/30 hover:border-emerald-500 backdrop-blur-md transition-all shadow-md text-center"
+              className="w-full sm:w-auto px-7 py-4 bg-white/90 hover:bg-white dark:bg-slate-800/90 dark:hover:bg-slate-700 text-slate-900 dark:text-white font-bold text-sm rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-emerald-400/60 transition-all shadow-sm text-center"
             >
               Sign In
             </Link>
           </div>
         </div>
       </section>
+
+      <footer id="contact" className={`border-t ${isDarkMode ? 'bg-[#050f1a] border-slate-800 text-slate-300' : 'bg-white/80 border-slate-200 text-slate-600'} backdrop-blur-xl`}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-10">
+            <div className="md:col-span-2 space-y-4">
+              <div className="flex items-center space-x-2.5">
+                <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-md">
+                  <FaLeaf className="h-4 w-4" />
+                </div>
+                <div>
+                  <span className={`block text-lg font-black tracking-tight ${isDarkMode ? 'text-white' : 'text-slate-950'}`}>EcoReward</span>
+                  <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">Recycle Today, Reward Tomorrow</span>
+                </div>
+              </div>
+              <p className="text-sm leading-relaxed max-w-md">
+                AI-powered smart waste management platform for Tamil Nadu. Schedule doorstep EV pickups, track verified collections, earn EcoPoints, and redeem instant UPI rewards.
+              </p>
+              <div className="flex items-center gap-2 text-xs font-semibold">
+                <span className="px-3 py-1.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">38 Districts</span>
+                <span className="px-3 py-1.5 rounded-full bg-teal-500/10 text-teal-700 dark:text-teal-300 border border-teal-500/20">Zero-Emission EV Fleet</span>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <h4 className={`text-sm font-black uppercase tracking-wider ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>Platform</h4>
+              <div className="flex flex-col gap-2 text-sm">
+                <a href="#features" className="hover:text-emerald-600 transition-colors">Features</a>
+                <a href="#how-it-works" className="hover:text-emerald-600 transition-colors">How It Works</a>
+                <a href="#live-rates" className="hover:text-emerald-600 transition-colors">Live Scrap Rates</a>
+                <a href="#calculator" className="hover:text-emerald-600 transition-colors">Earnings Calculator</a>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <h4 className={`text-sm font-black uppercase tracking-wider ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>Get Started</h4>
+              <div className="flex flex-col gap-2 text-sm">
+                <Link to="/signup" className="hover:text-emerald-600 transition-colors">Create Citizen Account</Link>
+                <Link to="/login" className="hover:text-emerald-600 transition-colors">Sign In</Link>
+                <span className="text-slate-500 dark:text-slate-400">support@ecoreward.in</span>
+                <span className="text-slate-500 dark:text-slate-400">Tamil Nadu, India</span>
+              </div>
+            </div>
+          </div>
+
+          <div className={`mt-10 pt-6 border-t ${isDarkMode ? 'border-slate-800' : 'border-slate-200'} flex flex-col sm:flex-row items-center justify-between gap-3 text-xs`}>
+            <p>© 2026 EcoReward Platform. All rights reserved.</p>
+            <p className="font-medium text-emerald-600 dark:text-emerald-400">Built for a cleaner, circular Tamil Nadu.</p>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 };

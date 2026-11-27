@@ -19,7 +19,7 @@ The repository is pre-configured with `vercel.json` and `/api/index.js` for sing
    - Go to [Vercel Dashboard](https://vercel.com/new).
    - Import your GitHub repository `palani-24/ECO`.
 3. **Configure Environment Variables in Vercel Project Settings**:
-   - `MONGODB_URI`: `mongodb+srv://eco:...@cluster0.xwur980.mongodb.net/ecoreward`
+   - `MONGODB_URI`: `mongodb+srv://<username>:<password>@<cluster>.mongodb.net/ecoreward?retryWrites=true&w=majority`
    - `JWT_SECRET`: `your_secure_jwt_secret`
    - `GEMINI_API_KEY`: *(Optional)* Your Google AI Studio Gemini API key
    - `VITE_GOOGLE_MAPS_API_KEY`: *(Optional)* Google Maps API key

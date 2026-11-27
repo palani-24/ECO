@@ -10,7 +10,7 @@ import { emitToUser, emitToRole, broadcastEvent } from '../config/socket.js';
 // Get Driver Profile & Status
 export const getDriverProfile = async (req, res) => {
   try {
-    const driver = await Driver.findOne({ user: req.user._id }).populate('user', '-password');
+    const driver = await Driver.findOne({ user: req.user._id }).populate('user', '-password -accountPassword');
     if (!driver) {
       return res.status(404).json({ success: false, message: 'Driver profile not found' });
     }

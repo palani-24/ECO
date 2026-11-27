@@ -5,16 +5,21 @@ import { broadcastEvent } from '../config/socket.js';
 const require = createRequire(import.meta.url);
 const webpush = require('web-push');
 
-// Default VAPID keys if not set in environment
-const VAPID_PUBLIC_KEY = process.env.VAPID_PUBLIC_KEY || 'BHgvSy80yvRcvB4g0mV0Ru0H6Xva0et7D0_cGu11Zqb5ycnYfV7FThFriqjSpEXIZSFlvujLpAVjxVgIt3LV4Nw';
-const VAPID_PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY || 'vtuKUu2vqouwDQWynqT7BDWgz1UmAP_uVRPzWC8ZW34';
+// Load VAPID keys exclusively from environment variables (never commit private keys)
+const VAPID_PUBLIC_KEY = process.env.VAPID_PUBLIC_KEY || '';
+const VAPID_PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY || '';
 const VAPID_EMAIL = process.env.VAPID_EMAIL || 'mailto:support@ecoreward.org';
 
-try {
-  webpush.setVapidDetails(VAPID_EMAIL, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
-  console.log('✅ [WebPush Service] VAPID configured successfully');
-} catch (err) {
-  console.warn('⚠️ [WebPush Service] VAPID init warning:', err.message);
+const isWebPushConfigured = Boolean(VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY);
+if (isWebPushConfigured) {
+  try {
+    webpush.setVapidDetails(VAPID_EMAIL, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
+    console.log('✅ [WebPush Service] VAPID configured successfully');
+  } catch (err) {
+    console.warn('⚠️ [WebPush Service] VAPID init warning:', err.message);
+  }
+} else {
+  console.warn('⚠️ [WebPush Service] VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY not set; Web Push dispatch disabled.');
 }
 
 export const getVapidPublicKey = () => VAPID_PUBLIC_KEY;
@@ -81,36 +86,40 @@ export const broadcastMorningWasteAlert = async ({ isTest = false } = {}) => {
   let failureCount = 0;
 
   try {
-    const subscriptions = await PushSubscription.find({ isActive: true });
-    console.log(`📱 [WebPush] Broadcasting to ${subscriptions.length} registered push subscriptions...`);
+    if (!isWebPushConfigured) {
+      console.log('⚠️ [WebPush] Skipping Web Push dispatch (VAPID keys not configured in env)');
+    } else {
+      const subscriptions = await PushSubscription.find({ isActive: true });
+      console.log(`📱 [WebPush] Broadcasting to ${subscriptions.length} registered push subscriptions...`);
 
-    const stringPayload = JSON.stringify(payload);
+      const stringPayload = JSON.stringify(payload);
 
-    const pushPromises = subscriptions.map(async (sub) => {
-      const pushConfig = {
-        endpoint: sub.endpoint,
-        keys: {
-          p256dh: sub.keys.p256dh,
-          auth: sub.keys.auth
-        }
-      };
+      const pushPromises = subscriptions.map(async (sub) => {
+        const pushConfig = {
+          endpoint: sub.endpoint,
+          keys: {
+            p256dh: sub.keys.p256dh,
+            auth: sub.keys.auth
+          }
+        };
 
-      try {
-        await webpush.sendNotification(pushConfig, stringPayload);
-        sub.lastNotifiedAt = new Date();
-        await sub.save();
-        successCount++;
-      } catch (err) {
-        failureCount++;
-        // If device unsubscribed or token expired (410 Gone / 404 Not Found)
-        if (err.statusCode === 410 || err.statusCode === 404) {
-          sub.isActive = false;
+        try {
+          await webpush.sendNotification(pushConfig, stringPayload);
+          sub.lastNotifiedAt = new Date();
           await sub.save();
+          successCount++;
+        } catch (err) {
+          failureCount++;
+          // If device unsubscribed or token expired (410 Gone / 404 Not Found)
+          if (err.statusCode === 410 || err.statusCode === 404) {
+            sub.isActive = false;
+            await sub.save();
+          }
         }
-      }
-    });
+      });
 
-    await Promise.allSettled(pushPromises);
+      await Promise.allSettled(pushPromises);
+    }
   } catch (dbErr) {
     console.warn('⚠️ [WebPush DB Warning]:', dbErr.message);
   }

@@ -1,6 +1,7 @@
 import { Server } from 'socket.io';
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
+import { getJwtSecret } from './jwt.js';
 
 let io = null;
 
@@ -22,7 +23,7 @@ export const initSocket = (server) => {
         return next();
       }
 
-      const decoded = jwt.verify(token, process.env.JWT_SECRET || 'ecoreward_secret_key_123');
+      const decoded = jwt.verify(token, getJwtSecret());
       const user = await User.findById(decoded.id).select('_id name email role');
 
       if (user) {

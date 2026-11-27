@@ -31,33 +31,36 @@ router.post('/ai/scan-waste', protect, async (req, res) => {
 router.post('/wallet/payout-upi', protect, async (req, res) => {
   try {
     const { upiId, points } = req.body;
-    if (!upiId || !points || points < 100) {
-      return res.status(400).json({ success: false, message: 'Minimum 100 EcoPoints required for UPI payout.' });
+    const safePoints = Number(points);
+    if (!upiId || typeof upiId !== 'string' || !Number.isInteger(safePoints) || safePoints < 100) {
+      return res.status(400).json({ success: false, message: 'Valid UPI ID and minimum 100 whole EcoPoints required for UPI payout.' });
     }
 
-    const user = await User.findById(req.user._id);
-    if ((user.points || 0) < points) {
+    // Atomic balance check + deduction prevents double-spend race conditions
+    const user = await User.findOneAndUpdate(
+      { _id: req.user._id, points: { $gte: safePoints } },
+      { $inc: { points: -safePoints } },
+      { new: true }
+    );
+
+    if (!user) {
       return res.status(400).json({ success: false, message: 'Insufficient EcoPoints balance.' });
     }
 
-    const rupeesAmount = Math.floor(points / 2); // 2 EcoPoints = ₹1
-
-    // Deduct points
-    user.points = (user.points || 0) - points;
-    await user.save();
+    const rupeesAmount = Math.floor(safePoints / 2); // 2 EcoPoints = ₹1
 
     // Create payout record
     const payout = await UPIPayout.create({
       user: user._id,
       upiId: upiId.trim(),
-      pointsRedeemed: points,
+      pointsRedeemed: safePoints,
       amountInRupees: rupeesAmount,
       status: 'completed'
     });
 
     res.json({
       success: true,
-      message: `₹${rupeesAmount} successfully transferred to ${upiId}!`,
+      message: `₹${rupeesAmount} successfully transferred to ${upiId.trim()}!`,
       data: payout,
       updatedPoints: user.points
     });

@@ -193,61 +193,32 @@ const AdminDashboard = () => {
       {/* 💻 Desktop Admin Dashboard View */}
       <div className="hidden md:block space-y-6">
         
-        {/* Executive Cyber Command Center Glass Banner */}
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-950 via-slate-900 to-emerald-950 border border-emerald-500/30 p-6 sm:p-7 text-white shadow-xl backdrop-blur-xl space-y-4">
-            <div className="absolute -top-24 -right-24 w-72 h-72 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
-
-            <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div className="space-y-1">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-                    ADMIN COMMAND CENTER
-                  </h1>
-                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-mono font-black border border-emerald-400/30 flex items-center space-x-1.5">
-                    <span className="h-2 w-2 rounded-full bg-emerald-400 animate-ping"></span>
-                    <span>LIVE FLEET DISPATCH</span>
-                  </span>
-                </div>
-                <p className="text-xs sm:text-sm text-slate-300 font-medium">
-                  Monitor city-wide recycling throughput, driver dispatches, and citizen support requests.
-                </p>
-              </div>
-
-              <div className="flex items-center space-x-2.5">
-                <button
-                  type="button"
-                  onClick={() => openDistrictModal()}
-                  className="px-3 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-emerald-500/40 text-emerald-400 text-xs font-mono font-bold flex items-center space-x-2 cursor-pointer transition active:scale-95 shadow-sm"
-                >
-                  <FaMapMarkerAlt className="text-emerald-400" />
-                  <span>District: {currentDistrict.name}</span>
-                  <span className="text-[10px] bg-emerald-500/20 px-1.5 py-0.2 rounded font-black text-emerald-300">38 TN</span>
-                </button>
-                <span className="px-3 py-1.5 rounded-xl bg-slate-900/80 border border-emerald-500/30 text-emerald-400 text-xs font-mono font-bold flex items-center space-x-2">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                  <span>TN SWM: 100% Active</span>
+        {/* Admin Command Hero */}
+        <div className="page-hero p-6 sm:p-7">
+          <div className="relative z-10 flex flex-col xl:flex-row xl:items-start justify-between gap-5">
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="section-kicker">Admin Command Center</span>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold border border-emerald-500/20">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" /> Live Operations
                 </span>
               </div>
+              <h1 className="page-title">Statewide Operations Overview</h1>
+              <p className="page-subtitle max-w-2xl">Monitor recycling throughput, driver approvals, pickup flow, and citizen support across the EcoReward network.</p>
             </div>
-
-            {/* Ambient Fleet Impact Ticker */}
-            <div className="pt-3 border-t border-emerald-500/20 flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-emerald-300">
-              <div className="flex items-center space-x-2">
-                <span className="text-slate-400">🌿 GLOBAL OFFSET:</span>
-                <span className="font-black text-white bg-emerald-500/20 px-2 py-0.5 rounded-lg border border-emerald-500/30">
-                  142.8 Tons CO₂
-                </span>
-              </div>
-              <div className="flex items-center space-x-2">
-                <span className="text-slate-400">🌲 TREES SAVED:</span>
-                <span className="font-black text-emerald-400">1,620 Trees</span>
-              </div>
-              <div className="flex items-center space-x-2">
-                <span className="text-slate-400">⚡ RECYCLED THROUGHPUT:</span>
-                <span className="font-black text-cyan-400">95.2 Tons Plastic & Metal</span>
-              </div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button type="button" onClick={openDistrictModal} className="px-3.5 py-2.5 rounded-xl bg-white/80 dark:bg-slate-800/70 hover:bg-white dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs border border-slate-200/80 dark:border-slate-700/80 transition flex items-center gap-2">
+                <FaMapMarkerAlt className="text-emerald-500" /><span>{currentDistrict.name}</span><span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-black">38 TN</span>
+              </button>
+              <div className="px-3.5 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-bold">🌿 142.8 Tons CO₂ Offset</div>
             </div>
           </div>
+          <div className="relative z-10 mt-4 pt-4 border-t border-slate-200/70 dark:border-slate-800/70 flex flex-wrap gap-3 text-xs text-slate-500 dark:text-slate-400">
+            <span>🌲 <strong className="text-slate-700 dark:text-slate-200">1,620</strong> Trees Saved</span>
+            <span>⚡ <strong className="text-slate-700 dark:text-slate-200">95.2 Tons</strong> Recycled Throughput</span>
+            <span>🛡️ ISO 14001 / ESG Audit Ready</span>
+          </div>
+        </div>
 
           {error && (
             <div className="p-3 bg-rose-500/10 border border-rose-500/30 text-rose-500 text-xs rounded-2xl font-bold flex items-center space-x-2">

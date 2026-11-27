@@ -379,159 +379,44 @@ const UserDashboard = () => {
         <UserLayout>
           <div className="space-y-6 w-full pb-8">
         
-        {/* Modern Panoramic Eco Landscape Hero Banner with Bright Glassmorphic Design */}
-        <div className="relative overflow-hidden rounded-3xl glass-bright p-6 sm:p-8 text-slate-900 dark:text-white min-h-[170px] flex items-center">
-          {/* Panoramic Eco City Landscape Background */}
-          <div 
-            className="absolute inset-0 bg-cover bg-center bg-no-repeat pointer-events-none z-0"
-            style={{ 
-              backgroundImage: "url('/images/eco_city_skyline_banner.jpg')",
-              filter: 'brightness(1.08) saturate(1.2)'
-            }}
-          />
-          {/* Gentle translucent luminous soft glass gradient overlay */}
-          <div className="absolute inset-0 bg-gradient-to-r from-white/70 via-white/45 to-white/10 dark:from-slate-950/80 dark:via-slate-950/50 dark:to-transparent pointer-events-none z-0" />
-
-          <div className="relative z-10 w-full flex flex-col xl:flex-row items-start xl:items-center justify-between gap-6">
-            
-            {/* Left: Hand holding sprout + Welcome greeting + Chips row */}
-            <div className="flex items-center space-x-4 sm:space-x-5 max-w-2xl">
-              {/* Hand holding sprout asset with LVL 4 gold badge */}
+        {/* Citizen Dashboard Hero */}
+        <div className="page-hero p-6 sm:p-7">
+          <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-6">
+            <div className="flex items-start gap-4 sm:gap-5 max-w-3xl">
               <div className="relative shrink-0">
-                <div className="w-18 h-18 sm:w-20 sm:h-20 rounded-2xl overflow-hidden shadow-lg border border-white/95 dark:border-white/20 bg-white/70 dark:bg-slate-800/70 backdrop-blur-md">
-                  <img 
-                    src="/images/hand_holding_sprout.jpg" 
-                    alt="Eco Level 4 Sprout" 
-                    className="w-full h-full object-cover scale-105"
-                  />
+                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border border-slate-200/70 dark:border-slate-700/70 bg-white/80 dark:bg-slate-800/70 shadow-sm">
+                  <img src="/images/hand_holding_sprout.jpg" alt="Eco Level" className="w-full h-full object-cover" />
                 </div>
-                <span className="absolute -bottom-1.5 -right-1.5 bg-[#f59e0b] text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-full border-2 border-white dark:border-slate-900 shadow-sm">
-                  LVL 4
-                </span>
+                <span className="absolute -bottom-1.5 -right-1.5 bg-amber-400 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-full border-2 border-white dark:border-slate-900 shadow-sm">LVL 4</span>
               </div>
-
-              <div className="space-y-1.5">
-                <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-                  Welcome back, <span className="bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent">{user?.name ? user.name.split(' ')[0] : 'Palani'}</span>! 👋
-                </h1>
-                <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 font-semibold">
-                  Turn household scrap into verified environmental impact & instant rewards.
-                </p>
-
-                {/* 4 Soft Pill Badges in a single row */}
-                <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                  <span className="px-3 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold shadow-xs flex items-center space-x-1">
-                    <span>🌿 Eco Guardian</span>
-                  </span>
-                  <span className="glass-bright-pill px-3 py-1 rounded-full text-slate-700 dark:text-slate-200 text-[11px] font-bold flex items-center space-x-1">
-                    <span>🍃 {currentDistrict?.name || 'Coimbatore'} Live AQI: 54</span>
-                  </span>
-                  <span className="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold border border-emerald-500/30 shadow-2xs flex items-center space-x-1">
-                    <span>🌱 Good & Clean Air</span>
-                  </span>
-                  <span className="glass-bright-pill px-3 py-1 rounded-full text-slate-700 dark:text-slate-200 text-[11px] font-bold flex items-center space-x-1">
-                    <span>☀️ 29°C Pleasant</span>
-                  </span>
+              <div className="space-y-2 min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="section-kicker">Citizen Dashboard</span>
+                  <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold border border-emerald-500/20">🌿 Eco Guardian</span>
+                </div>
+                <h1 className="page-title">Welcome back, <span className="text-emerald-600 dark:text-emerald-400">{user?.name ? user.name.split(' ')[0] : 'Citizen'}</span></h1>
+                <p className="page-subtitle max-w-2xl">Turn household scrap into verified environmental impact, rewards, and a cleaner {currentDistrict?.name || 'local'} community.</p>
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <span className="px-2.5 py-1 rounded-lg bg-white/70 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 text-[11px] font-semibold border border-slate-200/70 dark:border-slate-700/70">🍃 {currentDistrict?.name || 'Coimbatore'} AQI 54</span>
+                  <span className="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold border border-emerald-500/20">Good &amp; Clean Air</span>
+                  <span className="px-2.5 py-1 rounded-lg bg-white/70 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 text-[11px] font-semibold border border-slate-200/70 dark:border-slate-700/70">☀️ 29°C Pleasant</span>
                 </div>
               </div>
             </div>
-
-            {/* Right: Action Buttons + Green Collection Truck */}
-            <div className="flex items-center space-x-4 ml-auto">
+            <div className="flex items-center gap-3 sm:gap-4 w-full xl:w-auto justify-between xl:justify-end">
               <div className="flex flex-wrap items-center gap-2.5">
-                <motion.button
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={() => navigate('/schedule-pickup')}
-                  className="px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-extrabold text-xs shadow-md shadow-emerald-600/30 transition-all flex items-center justify-center space-x-2 cursor-pointer"
-                >
-                  <FaCalendarPlus className="h-4 w-4" />
-                  <span>Schedule Pickup</span>
+                <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={() => navigate('/schedule-pickup')} className="px-5 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold rounded-xl text-xs shadow-md shadow-emerald-500/20 transition flex items-center gap-2">
+                  <FaCalendarPlus className="h-3.5 w-3.5" /><span>Schedule Pickup</span>
                 </motion.button>
-
-                <motion.button
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={() => setShowAiScanner(true)}
-                  className="glass-bright-pill px-5 py-3 rounded-2xl hover:bg-white text-slate-800 dark:text-slate-100 font-extrabold text-xs transition-all flex items-center justify-center space-x-2 cursor-pointer shadow-xs"
-                >
-                  <FaCamera className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                  <span>AI Waste Scanner</span>
-                </motion.button>
-
-                <motion.button
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={() => {
-                    triggerHaptic(30);
-                    setShowEcoStory(true);
-                  }}
-                  className="glass-bright-pill px-5 py-3 rounded-2xl hover:bg-white text-slate-800 dark:text-slate-100 font-extrabold text-xs transition-all flex items-center justify-center space-x-2 cursor-pointer shadow-xs"
-                >
-                  <FaLeaf className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                  <span>Eco Story</span>
+                <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={() => setShowAiScanner(true)} className="px-5 py-2.5 bg-white/80 dark:bg-slate-800/70 hover:bg-white dark:hover:bg-slate-800 text-slate-800 dark:text-white font-bold rounded-xl text-xs border border-slate-200/80 dark:border-slate-700/80 transition flex items-center gap-2">
+                  <FaCamera className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" /><span>Scan Waste</span>
                 </motion.button>
               </div>
-
-              {/* Green EV Recycling Truck Graphic */}
-              <div className="hidden xl:block w-36 lg:w-44 h-28 shrink-0 relative">
-                <img 
-                  src="/images/eco_green_truck.jpg" 
-                  alt="Green EV Waste Truck" 
-                  className="w-full h-full object-contain filter drop-shadow-md rounded-2xl"
-                />
+              <div className="hidden lg:block shrink-0">
+                <img src="/images/green_truck.png" alt="EcoReward Green Collection Truck" className="w-40 xl:w-48 h-auto object-contain drop-shadow-lg" />
               </div>
-            </div>
-
-          </div>
-        </div>
-
-        {/* Live Uber/Swiggy-Style Doorstep Pickup Tracker */}
-        <LiveUberPickupTracker 
-          pickup={activePickup}
-          onOpenChat={() => setShowDriverChat(true)}
-        />
-
-        {/* 🏛️ TAMIL NADU DISTRICT SOLID WASTE SCHEDULE & RECOVERY HUB (Mobile Theme Consistent) */}
-        <div 
-          onClick={() => {
-            triggerHaptic(20);
-            openDistrictModal();
-          }}
-          className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-700 via-teal-700 to-emerald-800 text-white p-4 sm:p-5 shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 cursor-pointer active:scale-[0.99] transition-all group border border-emerald-500/30"
-        >
-          {/* Subtle Ambient Glow */}
-          <div className="absolute -right-8 -bottom-8 w-44 h-44 bg-emerald-400/15 rounded-full blur-2xl pointer-events-none" />
-
-          <div className="flex items-center space-x-4 relative z-10 flex-1 pr-2">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-950/60 border border-emerald-400/40 text-emerald-300 flex items-center justify-center shrink-0 shadow-inner font-black text-2xl">
-              🏛️
-            </div>
-            <div>
-              <div className="flex items-center space-x-2">
-                <span className="text-sm font-black uppercase tracking-wider block">
-                  {currentDistrict?.name || 'Coimbatore'} Solid Waste Command Hub
-                </span>
-                <span className="px-2 py-0.5 bg-emerald-400 text-slate-950 text-[10px] font-black rounded-full uppercase">
-                  ACTIVE DOORSTEP FLEET
-                </span>
-              </div>
-              <p className="text-xs text-emerald-100 font-medium mt-0.5">
-                {currentDistrict?.corporation || 'Coimbatore Municipal Corporation'} • Daily Doorstep Segregated Collection & Verified ESG Recovery
-              </p>
             </div>
           </div>
-
-          <button 
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              openDistrictModal();
-            }}
-            className="px-4 py-2 rounded-xl bg-white text-emerald-900 font-black text-xs shadow-md shrink-0 active:scale-95 hover:bg-emerald-50 transition cursor-pointer"
-          >
-            Tamil Nadu (38 Districts) →
-          </button>
         </div>
 
         {/* ⚡ 1-CLICK FAST REBOOK & DAILY STREAK HUB (Mobile Consistent Design) */}

@@ -149,10 +149,10 @@ const Sidebar = () => {
   return (
     <>
       {/* Desktop Sidebar (Clean Dual-Theme High-Contrast Navigation Panel) */}
-      <aside className="w-full h-[calc(100vh-5.5rem)] rounded-3xl bg-white dark:bg-[#0c1524] border border-slate-200/90 dark:border-slate-800/90 shadow-sm flex flex-col justify-between p-3.5 text-slate-900 dark:text-slate-100 transition-all select-none">
+      <aside className="w-full h-[calc(100vh-6rem)] rounded-[28px] bg-white/80 dark:bg-[#0b1726]/85 backdrop-blur-xl border border-slate-200/70 dark:border-slate-800/80 shadow-[0_20px_50px_-30px_rgba(15,23,42,0.35)] flex flex-col justify-between p-3.5 text-slate-900 dark:text-slate-100 transition-all select-none">
         
         {/* User Profile Quick Card */}
-        <div className="shrink-0 p-3 bg-slate-50/90 dark:bg-slate-900/60 border border-slate-200/90 dark:border-slate-800 rounded-2xl flex flex-col gap-2 shadow-2xs relative overflow-hidden group">
+        <div className="shrink-0 p-3.5 bg-gradient-to-br from-slate-50/90 to-emerald-50/40 dark:from-slate-900/70 dark:to-emerald-950/20 border border-slate-200/70 dark:border-slate-800/80 rounded-2xl flex flex-col gap-2.5 shadow-sm relative overflow-hidden group">
           <div className="flex items-center space-x-2.5 relative z-10">
             <div className="relative shrink-0">
               <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-black flex items-center justify-center text-sm shadow-sm ring-2 ring-emerald-500/25 overflow-hidden">
@@ -213,8 +213,8 @@ const Sidebar = () => {
 
         {/* Middle Scrollable Section */}
         <div className="flex-1 min-h-0 overflow-y-auto pr-1 my-2 space-y-1 scrollbar-thin scrollbar-thumb-slate-200">
-          <span className="text-[9px] uppercase font-black tracking-widest text-slate-400 dark:text-slate-500 px-3 block mb-1">
-            Portal Menu
+          <span className="text-[10px] uppercase font-extrabold tracking-[0.18em] text-slate-400 dark:text-slate-500 px-2 block mb-2">
+            Navigation
           </span>
           {links.map((link, idx) => {
             const Icon = link.icon;
@@ -225,24 +225,26 @@ const Sidebar = () => {
                 to={link.path}
                 end={link.path.indexOf('?') === -1}
                 className={
-                  `flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer ${
+                  `group flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] transition-all duration-200 cursor-pointer ${
                     active
-                      ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md shadow-emerald-600/20 font-black'
-                      : 'text-slate-700 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-emerald-50/70 dark:hover:bg-emerald-950/40 border border-transparent'
+                      ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md shadow-emerald-500/20 font-bold'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-emerald-500/8 dark:hover:bg-slate-800/70 font-medium'
                   }`
                 }
               >
-                <div className="flex items-center space-x-2.5">
-                  <Icon className={`h-3.5 w-3.5 flex-shrink-0 ${active ? 'text-white' : 'text-slate-500 dark:text-slate-400'}`} />
-                  <span className="truncate">{link.label}</span>
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${active ? 'bg-white/15 text-white' : 'bg-slate-100/80 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 group-hover:bg-emerald-500/12 group-hover:text-emerald-600 dark:group-hover:text-emerald-300'}`}>
+                    <Icon className="h-4 w-4" />
+                  </div>
+                  <span className="truncate tracking-tight">{link.label}</span>
                 </div>
                 {link.badge && (
-                  <span className={`px-2 py-0.5 rounded-full text-[9px] font-black shrink-0 ${
+                  <span className={`px-1.5 py-0.5 rounded-md text-[9px] font-bold shrink-0 uppercase tracking-wider ${
                     active 
-                      ? 'bg-white/25 text-white' 
+                      ? 'bg-white/15 text-white' 
                       : link.badge === 'LIVE' || link.badge === 'ALERT'
-                      ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20'
-                      : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20'
+                      ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/15'
+                      : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/15'
                   }`}>
                     {link.badge}
                   </span>
@@ -349,7 +351,7 @@ const Sidebar = () => {
               </div>
               <button
                 onClick={() => setIsMobileDrawerOpen(false)}
-                className="p-2.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors"
+                className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
                 aria-label="Close navigation menu"
               >
                 <FaTimes className="h-4 w-4" />
@@ -357,7 +359,7 @@ const Sidebar = () => {
             </div>
 
             {/* Mobile User Profile Quick Card */}
-            <div className="p-3.5 bg-slate-50 border border-slate-200/80 rounded-2xl flex items-center space-x-3 shadow-xs">
+            <div className="p-3.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl flex items-center space-x-3 shadow-xs">
               <img 
                 src={getAvatarUrl(user, user?.name)} 
                 onError={(e) => handleAvatarError(e, user?.name)}

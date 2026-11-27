@@ -63,6 +63,14 @@ export const AuthProvider = ({ children }) => {
     return () => { isMounted = false; };
   }, []);
 
+  const persistAuth = (data) => {
+    const { token, ...userData } = data;
+    localStorage.setItem('token', token);
+    localStorage.setItem('eco_user', JSON.stringify(userData));
+    setUser(userData);
+    return userData;
+  };
+
   // Login
   const login = async (email, password, role) => {
     setLoading(true);
@@ -74,10 +82,7 @@ export const AuthProvider = ({ children }) => {
         role 
       });
       if (res.data?.success) {
-        const { token, ...userData } = res.data.data;
-        localStorage.setItem('token', token);
-        localStorage.setItem('eco_user', JSON.stringify(userData));
-        setUser(userData);
+        const userData = persistAuth(res.data.data);
         return { success: true, user: userData };
       }
       return { success: false, message: res.data?.message || 'Login failed' };
@@ -105,6 +110,61 @@ export const AuthProvider = ({ children }) => {
         licenseNumber: targetRole === 'driver' ? 'DL-TN38-9945' : '',
         token: 'demo_token_' + Date.now(),
         isApproved: true
+      };
+      localStorage.setItem('token', fallbackUser.token);
+      localStorage.setItem('eco_user', JSON.stringify(fallbackUser));
+      setUser(fallbackUser);
+      return { success: true, user: fallbackUser };
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Google Login / Signup (real Google OAuth)
+  const googleLogin = async (credential, role = 'user') => {
+    setLoading(true);
+    try {
+      const res = await api.post('/auth/google', { credential, role });
+      if (res.data?.success) {
+        const userData = persistAuth(res.data.data);
+        return { success: true, user: userData, message: res.data?.message };
+      }
+      return { success: false, message: res.data?.message || 'Google login failed' };
+    } catch (err) {
+      const msg = err.response?.data?.message || err.message || 'Google login failed';
+      return { success: false, message: msg };
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Demo Google Login (works without real Google Client ID)
+  const demoGoogleLogin = async (profile, role = 'user') => {
+    setLoading(true);
+    try {
+      // simulate network delay
+      await new Promise((r) => setTimeout(r, 700));
+
+      const targetRole = role || 'user';
+      const fallbackUser = {
+        _id: 'google_demo_' + Date.now(),
+        name: profile.name || 'Google User',
+        email: profile.email || `google.user.${Date.now()}@gmail.com`,
+        phone: '',
+        role: targetRole,
+        points: targetRole === 'user' ? 2098 : 450,
+        profileImage: '',
+        googleId: 'demo_google_' + Date.now(),
+        authProvider: 'google',
+        isApproved: true,
+        ward: 'Ward 12 - Central',
+        department: targetRole === 'driver' ? 'Green Waste Logistics' : 'Solid Waste Management',
+        jurisdiction: 'Coimbatore Municipal Corporation',
+        vehicleNumber: targetRole === 'driver' ? 'TN-38-ECO-9945' : '',
+        vehicleType: targetRole === 'driver' ? 'E-Rickshaw Tipper (EV)' : '',
+        licenseNumber: targetRole === 'driver' ? 'DL-TN38-9945' : '',
+        token: 'demo_google_token_' + Date.now(),
+        isDemo: true
       };
       localStorage.setItem('token', fallbackUser.token);
       localStorage.setItem('eco_user', JSON.stringify(fallbackUser));
@@ -209,6 +269,8 @@ export const AuthProvider = ({ children }) => {
       user, 
       loading, 
       login, 
+      googleLogin,
+      demoGoogleLogin,
       signup, 
       logout, 
       updateProfile, 

@@ -751,3 +751,36 @@ body {
 }
 
 
+
+
+/* Eco Auth Inputs - Ensures 100% visible, high-contrast text across all browsers */
+.eco-auth-input {
+  background-color: #0c1824 !important;
+  color: #ffffff !important;
+  caret-color: #34d399 !important;
+  border: 1px solid rgba(52, 211, 153, 0.4) !important;
+}
+
+.eco-auth-input:focus {
+  background-color: #08111b !important;
+  color: #ffffff !important;
+  border-color: #34d399 !important;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25) !important;
+}
+
+.eco-auth-input::placeholder {
+  color: #94a3b8 !important;
+  opacity: 1 !important;
+}
+
+/* Chrome / Safari / Edge Autofill Fix - prevents white-on-white text */
+.eco-auth-input:-webkit-autofill,
+.eco-auth-input:-webkit-autofill:hover,
+.eco-auth-input:-webkit-autofill:focus,
+.eco-auth-input:-webkit-autofill:active {
+  -webkit-text-fill-color: #ffffff !important;
+  -webkit-box-shadow: 0 0 0 1000px #0c1824 inset !important;
+  box-shadow: 0 0 0 1000px #0c1824 inset !important;
+  caret-color: #34d399 !important;
+  transition: background-color 5000s ease-in-out 0s !important;
+}

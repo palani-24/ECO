@@ -12,7 +12,9 @@ const addressSchema = new mongoose.Schema({
 const userSchema = new mongoose.Schema({
   name: { type: String, required: true },
   email: { type: String, required: true, unique: true },
-  password: { type: String, required: true },
+  password: { type: String, required: function () { return !this.googleId; } },
+  googleId: { type: String, default: '' },
+  authProvider: { type: String, enum: ['local', 'google'], default: 'local' },
   phone: { type: String, default: '' },
   role: { type: String, enum: ['user', 'driver', 'admin', 'municipality'], default: 'user' },
   addresses: [addressSchema],
@@ -36,13 +38,14 @@ const userSchema = new mongoose.Schema({
 
 // Performance Indexes for authentication seek, leaderboards, and role filtering
 userSchema.index({ phone: 1 });
+userSchema.index({ googleId: 1 }, { sparse: true });
 userSchema.index({ role: 1, points: -1 });
 userSchema.index({ driverStatus: 1 });
 userSchema.index({ ward: 1 });
 
 // Hash password before saving
 userSchema.pre('save', async function (next) {
-  if (!this.isModified('password')) {
+  if (!this.password || !this.isModified('password')) {
     return next();
   }
   const salt = await bcrypt.genSalt(10);
@@ -52,6 +55,7 @@ userSchema.pre('save', async function (next) {
 
 // Compare password method
 userSchema.methods.matchPassword = async function (enteredPassword) {
+  if (!this.password) return false;
   return await bcrypt.compare(enteredPassword, this.password);
 };
 

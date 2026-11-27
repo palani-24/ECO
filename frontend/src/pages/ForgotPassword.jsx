@@ -45,7 +45,7 @@ const ForgotPassword = () => {
     }
   };
 
-  const inputClass = 'w-full bg-white/8 hover:bg-white/12 focus:bg-white/12 border border-white/15 focus:border-emerald-400/70 rounded-xl py-3 px-4 text-white placeholder:text-white/45 text-sm outline-none transition-all';
+  const inputClass = 'w-full eco-auth-input rounded-xl py-3 px-4 text-white placeholder:text-slate-400 text-sm font-semibold outline-none transition-all';
 
   return (
     <AuthLayout

@@ -75,6 +75,16 @@ const limiter = rateLimit({
 });
 app.use('/api/', limiter);
 
+// Ensure MongoDB connection before servicing /api routes
+app.use('/api', async (req, res, next) => {
+  try {
+    await connectDB();
+  } catch (err) {
+    console.warn('DB connect on request warning:', err.message);
+  }
+  next();
+});
+
 // Database Healthcheck Endpoint (verifies live MongoDB connection to ecoreward)
 app.get(['/api/health', '/api'], async (req, res) => {
   try {

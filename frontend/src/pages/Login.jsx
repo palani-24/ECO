@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -20,8 +20,8 @@ const Login = () => {
   const navigate = useNavigate();
 
   const [selectedRole, setSelectedRole] = useState('user');
-  const [emailOrPhone, setEmailOrPhone] = useState('');
-  const [password, setPassword] = useState('');
+  const [emailOrPhone, setEmailOrPhone] = useState(ROLES[0].defaultEmail);
+  const [password, setPassword] = useState(ROLES[0].defaultPassword);
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [error, setError] = useState('');
@@ -46,6 +46,13 @@ const Login = () => {
     setPassword(target.defaultPassword || 'Eco@Secure2026!');
   };
 
+  const routeByRole = (role) => {
+    if (role === 'admin') navigate('/admin');
+    else if (role === 'driver') navigate('/driver');
+    else if (role === 'municipality') navigate('/municipality/dashboard');
+    else navigate('/dashboard');
+  };
+
   const handleLoginSubmit = async (e) => {
     e?.preventDefault();
     setError('');
@@ -59,11 +66,7 @@ const Login = () => {
       setLoading(false);
       if (res.success) {
         addToast(`Welcome back, ${res.user.name || activeRole.name}!`, 'success', 'Login Successful');
-        const role = res.user.role || selectedRole;
-        if (role === 'admin') navigate('/admin');
-        else if (role === 'driver') navigate('/driver');
-        else if (role === 'municipality') navigate('/municipality/dashboard');
-        else navigate('/dashboard');
+        routeByRole(res.user.role || selectedRole);
       } else {
         setError(res.message || 'Invalid credentials. Please verify your email or password.');
       }
@@ -73,8 +76,8 @@ const Login = () => {
     }
   };
 
-  const inputClass = 'w-full bg-white/8 hover:bg-white/12 focus:bg-white/12 border border-white/15 focus:border-emerald-400/70 rounded-xl py-3 px-4 text-white placeholder:text-white/45 text-sm outline-none transition-all';
-  const labelClass = 'block text-[11px] font-bold uppercase tracking-[0.14em] text-white/55 mb-2';
+  const inputClass = 'w-full eco-auth-input rounded-xl py-3 px-4 text-white placeholder:text-slate-400 text-sm font-semibold outline-none transition-all';
+  const labelClass = 'block text-[11px] font-bold uppercase tracking-[0.14em] text-white/70 mb-2';
 
   return (
     <AuthLayout

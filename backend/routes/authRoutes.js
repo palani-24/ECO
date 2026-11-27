@@ -2,6 +2,8 @@ import express from 'express';
 import { 
   registerUser, 
   loginUser, 
+  googleAuth,
+  googleAuthStatus,
   forgotPassword, 
   resetPassword, 
   getUserProfile,
@@ -16,6 +18,8 @@ const router = express.Router();
 
 router.post('/signup', registerUser);
 router.post('/login', loginUser);
+router.get('/google/status', googleAuthStatus);
+router.post('/google', googleAuth);
 router.post('/forgot-password', forgotPassword);
 router.post('/reset-password', resetPassword);
 router.get('/leaderboard', getPublicLeaderboard);

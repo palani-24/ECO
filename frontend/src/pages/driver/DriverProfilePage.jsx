@@ -310,7 +310,7 @@ const DriverProfilePage = () => {
                 <div className="p-3 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-700/60">
                   <span className="text-[9px] text-slate-400 font-bold uppercase block">Full Range</span>
                   <span className="font-extrabold text-cyan-500 text-sm">142 KM</span>
-                  <span className="text-[9px] text-slate-400 block">68 km remaining (84%)</span>
+                  <span className="text-[9px] text-slate-400 block">Range data from vehicle telemetry</span>
                 </div>
 
                 <div className="p-3 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-700/60">
@@ -389,8 +389,8 @@ const DriverProfilePage = () => {
               </div>
 
               <div>
-                <span className="text-4xl font-black text-amber-400 tracking-tight">₹1,450.00</span>
-                <p className="text-xs text-slate-300 mt-1">Earnings from 8 completed pickups today + ₹240 peak hour incentives.</p>
+                <span className="text-4xl font-black text-amber-400 tracking-tight">₹{(user?.points || 0) / 4}.00</span>
+                <p className="text-xs text-slate-300 mt-1">Earnings from {(user?.points || 0)} EcoPoints.</p>
               </div>
 
               <div className="p-3 bg-slate-800/80 rounded-2xl border border-slate-700 text-xs space-y-1">

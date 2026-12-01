@@ -237,7 +237,7 @@ const MobileEcoHome = ({
           </button>
 
           {/* Center App Logo Title */}
-          <div className="flex items-center space-x-1.5 cursor-pointer" onClick={() => navigate('/dashboard')}>
+          <div role="button" tabIndex={0} onClick={() => navigate('/dashboard')} onKeyDown={(e) => e.key === 'Enter' && navigate('/dashboard')} className="flex items-center space-x-1.5 cursor-pointer">
             <span className="text-base font-black tracking-wider uppercase">
               ECOREWARD
             </span>

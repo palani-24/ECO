@@ -41,7 +41,13 @@ export const ToastProvider = ({ children }) => {
       {children}
 
       {/* Floating Toast Notification Container */}
-      <div className="fixed top-5 right-5 z-[9999] flex flex-col space-y-3 max-w-sm w-full pointer-events-none px-4 sm:px-0">
+      <div
+        className="fixed top-5 right-5 z-[9999] flex flex-col space-y-3 max-w-sm w-full pointer-events-none px-4 sm:px-0"
+        role="region"
+        aria-label="Notifications"
+        aria-live="polite"
+        aria-atomic="true"
+      >
         {toasts.map(toast => {
           const bgColors = {
             success: 'bg-emerald-950/90 border-emerald-500/40 text-white shadow-[0_10px_30px_rgba(16,185,129,0.25)]',

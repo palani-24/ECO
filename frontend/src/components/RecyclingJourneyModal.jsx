@@ -49,6 +49,7 @@ const RecyclingJourneyModal = ({ isOpen, onClose, pickup = null }) => {
       <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-2xl w-full p-6 sm:p-8 space-y-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
         <button
           onClick={onClose}
+          aria-label="Close recycling journey modal"
           className="absolute top-5 right-5 text-slate-400 hover:text-white transition p-1 rounded-lg bg-slate-800"
         >
           <X className="w-5 h-5" />

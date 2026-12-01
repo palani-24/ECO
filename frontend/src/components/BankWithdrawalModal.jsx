@@ -41,8 +41,7 @@ const BankWithdrawalModal = ({
   userPoints = 1842,
   onWithdrawalSuccess 
 }) => {
-  if (!isOpen) return null;
-
+  // All hooks must be called unconditionally, before any early return.
   // Withdrawal Mode: 'bank' | 'upi'
   const [mode, setMode] = useState('bank');
 
@@ -63,6 +62,8 @@ const BankWithdrawalModal = ({
   const [withdrawAmount, setWithdrawAmount] = useState('200');
   const [isProcessing, setIsProcessing] = useState(false);
   const [receipt, setReceipt] = useState(null);
+
+  if (!isOpen) return null;
 
   // IFSC Lookup Simulator
   const handleIfscChange = (val) => {

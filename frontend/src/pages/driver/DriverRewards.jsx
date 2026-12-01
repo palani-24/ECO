@@ -2,8 +2,10 @@ import React from 'react';
 import Navbar from '../../components/Navbar';
 import Sidebar from '../../components/Sidebar';
 import { FaTrophy, FaCoins, FaGift } from 'react-icons/fa';
+import { useAuth } from '../../context/AuthContext';
 
 const DriverRewards = () => {
+  const { user } = useAuth();
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
       <Navbar />
@@ -18,7 +20,7 @@ const DriverRewards = () => {
           <div className="p-6 bg-gradient-to-r from-emerald-600 to-teal-600 rounded-3xl text-white flex justify-between items-center shadow-lg">
             <div>
               <span className="text-xs font-bold uppercase tracking-wider block text-emerald-100">Total Eco Points Earned</span>
-              <h3 className="text-3xl font-black">1,450 pts</h3>
+              <h3 className="text-3xl font-black">{user?.points || 0} pts</h3>
             </div>
             <FaCoins className="h-12 w-12 text-emerald-200" />
           </div>

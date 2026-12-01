@@ -61,7 +61,7 @@ const DriverEarnings = () => {
       setWithdrawn(true);
       triggerConfetti();
       soundFx.playSuccessChime();
-      addToast('🎉 ₹1,450 successfully transferred to UPI ID: driver@okaxis!', 'success', 'Instant Transfer Complete');
+      addToast('🎉 Payout successfully transferred to your linked UPI account.', 'success', 'Instant Transfer Complete');
     }, 1200);
   };
 

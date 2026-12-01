@@ -9,44 +9,13 @@ import { triggerConfetti } from '../utils/confetti';
 import { triggerHaptic } from '../utils/mobileNative';
 import { soundFx } from '../utils/audioFeedback';
 
-const DEMO_MERCHANTS = [
-  {
-    id: 'm-1',
-    name: 'Green Earth Organics & Zero-Waste Mart',
-    vpa: 'greenearth@okaxis',
-    category: 'Certified Organic Store',
-    location: 'Race Course, Coimbatore',
-    avatar: '🌱',
-    suggestedAmount: 140
-  },
-  {
-    id: 'm-2',
-    name: 'Coimbatore Smart City Recycling Kiosk',
-    vpa: 'smartkiosk.cbe@upi',
-    category: 'Municipal Civic Utility',
-    location: 'Gandhipuram Terminal, Coimbatore',
-    avatar: '♻️',
-    suggestedAmount: 85
-  },
-  {
-    id: 'm-3',
-    name: 'TNEB Fast EV & Battery Swap Hub',
-    vpa: 'tneb.evpower@paytm',
-    category: 'Clean Energy Mobility',
-    location: 'Avinashi Road, Coimbatore',
-    avatar: '⚡',
-    suggestedAmount: 210
-  }
-];
-
 const RealQRScannerModal = ({ 
   isOpen, 
   onClose, 
   walletCash = 562, 
   onPaymentComplete 
 }) => {
-  if (!isOpen) return null;
-
+  // All hooks must be called unconditionally, before any early return.
   const videoRef = useRef(null);
   const streamRef = useRef(null);
 
@@ -56,13 +25,14 @@ const RealQRScannerModal = ({
   const [cameraError, setCameraError] = useState(null);
 
   // Merchant & Payment Data
-  const [detectedMerchant, setDetectedMerchant] = useState(DEMO_MERCHANTS[0]);
+  const [detectedMerchant, setDetectedMerchant] = useState(null);
   const [payAmount, setPayAmount] = useState('140');
   const [enteredPin, setEnteredPin] = useState('');
   const [paymentReceipt, setPaymentReceipt] = useState(null);
 
-  // Initialize Real Device Camera Stream
+  // Initialize Real Device Camera Stream (runs unconditionally; guarded by isOpen inside)
   useEffect(() => {
+    if (!isOpen) return;
     let active = true;
 
     const startCamera = async () => {
@@ -97,7 +67,9 @@ const RealQRScannerModal = ({
         streamRef.current = null;
       }
     };
-  }, [step]);
+  }, [isOpen, step]);
+
+  if (!isOpen) return null;
 
   // Handle Scanning a QR Code
   const handleSelectMerchant = (merchant) => {
@@ -241,28 +213,28 @@ const RealQRScannerModal = ({
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  {DEMO_MERCHANTS.map((m) => (
+                  {/* Scannable merchant targets appear here after QR detection. No demo data is shown. */}
+                  {detectedMerchant ? (
                     <button
-                      key={m.id}
                       type="button"
-                      onClick={() => handleSelectMerchant(m)}
+                      onClick={() => handleSelectMerchant(detectedMerchant)}
                       className="p-3 bg-slate-50 hover:bg-emerald-50 border-2 border-slate-200 hover:border-emerald-400 rounded-2xl text-left transition cursor-pointer group shadow-2xs"
                     >
                       <div className="flex items-center space-x-2">
-                        <span className="text-xl p-1 bg-white rounded-lg border border-slate-200">{m.avatar}</span>
+                        <span className="text-xl p-1 bg-white rounded-lg border border-slate-200">{detectedMerchant.avatar}</span>
                         <div className="min-w-0 flex-1">
                           <h5 className="text-[11px] font-black text-slate-900 truncate group-hover:text-emerald-800">
-                            {m.name}
+                            {detectedMerchant.name}
                           </h5>
-                          <span className="text-[9px] text-slate-400 font-bold block truncate">{m.vpa}</span>
+                          <span className="text-[9px] text-slate-400 font-bold block truncate">{detectedMerchant.vpa}</span>
                         </div>
                       </div>
                       <div className="mt-2 flex justify-between items-center text-[10px] font-black text-emerald-700">
-                        <span>Pay ₹{m.suggestedAmount}</span>
+                        <span>Pay ₹{detectedMerchant.suggestedAmount || 0}</span>
                         <span>Scan →</span>
                       </div>
                     </button>
-                  ))}
+                  ) : null}
                 </div>
               </div>
 

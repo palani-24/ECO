@@ -47,6 +47,7 @@ const CarbonCertificateModal = ({ isOpen, onClose }) => {
           {/* Close Button */}
           <button
             onClick={onClose}
+            aria-label="Close certificate modal"
             className="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-full bg-slate-100 dark:bg-slate-800 transition-colors z-20"
           >
             <FaTimes className="w-4 h-4" />

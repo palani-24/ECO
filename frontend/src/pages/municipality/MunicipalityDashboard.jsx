@@ -166,7 +166,7 @@ const MunicipalityDashboard = () => {
             };
             const cls = "stat-card h-full flex items-center gap-4 hover:border-emerald-500/30 transition-colors cursor-pointer";
             const body = (
-              <div className={card.onClick ? cls : cls.replace('cursor-pointer', '')}>
+              <div role="button" tabIndex={0} onClick={card.onClick} onKeyDown={(e) => e.key === 'Enter' && card.onClick?.()} className={card.onClick ? cls : cls.replace('cursor-pointer', '')}>
                 <div className={`h-12 w-12 rounded-2xl flex items-center justify-center text-xl border shrink-0 ${tones[card.tone]}`}><Icon /></div>
                 <div className="min-w-0">
                   <div className="text-2xl font-black text-slate-900 dark:text-white leading-tight">{card.value} {card.unit && <span className="text-xs font-bold text-slate-500 uppercase">{card.unit}</span>}</div>

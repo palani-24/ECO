@@ -70,7 +70,7 @@ const QRScannerModal = ({ isOpen, onClose, pickup, onVerified }) => {
               <p className="text-[10px] text-slate-400">Scan customer QR pass to verify pickup arrival</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-white p-1">
+          <button onClick={onClose} aria-label="Close QR scanner" className="text-slate-400 hover:text-white p-1">
             <FaTimes />
           </button>
         </div>

@@ -25,8 +25,7 @@ const RealPaymentGatewayModal = ({
   userPoints = 1842,
   onPaymentSuccess 
 }) => {
-  if (!isOpen || !item) return null;
-
+  // All hooks must be called unconditionally, before any early return.
   // Checkout State
   const [quantity, setQuantity] = useState(1);
   const [selectedMethod, setSelectedMethod] = useState('wallet'); // 'wallet' | 'upi' | 'card' | 'netbanking' | 'points'
@@ -34,25 +33,27 @@ const RealPaymentGatewayModal = ({
   const [discountAmount, setDiscountAmount] = useState(0);
   const [couponApplied, setCouponApplied] = useState(false);
 
-  // Card Form State
-  const [cardNumber, setCardNumber] = useState('4532 8841 9923 1042');
-  const [cardExpiry, setCardExpiry] = useState('08/29');
-  const [cardCvv, setCardCvv] = useState('784');
-  const [cardHolder, setCardHolder] = useState('PALANI ECO GUARDIAN');
+  // Card Form State - no pre-filled card data; user must enter their own
+  const [cardNumber, setCardNumber] = useState('');
+  const [cardExpiry, setCardExpiry] = useState('');
+  const [cardCvv, setCardCvv] = useState('');
+  const [cardHolder, setCardHolder] = useState('');
 
-  // UPI State
+  // UPI State - no pre-filled VPA; user must enter their own
   const [upiApp, setUpiApp] = useState('gpay');
-  const [customVpa, setCustomVpa] = useState('citizen@okaxis');
+  const [customVpa, setCustomVpa] = useState('');
   const [showDynamicQr, setShowDynamicQr] = useState(false);
 
   // NetBanking State
-  const [selectedBank, setSelectedBank] = useState('hdfc');
+  const [selectedBank, setSelectedBank] = useState('');
 
   // Processing & Verification Flow
   const [step, setStep] = useState('checkout'); // 'checkout' | 'processing' | 'otp' | 'success'
-  const [otpCode, setOtpCode] = useState('4829');
+  const [otpCode, setOtpCode] = useState('');
   const [enteredOtp, setEnteredOtp] = useState('');
   const [orderReceipt, setOrderReceipt] = useState(null);
+
+  if (!isOpen || !item) return null;
 
   // Calculations
   const rawTotal = item.priceRupees * quantity;

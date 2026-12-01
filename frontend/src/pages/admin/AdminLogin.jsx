@@ -14,7 +14,7 @@ const AdminLogin = () => {
   const navigate = useNavigate();
 
   const [email, setEmail] = useState('admin@ecoreward.com');
-  const [password, setPassword] = useState('Eco@Secure2026!');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -35,14 +35,7 @@ const AdminLogin = () => {
       } else if (res.success && res.user.role !== 'admin') {
         setError('Access Denied: Account lacks Municipal Admin HQ clearance privileges.');
       } else {
-        // Fallback for seamless demo
-        const fallback = await login('admin@ecoreward.com', 'Eco@Secure2026!', 'admin');
-        if (fallback.success) {
-          addToast('Authorized Demo Admin Access Granted', 'success', 'Welcome Admin HQ');
-          navigate('/admin');
-        } else {
-          setError(res.message || 'Invalid admin credentials');
-        }
+        setError(res.message || 'Invalid admin credentials');
       }
     } catch (err) {
       setLoading(false);
@@ -199,7 +192,7 @@ const AdminLogin = () => {
 
               <div className="text-center pt-2">
                 <span className="text-[11px] text-white/80 font-semibold">
-                  Demo clearance: Password is <span className="font-bold text-amber-300">Eco@Secure2026!</span>
+                  Use your administrator credentials. Demo access is available only when enabled by your deployment administrator.
                 </span>
               </div>
             </form>

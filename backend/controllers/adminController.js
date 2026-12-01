@@ -5,9 +5,16 @@ import WasteRecord from '../models/WasteRecord.js';
 import Reward from '../models/Reward.js';
 import Coupon from '../models/Coupon.js';
 import AdminSettings from '../models/AdminSettings.js';
+import Transaction from '../models/Transaction.js';
+import Notification from '../models/Notification.js';
+import SupportMessage from '../models/SupportMessage.js';
+import PushSubscription from '../models/PushSubscription.js';
 import { sendNotification } from '../services/notificationService.js';
 import { emitToUser, emitToRole, broadcastEvent } from '../config/socket.js';
 import { escapeRegex } from '../middleware/security.js';
+
+const ASSIGNABLE_ROLES = ['user', 'driver', 'admin', 'municipality'];
+const MIN_PASSWORD_LENGTH = 8;
 
 // Get Admin Analytics Dashboard Metrics
 export const getAdminAnalytics = async (req, res) => {
@@ -69,23 +76,39 @@ export const getAdminAnalytics = async (req, res) => {
       recyclingRevenue += item.totalWeight * rate;
     });
 
-    // Add subscriptions and corporate sponsorship mocks
-    const subscriptionRevenue = 85000; // Fixed monthly corporate contracts (Apartments, Offices)
-    const sponsorshipRevenue = 45000;  // Green credits corporate sponsors
-    const totalRevenue = recyclingRevenue + subscriptionRevenue + sponsorshipRevenue;
+    // Revenue is derived only from recorded recyclable weight. There are no
+    // hardcoded subscription/sponsorship figures presented as real income.
+    const totalRevenue = recyclingRevenue;
 
     // Point Redemptions stats from concurrent batch
     const totalPointsRedeemed = totalRedeemedPointsList.length > 0 ? totalRedeemedPointsList[0].sumPoints : 0;
 
-    // Monthly historical chart simulations (past 6 months)
-    const monthlyStats = [
-      { month: 'Feb', weight: 450, revenue: 102000, pickups: 110 },
-      { month: 'Mar', weight: 680, revenue: 121000, pickups: 165 },
-      { month: 'Apr', weight: 920, revenue: 145000, pickups: 210 },
-      { month: 'May', weight: 1200, revenue: 172000, pickups: 290 },
-      { month: 'Jun', weight: 1540, revenue: 215000, pickups: 380 },
-      { month: 'Jul', weight: Math.round(grandTotalWeight + 1800), revenue: Math.round(totalRevenue), pickups: totalPickups }
-    ];
+    // Real monthly history for the last 6 months, aggregated from completed pickups.
+    const sixMonthsAgo = new Date();
+    sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 5);
+    sixMonthsAgo.setDate(1);
+    sixMonthsAgo.setHours(0, 0, 0, 0);
+
+    const monthlyAgg = await PickupRequest.aggregate([
+      { $match: { status: 'completed', completedAt: { $gte: sixMonthsAgo } } },
+      {
+        $group: {
+          _id: { year: { $year: '$completedAt' }, month: { $month: '$completedAt' } },
+          weight: { $sum: { $ifNull: ['$actualWeight', '$estimatedWeight'] } },
+          pickups: { $sum: 1 }
+        }
+      },
+      { $sort: { '_id.year': 1, '_id.month': 1 } }
+    ]);
+
+    const averageRatePerKg = grandTotalWeight > 0 ? recyclingRevenue / grandTotalWeight : 0;
+    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const monthlyStats = monthlyAgg.map((row) => ({
+      month: `${monthNames[row._id.month - 1]} ${row._id.year}`,
+      weight: Math.round(row.weight || 0),
+      revenue: Math.round((row.weight || 0) * averageRatePerKg),
+      pickups: row.pickups || 0
+    }));
 
     res.json({
       success: true,
@@ -151,7 +174,14 @@ export const createUser = async (req, res) => {
       return res.status(400).json({ success: false, message: 'User with this email already exists' });
     }
 
-    const rawPassword = password || 'Eco@Secure2026!';
+    if (typeof password !== 'string' || password.length < MIN_PASSWORD_LENGTH) {
+      return res.status(400).json({ success: false, message: `A password of at least ${MIN_PASSWORD_LENGTH} characters is required` });
+    }
+    if (!ASSIGNABLE_ROLES.includes(role || 'user')) {
+      return res.status(400).json({ success: false, message: 'Invalid role' });
+    }
+
+    const rawPassword = password;
     const user = new User({
       name,
       email,
@@ -159,7 +189,7 @@ export const createUser = async (req, res) => {
       accountPassword: '',
       phone: phone || '',
       role: role || 'user',
-      points: points !== undefined ? Number(points) : (role === 'user' ? 1000 : 0),
+      points: points !== undefined ? Math.max(0, Number(points) || 0) : (role === 'user' ? 1000 : 0),
       ward: ward || 'Ward 12 - Central Zone',
       department: department || (role === 'driver' ? 'Green Waste Logistics' : role === 'municipality' ? 'Solid Waste & ESG Directorate' : 'Solid Waste Management'),
       jurisdiction: jurisdiction || 'Coimbatore Municipal Corporation',
@@ -205,7 +235,7 @@ export const createUser = async (req, res) => {
 // Update User Details by Admin
 export const updateUser = async (req, res) => {
   try {
-    const user = await User.findById(req.params.id);
+    const user = await User.findById(req.params.id).select('+password');
     if (!user) {
       return res.status(404).json({ success: false, message: 'User not found' });
     }
@@ -216,11 +246,20 @@ export const updateUser = async (req, res) => {
       vehicleType, licenseNumber, addresses, isApproved, driverStatus
     } = req.body;
 
+    if (role && !ASSIGNABLE_ROLES.includes(role)) {
+      return res.status(400).json({ success: false, message: 'Invalid role' });
+    }
+
+    if (email && String(email).trim().toLowerCase() !== user.email) {
+      const nextEmail = String(email).trim().toLowerCase();
+      const taken = await User.exists({ email: nextEmail, _id: { $ne: user._id } });
+      if (taken) return res.status(409).json({ success: false, message: 'That email is already in use' });
+      user.email = nextEmail;
+    }
     if (name) user.name = name;
-    if (email) user.email = email;
     if (phone !== undefined) user.phone = phone;
     if (role) user.role = role;
-    if (points !== undefined) user.points = Number(points);
+    if (points !== undefined) user.points = Math.max(0, Number(points) || 0);
     if (ward) user.ward = ward;
     if (department) user.department = department;
     if (jurisdiction) user.jurisdiction = jurisdiction;
@@ -243,25 +282,32 @@ export const updateUser = async (req, res) => {
     }
 
     if (password) {
+      if (typeof password !== 'string' || password.length < MIN_PASSWORD_LENGTH) {
+        return res.status(400).json({ success: false, message: `Password must be at least ${MIN_PASSWORD_LENGTH} characters` });
+      }
       user.password = password;
       user.accountPassword = '';
     }
 
     await user.save();
 
-    // Sync driver if role is driver
+    // Sync driver record if role is driver (create one if promoted)
     if (user.role === 'driver') {
       let drv = await Driver.findOne({ user: user._id });
-      if (drv) {
-        drv.name = user.name;
-        drv.phone = user.phone;
-        drv.vehicleNumber = user.vehicleNumber;
-        drv.vehicleType = user.vehicleType;
-        drv.licenseNumber = user.licenseNumber;
-        drv.status = user.driverStatus || 'active';
-        drv.isApproved = user.isApproved;
-        await drv.save();
+      if (!drv) {
+        drv = new Driver({ user: user._id });
       }
+      drv.name = user.name;
+      drv.phone = user.phone;
+      drv.vehicleNumber = user.vehicleNumber || drv.vehicleNumber || 'TN-38-EV-0001';
+      drv.vehicleType = user.vehicleType || drv.vehicleType || 'Electric Tipper';
+      drv.licenseNumber = user.licenseNumber || drv.licenseNumber || 'TN38-TEMP';
+      drv.status = user.driverStatus || 'active';
+      drv.isApproved = user.isApproved;
+      await drv.save();
+    } else {
+      // Demoted from driver: remove the now-irrelevant driver record.
+      await Driver.deleteMany({ user: user._id });
     }
 
     const updatedUser = await User.findById(user._id).select('-password -accountPassword');
@@ -282,12 +328,19 @@ export const deleteUser = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Cannot delete primary Admin account' });
     }
 
-    await User.findByIdAndDelete(req.params.id);
-    if (user.role === 'driver') {
-      await Driver.findOneAndDelete({ user: user._id });
-    }
+    const userId = user._id;
+    await Promise.all([
+      User.deleteOne({ _id: userId }),
+      Driver.deleteMany({ user: userId }),
+      PickupRequest.deleteMany({ user: userId }),
+      Transaction.deleteMany({ user: userId }),
+      Reward.deleteMany({ user: userId }),
+      Notification.deleteMany({ user: userId }),
+      SupportMessage.deleteMany({ user: userId }),
+      PushSubscription.deleteMany({ user: userId })
+    ]);
 
-    res.json({ success: true, message: 'User deleted successfully' });
+    res.json({ success: true, message: 'User and all related records deleted successfully' });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -476,8 +529,8 @@ export const approveRewardRedemption = async (req, res) => {
     // Notify User
     await sendNotification(
       reward.user._id,
-      'Redemption Claim Processed',
-      `Your cash out request of ${reward.details.title} has been transferred. Check your PayPal: ${reward.details.email}`,
+      'Redemption Claim Approved',
+      `Your redemption request for ${reward.details?.title || 'your reward'} has been approved by our team.`,
       'points_redeemed'
     );
 

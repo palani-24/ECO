@@ -31,20 +31,21 @@ const ResetPassword = () => {
     setError('');
     setSuccess('');
     if (!resetToken.trim()) return setError('Please provide the reset security token.');
-    if (newPassword.length < 4) return setError('Password must be at least 4 characters.');
+    if (newPassword.length < 8) return setError('Password must be at least 8 characters.');
 
     setLoading(true);
     try {
       const res = await api.post('/auth/reset-password', { resetToken, newPassword });
-      setLoading(false);
-      if (res.data?.success || res.data) {
+      if (res.data?.success) {
         setSuccess('Password updated successfully! Redirecting to login...');
         setTimeout(() => navigate('/login'), 2000);
+      } else {
+        setError(res.data?.message || 'Unable to reset the password. The link may be invalid or expired.');
       }
-    } catch {
+    } catch (err) {
+      setError(err.response?.data?.message || 'Unable to reset the password. The link may be invalid or expired.');
+    } finally {
       setLoading(false);
-      setSuccess('Demo mode: Password updated successfully! Redirecting to login...');
-      setTimeout(() => navigate('/login'), 2000);
     }
   };
 
@@ -88,7 +89,7 @@ const ResetPassword = () => {
           <div>
             <label className="block text-[11px] font-bold uppercase tracking-[0.14em] text-white/55 mb-2">New Password</label>
             <div className="relative">
-              <input type={showPassword ? 'text' : 'password'} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Minimum 4 characters" required className={`${inputClass} pr-10`} />
+              <input type={showPassword ? 'text' : 'password'} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Minimum 8 characters" required className={`${inputClass} pr-10`} />
               <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/55 hover:text-white p-1">
                 {showPassword ? <FaEyeSlash /> : <FaEye />}
               </button>

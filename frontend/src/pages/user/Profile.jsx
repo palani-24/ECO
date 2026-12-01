@@ -32,6 +32,7 @@ const Profile = () => {
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [deletePassword, setDeletePassword] = useState('');
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
 
   // Preferences
@@ -185,14 +186,18 @@ const Profile = () => {
       setProfileError('New passwords do not match!');
       return;
     }
-    if (newPassword.length < 6) {
-      setProfileError('Password must be at least 6 characters long');
+    if (newPassword.length < 8) {
+      setProfileError('Password must be at least 8 characters long');
+      return;
+    }
+    if (!currentPassword) {
+      setProfileError('Enter your current password to confirm this change.');
       return;
     }
 
     setLoading(true);
     try {
-      const res = await updateProfile({ password: newPassword });
+      const res = await updateProfile({ password: newPassword, currentPassword });
       if (res.success) {
         setProfileSuccess('Password updated successfully!');
         setNewPassword('');
@@ -235,9 +240,27 @@ const Profile = () => {
     }
   };
 
-  const handleDeleteAccount = () => {
-    logout();
-    window.location.href = '/';
+  const handleDeleteAccount = async () => {
+    if (!deletePassword) {
+      setProfileError('Enter your current password to confirm account deletion.');
+      return;
+    }
+    setLoading(true);
+    setProfileError('');
+    try {
+      const res = await api.delete('/auth/account', { data: { password: deletePassword } });
+      if (!res.data?.success) {
+        setProfileError(res.data?.message || 'Unable to delete the account.');
+        return;
+      }
+      setShowDeleteModal(false);
+      logout();
+      window.location.assign('/');
+    } catch (err) {
+      setProfileError(err.response?.data?.message || 'Unable to delete the account. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const navTabs = [
@@ -757,9 +780,21 @@ const Profile = () => {
             </div>
 
             <form onSubmit={handlePasswordChange} className="space-y-3 text-xs">
+              {profileError && <p role="alert" className="text-rose-600 dark:text-rose-400 font-semibold">{profileError}</p>}
               <input 
                 type="password"
-                placeholder="New Password"
+                placeholder="Current Password"
+                aria-label="Current password"
+                autoComplete="current-password"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-semibold"
+              />
+              <input 
+                type="password"
+                placeholder="New Password (min 8 characters)"
+                aria-label="New password"
+                autoComplete="new-password"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-semibold"
@@ -767,6 +802,8 @@ const Profile = () => {
               <input 
                 type="password"
                 placeholder="Confirm New Password"
+                aria-label="Confirm new password"
+                autoComplete="new-password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-semibold"
@@ -786,6 +823,16 @@ const Profile = () => {
             <FaExclamationTriangle className="h-12 w-12 text-rose-500 mx-auto animate-bounce" />
             <h4 className="font-black text-slate-900 dark:text-white text-lg">Are you sure?</h4>
             <p className="text-xs text-slate-500 dark:text-slate-400">This action cannot be undone. All EcoPoints and pickup data will be deleted.</p>
+            {profileError && <p role="alert" className="text-rose-600 dark:text-rose-400 text-xs font-semibold">{profileError}</p>}
+            <input
+              type="password"
+              placeholder="Current password"
+              aria-label="Current password to confirm deletion"
+              autoComplete="current-password"
+              value={deletePassword}
+              onChange={(e) => setDeletePassword(e.target.value)}
+              className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-semibold"
+            />
             <div className="flex space-x-2 pt-2">
               <button onClick={() => setShowDeleteModal(false)} className="flex-1 py-2.5 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs rounded-xl cursor-pointer">
                 Cancel

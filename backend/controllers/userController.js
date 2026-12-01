@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import User from '../models/User.js';
 import Driver from '../models/Driver.js';
 import PickupRequest from '../models/PickupRequest.js';
@@ -13,11 +14,22 @@ import { emitToUser, emitToRole, broadcastEvent } from '../config/socket.js';
 // Update User Profile
 export const editProfile = async (req, res) => {
   try {
-    const user = await User.findById(req.user._id);
+    const user = await User.findById(req.user._id).select('+password');
     if (!user) return res.status(404).json({ success: false, message: 'User not found' });
 
-    user.name = req.body.name || user.name;
-    user.email = req.body.email || user.email;
+    if (req.body.email && typeof req.body.email === 'string') {
+      const nextEmail = req.body.email.trim().toLowerCase();
+      if (nextEmail !== user.email) {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(nextEmail)) {
+          return res.status(400).json({ success: false, message: 'Please provide a valid email address' });
+        }
+        const taken = await User.exists({ email: nextEmail, _id: { $ne: user._id } });
+        if (taken) return res.status(409).json({ success: false, message: 'That email is already in use' });
+        user.email = nextEmail;
+      }
+    }
+
+    user.name = typeof req.body.name === 'string' && req.body.name.trim() ? req.body.name.trim() : user.name;
     if (req.body.phone !== undefined) user.phone = req.body.phone;
     if (req.body.ward) user.ward = req.body.ward;
     if (req.body.department) user.department = req.body.department;
@@ -30,6 +42,15 @@ export const editProfile = async (req, res) => {
     }
 
     if (req.body.password) {
+      if (typeof req.body.password !== 'string' || req.body.password.length < 8) {
+        return res.status(400).json({ success: false, message: 'Password must be at least 8 characters long' });
+      }
+      if (user.password) {
+        const currentOk = await user.matchPassword(String(req.body.currentPassword || ''));
+        if (!currentOk) {
+          return res.status(401).json({ success: false, message: 'Current password is incorrect' });
+        }
+      }
       user.password = req.body.password;
       user.accountPassword = '';
     }
@@ -94,6 +115,8 @@ export const manageAddresses = async (req, res) => {
 };
 
 // Schedule Waste Pickup
+const ALLOWED_WASTE_CATEGORIES = ['Plastic', 'Paper', 'Metal', 'Glass', 'Organic', 'E-Waste'];
+
 export const schedulePickup = async (req, res) => {
   const { wasteCategory, items, estimatedWeight, pickupDate, pickupTimeSlot, pickupAddress, notes, isRecurring, pickupType } = req.body;
 
@@ -102,18 +125,42 @@ export const schedulePickup = async (req, res) => {
       return res.status(400).json({ success: false, message: 'All pickup details are required' });
     }
 
+    if (typeof pickupAddress !== 'object' || !pickupAddress.street || !pickupAddress.city) {
+      return res.status(400).json({ success: false, message: 'A valid pickup address (street and city) is required' });
+    }
+
+    const scheduledDate = new Date(pickupDate);
+    if (Number.isNaN(scheduledDate.getTime())) {
+      return res.status(400).json({ success: false, message: 'Pickup date is not a valid date' });
+    }
+
     // Process line items array if provided
     let processedItems = [];
     let weightNum = 0;
     let categorySummary = wasteCategory || 'Plastic';
 
     if (items && Array.isArray(items) && items.length > 0) {
-      processedItems = items.map(it => ({
-        category: it.category,
-        estimatedWeight: parseFloat(it.estimatedWeight || it.weight || 1.0),
-        ratePerKg: it.ratePerKg || 35,
-        pointsEarned: Math.round(parseFloat(it.estimatedWeight || it.weight || 1.0) * (it.ratePerKg || 35))
-      }));
+      if (items.length > 12) {
+        return res.status(400).json({ success: false, message: 'A pickup can contain at most 12 material line items' });
+      }
+
+      const invalidItem = items.find((it) => !it || !ALLOWED_WASTE_CATEGORIES.includes(it.category));
+      if (invalidItem) {
+        return res.status(400).json({
+          success: false,
+          message: `Unsupported waste category. Allowed: ${ALLOWED_WASTE_CATEGORIES.join(', ')}`
+        });
+      }
+
+      processedItems = items.map(it => {
+        const rawWeight = parseFloat(it.estimatedWeight ?? it.weight ?? 1.0);
+        return {
+          category: it.category,
+          estimatedWeight: Number.isFinite(rawWeight) && rawWeight > 0 ? rawWeight : 1.0,
+          ratePerKg: 35,
+          pointsEarned: Math.round((Number.isFinite(rawWeight) && rawWeight > 0 ? rawWeight : 1.0) * 35)
+        };
+      });
 
       weightNum = processedItems.reduce((acc, curr) => acc + curr.estimatedWeight, 0);
       categorySummary = processedItems.map(it => `${it.category} (${it.estimatedWeight}kg)`).join(', ');
@@ -127,23 +174,9 @@ export const schedulePickup = async (req, res) => {
       }];
     }
 
-    // Identify Demo Accounts for Unlimited Pickups
-    const userEmail = (req.user?.email || '').toLowerCase();
-    const userName = (req.user?.name || '').toLowerCase();
-    const isDemoAccount = 
-      req.user?.isDemo === true ||
-      req.body?.isDemo === true ||
-      req.headers['x-demo-user'] === 'true' ||
-      userEmail.includes('demo') || 
-      userEmail.includes('example') || 
-      userEmail.includes('test') ||
-      userEmail.endsWith('@ecoreward.com') ||
-      userEmail === 'user@ecoreward.com' ||
-      userEmail.includes('k2d') ||
-      userName.includes('demo') ||
-      userName.includes('k2d') ||
-      userName.includes('citizen') ||
-      userName.includes('test');
+    // Unlimited pickups are only for accounts explicitly flagged as demo by the
+    // server. Client-controlled headers/body fields can never grant this.
+    const isDemoAccount = req.user?.isDemo === true;
 
     // Weight Limit Validation (Max 100kg household, 500kg bulk, 2000kg demo)
     const maxLimit = isDemoAccount ? 2000 : (pickupType === 'bulk' ? 500 : 100);
@@ -177,7 +210,7 @@ export const schedulePickup = async (req, res) => {
       }
     }
 
-    const qrToken = `ECO-QR-${Math.random().toString(36).substring(2, 8).toUpperCase()}-${Date.now().toString(36).toUpperCase()}`;
+    const qrToken = `ECO-QR-${crypto.randomBytes(4).toString('hex').toUpperCase()}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
 
     // Create Pickup Request with Multi-Material Items Array
     const pickup = await PickupRequest.create({
@@ -203,32 +236,36 @@ export const schedulePickup = async (req, res) => {
       'pickup_status'
     );
 
-    // Auto-allocate a driver if an approved, active one is available
-    const driver = await Driver.findOne({ isApproved: true, status: 'active' }).populate('user');
+    // Auto-allocate an approved, available driver. The conditional update makes
+    // the claim atomic so two simultaneous bookings cannot take the same driver.
+    const driver = await Driver.findOneAndUpdate(
+      { isApproved: true, status: 'active' },
+      { $set: { status: 'busy' } },
+      { new: true, sort: { updatedAt: 1 } }
+    ).populate('user');
+
     if (driver) {
       pickup.driver = driver._id;
       pickup.status = 'assigned';
       await pickup.save();
 
-      // Change driver status to busy
-      driver.status = 'busy';
-      await driver.save();
-
       // Notify customer
       await sendNotification(
         req.user._id,
         'Driver Assigned',
-        `Driver ${driver.user.name} (${driver.vehicleType} - ${driver.vehicleNumber}) has been assigned to collect your waste.`,
+        `Driver ${driver.user?.name || 'EcoReward partner'} (${driver.vehicleType} - ${driver.vehicleNumber}) has been assigned to collect your waste.`,
         'driver_assigned'
       );
 
-      // Notify driver
-      await sendNotification(
-        driver.user._id,
-        'New Pickup Assigned',
-        `Collect waste from ${req.user.name} at ${pickupAddress.street}, ${pickupAddress.city}.`,
-        'general'
-      );
+      // Notify driver (driver.user is null only for deleted accounts)
+      if (driver.user?._id) {
+        await sendNotification(
+          driver.user._id,
+          'New Pickup Assigned',
+          `Collect waste from ${req.user.name} at ${pickupAddress.street}, ${pickupAddress.city}.`,
+          'general'
+        );
+      }
     }
 
     // Fully populate pickup object before returning & emitting via socket
@@ -295,11 +332,8 @@ export const redeemReward = async (req, res) => {
   const { rewardType, couponId, email } = req.body;
 
   try {
-    const user = await User.findById(req.user._id);
-
     let pointsCost = 0;
     let title = '';
-    let discountAmount = 0;
     let provider = '';
     let code = '';
 
@@ -310,7 +344,6 @@ export const redeemReward = async (req, res) => {
       }
       pointsCost = coupon.pointsCost;
       title = coupon.title;
-      discountAmount = coupon.discountAmount;
       provider = 'Voucher';
       code = coupon.code;
     } 
@@ -346,10 +379,11 @@ export const redeemReward = async (req, res) => {
       code = `AMZN-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
     } 
     else if (rewardType === 'discount') {
-      pointsCost = req.body.pointsCost || 300;
-      title = req.body.title || '15% Off EcoStore Coupon';
-      provider = req.body.provider || 'EcoStore';
-      code = `ECO-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
+      // Cost and title are server-defined; clients cannot choose their own price.
+      pointsCost = 300;
+      title = '15% Off EcoStore Coupon';
+      provider = 'EcoStore';
+      code = `ECO-${Math.random().toString(36).slice(2, 11).toUpperCase()}`;
     } 
     else if (rewardType === 'metro_pass') {
       pointsCost = 350;
@@ -392,50 +426,61 @@ export const redeemReward = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Invalid reward type' });
     }
 
-    if (user.points < pointsCost) {
+    // Atomically reserve points. A conditional update prevents two concurrent
+    // redemptions from both passing the balance check (double-spend).
+    const updatedUser = await User.findOneAndUpdate(
+      { _id: req.user._id, points: { $gte: pointsCost } },
+      { $inc: { points: -pointsCost } },
+      { new: true, projection: { points: 1 } }
+    );
+
+    if (!updatedUser) {
       return res.status(400).json({ success: false, message: `Insufficient points. Requires ${pointsCost} points.` });
     }
 
-    // Deduct points
-    user.points -= pointsCost;
-    await user.save();
+    let reward;
+    try {
+      // Create Transaction Ledger
+      await Transaction.create({
+        user: req.user._id,
+        pointsChange: -pointsCost,
+        type: 'redeem',
+        description: `Redeemed points for ${title}`
+      });
 
-    // Create Transaction Ledger
-    await Transaction.create({
-      user: user._id,
-      pointsChange: -pointsCost,
-      type: 'redeem',
-      description: `Redeemed points for ${title}`
-    });
-
-    // Create Reward Claim
-    const reward = await Reward.create({
-      user: user._id,
-      pointsRedeemed: pointsCost,
-      rewardType,
-      status: rewardType === 'coupon' || rewardType === 'discount' ? 'completed' : 'pending',
-      details: { 
-        email, 
-        code, 
-        provider, 
-        title,
-        upiId: req.body.upiId,
-        bankName: req.body.bankName,
-        accountNumber: req.body.accountNumber,
-        ifsc: req.body.ifsc,
-        accountHolderName: req.body.accountHolderName
-      }
-    });
+      // Create Reward Claim
+      reward = await Reward.create({
+        user: req.user._id,
+        pointsRedeemed: pointsCost,
+        rewardType,
+        status: rewardType === 'coupon' || rewardType === 'discount' ? 'completed' : 'pending',
+        details: {
+          email,
+          code,
+          provider,
+          title,
+          upiId: req.body.upiId,
+          bankName: req.body.bankName,
+          accountNumber: req.body.accountNumber,
+          ifsc: req.body.ifsc,
+          accountHolderName: req.body.accountHolderName
+        }
+      });
+    } catch (err) {
+      // Refund the reserved points if the claim could not be persisted.
+      await User.updateOne({ _id: req.user._id }, { $inc: { points: pointsCost } });
+      throw err;
+    }
 
     // Send Notification
     await sendNotification(
-      user._id,
+      req.user._id,
       'Points Redeemed Successfully',
       `You successfully redeemed ${pointsCost} points for ${title}. Code: ${code}`,
       'points_redeemed'
     );
 
-    res.json({ success: true, data: reward, remainingPoints: user.points });
+    res.json({ success: true, data: reward, remainingPoints: updatedUser.points });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -659,31 +704,44 @@ export const joinChallenge = async (req, res) => {
 // Spin Daily Wheel Bonus Points
 export const spinDailyWheel = async (req, res) => {
   try {
-    const user = await User.findById(req.user._id);
-    if (!user) return res.status(404).json({ success: false, message: 'User not found' });
-
     const prizes = [10, 25, 50, 100, 200];
     const prize = prizes[Math.floor(Math.random() * prizes.length)];
 
-    user.points += prize;
-    await user.save();
+    // Conditional update enforces the 24h cooldown atomically, so parallel spin
+    // requests cannot award multiple prizes in the same window.
+    const cooldownStart = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const claimed = await User.findOneAndUpdate(
+      {
+        _id: req.user._id,
+        $or: [{ lastSpinAt: null }, { lastSpinAt: { $lte: cooldownStart } }]
+      },
+      { $inc: { points: prize }, $set: { lastSpinAt: new Date() } },
+      { new: true, projection: { points: 1 } }
+    );
+
+    if (!claimed) {
+      return res.status(429).json({
+        success: false,
+        message: 'You have already spun the wheel today. Come back tomorrow for another chance!'
+      });
+    }
 
     // Log Transaction Ledger
     await Transaction.create({
-      user: user._id,
+      user: req.user._id,
       pointsChange: prize,
       type: 'earn',
       description: 'Daily Spin & Win Bonus'
     });
 
     // Send Realtime Socket Emit
-    emitToUser(user._id, 'points:updated', { points: user.points, addedPoints: prize });
+    emitToUser(req.user._id, 'points:updated', { points: claimed.points, addedPoints: prize });
 
     res.json({
       success: true,
       message: `🎉 Daily Spin Bonus: +${prize} EcoPoints credited to your wallet!`,
       prize,
-      newPoints: user.points
+      newPoints: claimed.points
     });
   } catch (error) {
     console.error('Spin Daily Wheel Error:', error);
@@ -703,27 +761,49 @@ export const rateAndTipPickup = async (req, res) => {
       return res.status(403).json({ success: false, message: 'Unauthorized to rate this pickup' });
     }
 
-    pickup.customerRating = rating || 5;
-    if (review) pickup.customerReview = review;
+    if (pickup.status !== 'completed') {
+      return res.status(400).json({ success: false, message: 'You can only rate a completed pickup' });
+    }
 
-    // Process Driver Tip if provided
-    const parsedTip = parseInt(tipPoints) || 0;
+    const numericRating = Number(rating ?? 5);
+    if (!Number.isFinite(numericRating) || numericRating < 1 || numericRating > 5) {
+      return res.status(400).json({ success: false, message: 'Rating must be between 1 and 5' });
+    }
+
+    pickup.customerRating = numericRating;
+    if (typeof review === 'string' && review.trim()) {
+      pickup.customerReview = review.trim().slice(0, 1000);
+    }
+
+    // Process Driver Tip if provided (capped and deducted atomically)
+    const parsedTip = Math.min(Math.max(parseInt(tipPoints, 10) || 0, 0), 1000);
     if (parsedTip > 0) {
-      const user = await User.findById(req.user._id);
-      if (user.points >= parsedTip) {
-        user.points -= parsedTip;
-        await user.save();
+      const updatedUser = await User.findOneAndUpdate(
+        { _id: req.user._id, points: { $gte: parsedTip } },
+        { $inc: { points: -parsedTip } },
+        { new: true, projection: { points: 1 } }
+      );
+
+      if (!updatedUser) {
+        return res.status(400).json({ success: false, message: 'Insufficient points for this tip' });
+      }
+
+      try {
         pickup.driverTipPoints = (pickup.driverTipPoints || 0) + parsedTip;
 
         await Transaction.create({
-          user: user._id,
+          user: req.user._id,
           pointsChange: -parsedTip,
           type: 'spend',
           description: `Tipped driver ${parsedTip} EcoPoints for pickup ${pickup._id}`
         });
-
-        emitToUser(user._id, 'points:updated', { points: user.points, deductedPoints: parsedTip });
+      } catch (tipError) {
+        // The points were already reserved; never lose them if the ledger write fails.
+        await User.updateOne({ _id: req.user._id }, { $inc: { points: parsedTip } });
+        throw tipError;
       }
+
+      emitToUser(req.user._id, 'points:updated', { points: updatedUser.points, deductedPoints: parsedTip });
     }
 
     await pickup.save();
@@ -732,7 +812,7 @@ export const rateAndTipPickup = async (req, res) => {
     if (pickup.driver) {
       const driver = await Driver.findById(pickup.driver);
       if (driver) {
-        driver.rating = driver.rating ? parseFloat(((driver.rating + (rating || 5)) / 2).toFixed(1)) : (rating || 5);
+        driver.rating = driver.rating ? parseFloat(((driver.rating + numericRating) / 2).toFixed(1)) : numericRating;
         await driver.save();
       }
     }

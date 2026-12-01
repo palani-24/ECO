@@ -9,6 +9,7 @@ const driverSchema = new mongoose.Schema({
   vehicleNumber: { type: String, required: true },
   vehicleType: { type: String, required: true },
   totalPickupsCount: { type: Number, default: 0 },
+  rating: { type: Number, default: 0, min: 0, max: 5 },
   status: { type: String, enum: ['active', 'inactive', 'busy'], default: 'active' },
   currentCoordinates: {
     lat: { type: Number, default: 11.0168 },

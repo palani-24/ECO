@@ -9,7 +9,8 @@ import {
   getUserProfile,
   updateUserProfile,
   uploadAvatarImage,
-  getPublicLeaderboard
+  getPublicLeaderboard,
+  deleteAccount
 } from '../controllers/authController.js';
 import { protect } from '../middleware/auth.js';
 import { uploadAvatar } from '../middleware/upload.js';
@@ -26,6 +27,7 @@ router.get('/leaderboard', getPublicLeaderboard);
 router.get('/profile', protect, getUserProfile);
 router.put('/profile', protect, updateUserProfile);
 router.post('/upload-avatar', protect, uploadAvatar.single('avatar'), uploadAvatarImage);
+router.delete('/account', protect, deleteAccount);
 
 export default router;
 

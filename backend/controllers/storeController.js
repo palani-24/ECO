@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import EcoProduct from '../models/EcoProduct.js';
 import StoreOrder from '../models/StoreOrder.js';
 import User from '../models/User.js';
@@ -117,46 +118,51 @@ export const redeemStoreProduct = async (req, res) => {
     const { productId, quantity = 1, deliveryAddress } = req.body;
     const userId = req.user._id;
 
-    const product = await EcoProduct.findById(productId);
-    if (!product || !product.isActive) {
-      return res.status(404).json({ success: false, message: 'Product not found or unavailable' });
+    const parsedQuantity = Number(quantity);
+    if (!Number.isInteger(parsedQuantity) || parsedQuantity < 1 || parsedQuantity > 20) {
+      return res.status(400).json({ success: false, message: 'Quantity must be a whole number between 1 and 20' });
     }
 
-    if (product.stock < quantity) {
-      return res.status(400).json({ success: false, message: 'Insufficient stock available' });
+    // Reserve stock atomically; prevents overselling under concurrent orders.
+    const product = await EcoProduct.findOneAndUpdate(
+      { _id: productId, isActive: true, stock: { $gte: parsedQuantity } },
+      { $inc: { stock: -parsedQuantity } },
+      { new: true }
+    );
+
+    if (!product) {
+      return res.status(400).json({ success: false, message: 'Product unavailable or insufficient stock' });
     }
 
-    const totalPointsRequired = product.pointsPrice * quantity;
-    const user = await User.findById(userId);
+    const totalPointsRequired = product.pointsPrice * parsedQuantity;
+
+    // Reserve points atomically; prevents double-spend under concurrent orders.
+    const user = await User.findOneAndUpdate(
+      { _id: userId, points: { $gte: totalPointsRequired } },
+      { $inc: { points: -totalPointsRequired } },
+      { new: true, projection: { points: 1 } }
+    );
 
     if (!user) {
-      return res.status(404).json({ success: false, message: 'User not found' });
-    }
-
-    if (user.points < totalPointsRequired) {
+      await EcoProduct.updateOne({ _id: product._id }, { $inc: { stock: parsedQuantity } });
       return res.status(400).json({
         success: false,
-        message: `Insufficient Eco Points. You need ${totalPointsRequired} points, but have ${user.points} points.`
+        message: `Insufficient Eco Points. You need ${totalPointsRequired} points for this order.`
       });
     }
 
-    // Deduct points from user
-    user.points -= totalPointsRequired;
-    await user.save();
-
-    // Reduce product stock
-    product.stock -= quantity;
-    await product.save();
+    let storeOrder;
+    try {
 
     // Create tracking order
-    const trackingNumber = 'ECO-STR-' + Math.floor(100000 + Math.random() * 900000);
-    const storeOrder = await StoreOrder.create({
+    const trackingNumber = 'ECO-STR-' + crypto.randomInt(100000, 1000000);
+    storeOrder = await StoreOrder.create({
       user: userId,
       items: [{
         product: product._id,
         productName: product.name,
         productImage: product.image,
-        quantity,
+        quantity: parsedQuantity,
         pointsPerItem: product.pointsPrice
       }],
       totalPointsSpent: totalPointsRequired,
@@ -175,7 +181,7 @@ export const redeemStoreProduct = async (req, res) => {
       user: userId,
       pointsChange: -totalPointsRequired,
       type: 'redeem',
-      description: `Redeemed ${quantity}x ${product.name} from Eco-Store`
+      description: `Redeemed ${parsedQuantity}x ${product.name} from Eco-Store`
     });
 
     // Send Notification
@@ -185,6 +191,12 @@ export const redeemStoreProduct = async (req, res) => {
       message: `Your order for "${product.name}" has been placed successfully! Tracking #: ${trackingNumber}`,
       type: 'points_redeemed'
     });
+    } catch (orderError) {
+      // Release the reserved points and stock if the order could not be saved.
+      await User.updateOne({ _id: userId }, { $inc: { points: totalPointsRequired } });
+      await EcoProduct.updateOne({ _id: product._id }, { $inc: { stock: parsedQuantity } });
+      throw orderError;
+    }
 
     res.status(201).json({
       success: true,

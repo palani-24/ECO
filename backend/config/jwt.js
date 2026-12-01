@@ -1,26 +1,40 @@
 import crypto from 'crypto';
 
-let warnedMissingJwt = false;
+let warnedWeakSecret = false;
+
+const isProduction = () => process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
 
 /**
- * Retrieve JWT signing secret from environment.
- * Avoids hardcoding static secret strings in version control.
+ * Retrieve the JWT signing secret from the environment.
+ *
+ * Security notes:
+ * - Never derives the signing key from another secret (e.g. MONGODB_URI).
+ * - Fails closed in production when no secret is configured.
+ * - In development only, falls back to an ephemeral in-process secret so the
+ *   app can boot without leaking a predictable, reusable key.
  */
 export const getJwtSecret = () => {
-  if (process.env.JWT_SECRET && process.env.JWT_SECRET.trim().length >= 8) {
-    return process.env.JWT_SECRET.trim();
+  const secret = String(process.env.JWT_SECRET || '').trim();
+
+  if (secret.length >= 8) {
+    if (secret.length < 32 && !warnedWeakSecret) {
+      warnedWeakSecret = true;
+      console.warn(
+        '[Security] JWT_SECRET is shorter than 32 characters. Use a long random value (e.g. `openssl rand -hex 32`).'
+      );
+    }
+    return secret;
   }
 
-  if (!warnedMissingJwt) {
-    warnedMissingJwt = true;
-    console.warn('⚠️ [Security] JWT_SECRET is not configured in environment variables.');
+  if (isProduction()) {
+    throw new Error(
+      'JWT_SECRET is not configured. Refusing to sign or verify tokens in production without an explicit secret.'
+    );
   }
 
-  if (process.env.MONGODB_URI) {
-    return crypto
-      .createHmac('sha256', 'ecoreward-ephemeral-session-key')
-      .update(process.env.MONGODB_URI)
-      .digest('hex');
+  if (!warnedWeakSecret) {
+    warnedWeakSecret = true;
+    console.warn('[Security] JWT_SECRET is not configured; using an ephemeral development secret.');
   }
 
   if (!globalThis.__ecoDevJwtSecret) {
@@ -28,3 +42,5 @@ export const getJwtSecret = () => {
   }
   return globalThis.__ecoDevJwtSecret;
 };
+
+export default getJwtSecret;

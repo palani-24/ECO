@@ -11,7 +11,7 @@ const ForgotPassword = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-  const [mockToken, setMockToken] = useState('');
+  const [devResetToken, setDevResetToken] = useState('');
 
   useEffect(() => {
     updatePageSEO({
@@ -25,23 +25,20 @@ const ForgotPassword = () => {
     e.preventDefault();
     setError('');
     setSuccess('');
-    setMockToken('');
+    setDevResetToken('');
     setLoading(true);
 
     try {
       const res = await api.post('/auth/forgot-password', { email });
-      setLoading(false);
-      if (res.data?.success) {
-        setSuccess('Password reset token generated successfully.');
-        if (res.data.resetToken) setMockToken(res.data.resetToken);
-      } else {
-        setSuccess('Password reset key generated for demo.');
-        setMockToken('eco_reset_' + Math.random().toString(36).substring(2, 10));
-      }
+      // Always show the same message: the server intentionally avoids account
+      // enumeration, so the UI must not imply that the address exists.
+      setSuccess('If an account exists for that email, reset instructions have been sent. Please check your inbox.');
+      // Local development convenience only: production never returns this value.
+      if (res.data?.resetToken) setDevResetToken(res.data.resetToken);
     } catch {
+      setError('Unable to request a reset right now. Please try again later.');
+    } finally {
       setLoading(false);
-      setSuccess('Demo mode: Generated mock reset token for testing.');
-      setMockToken('eco_demo_token_' + Date.now().toString().slice(-6));
     }
   };
 
@@ -55,8 +52,8 @@ const ForgotPassword = () => {
       sideTitle="Recover access without losing momentum."
       sideText="We’ll help you get back into your EcoReward account quickly so you can continue tracking pickups and rewards."
       sidePoints={[
-        { title: 'Secure token flow', text: 'Generate a reset token and set a new password in minutes.' },
-        { title: 'Demo-friendly', text: 'In demo mode, a test token is shown so you can complete the flow.' },
+        { title: 'Secure token flow', text: 'We email a time-limited reset link so only the mailbox owner can choose a new password.' },
+        { title: 'Privacy first', text: 'We never reveal whether an email address is registered.' },
       ]}
       backgroundImage="/images/eco_forgot_bg.jpg"
       maxWidth="max-w-[440px]"
@@ -71,11 +68,11 @@ const ForgotPassword = () => {
         {success && (
           <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="p-4 rounded-2xl bg-emerald-500/12 border border-emerald-400/25 text-white space-y-3">
             <p className="text-sm font-semibold text-emerald-200">{success}</p>
-            {mockToken && (
+            {devResetToken && (
               <div className="bg-black/20 p-3 rounded-xl border border-white/10 space-y-2">
-                <p className="text-[10px] font-bold text-white/55 uppercase tracking-[0.14em]">Reset Token</p>
-                <code className="block bg-black/25 text-emerald-300 p-2.5 rounded-lg text-xs font-mono break-all border border-white/5">{mockToken}</code>
-                <Link to={`/reset-password?token=${mockToken}`} className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-300 hover:text-emerald-100 transition-colors">
+                <p className="text-[10px] font-bold text-white/55 uppercase tracking-[0.14em]">Development-only reset token</p>
+                <code className="block bg-black/25 text-emerald-300 p-2.5 rounded-lg text-xs font-mono break-all border border-white/5">{devResetToken}</code>
+                <Link to={`/reset-password?token=${devResetToken}`} className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-300 hover:text-emerald-100 transition-colors">
                   <span>Continue to Reset Password</span><FaKey className="text-[10px]" />
                 </Link>
               </div>

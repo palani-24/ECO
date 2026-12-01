@@ -23,14 +23,8 @@ const CarbonCertificateModal = ({ isOpen, onClose }) => {
         setCertData(res.data.data);
       }
     } catch (e) {
-      setCertData({
-        certificateId: `ECO-CERT-${user?._id?.substring(0, 8).toUpperCase() || '2026'}`,
-        userName: user?.name || 'Palani M',
-        co2SavedKg: 285,
-        treesEquivalent: 14,
-        issuedDate: 'August 5, 2026',
-        verificationUrl: 'https://ecoreward.com/verify/ECO-CERT-2026'
-      });
+      // Never fabricate a certificate locally. The backend is the only issuer.
+      setCertData(null);
     }
   };
 
@@ -73,9 +67,15 @@ const CarbonCertificateModal = ({ isOpen, onClose }) => {
                 EcoReward Official Certificate of Environmental Excellence
               </h2>
               <p className="text-xs text-slate-500 font-bold uppercase tracking-widest">
-                Certificate ID: {certData?.certificateId || 'ECO-CERT-9821'}
+                Certificate ID: {certData?.certificateId || 'Not issued'}
               </p>
             </div>
+
+            {(certData?.recycledKg || 0) === 0 && (
+              <p role="status" className="mb-4 text-center text-xs font-semibold text-amber-700 bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 rounded-xl px-3 py-2">
+                No verified recycling records are available yet, so no impact figures have been issued.
+              </p>
+            )}
 
             {/* Recipient Statement */}
             <div className="text-center space-y-3 my-6">
@@ -92,17 +92,19 @@ const CarbonCertificateModal = ({ isOpen, onClose }) => {
             <div className="grid grid-cols-3 gap-3 my-6 text-center">
               <div className="p-3 bg-emerald-500/10 dark:bg-emerald-500/20 rounded-2xl border border-emerald-500/30">
                 <p className="text-xs font-bold text-emerald-600 dark:text-emerald-400">CO2 Offset</p>
-                <p className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">{certData?.co2SavedKg || 285} kg</p>
+                <p className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">{certData?.co2SavedKg ?? 0} kg</p>
               </div>
 
               <div className="p-3 bg-teal-500/10 dark:bg-teal-500/20 rounded-2xl border border-teal-500/30">
                 <p className="text-xs font-bold text-teal-600 dark:text-teal-400">Trees Equivalent</p>
-                <p className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">🌳 {certData?.treesEquivalent || 14} Trees</p>
+                <p className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">🌳 {certData?.treesEquivalent ?? 0} Trees</p>
               </div>
 
               <div className="p-3 bg-amber-500/10 dark:bg-amber-500/20 rounded-2xl border border-amber-500/30">
                 <p className="text-xs font-bold text-amber-600 dark:text-amber-400">Rank Status</p>
-                <p className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">Gold Hero</p>
+                <p className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">
+                  {(certData?.recycledKg || 0) > 0 ? 'Verified Collection' : 'No Data'}
+                </p>
               </div>
             </div>
 
@@ -114,13 +116,15 @@ const CarbonCertificateModal = ({ isOpen, onClose }) => {
                 </div>
                 <div>
                   <p className="text-[10px] font-black text-emerald-600 dark:text-emerald-400 uppercase">Verified Digital Credential</p>
-                  <p className="text-[9px] text-slate-400 font-bold">Issued: {certData?.issuedDate || 'August 5, 2026'}</p>
+                  <p className="text-[9px] text-slate-400 font-bold">Issued: {certData?.issuedDate || 'Not issued'}</p>
                 </div>
               </div>
 
               <div className="text-center sm:text-right space-y-1">
-                <div className="font-serif italic text-lg font-bold text-emerald-600 dark:text-emerald-400">Palani M.</div>
-                <p className="text-[10px] font-black text-slate-500 uppercase">Chief Sustainability Officer, EcoReward Platform</p>
+                <div className="font-serif italic text-lg font-bold text-emerald-600 dark:text-emerald-400">EcoReward Sustainability Team</div>
+                <p className="text-[10px] font-black text-slate-500 uppercase">
+                  {certData?.signatureTitle || 'System-generated impact summary'}
+                </p>
               </div>
             </div>
 

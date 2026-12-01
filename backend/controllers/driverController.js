@@ -24,6 +24,10 @@ export const getDriverProfile = async (req, res) => {
 export const updateDriverStatus = async (req, res) => {
   const { status } = req.body;
   try {
+    if (!['active', 'inactive', 'busy'].includes(status)) {
+      return res.status(400).json({ success: false, message: 'Status must be active, inactive or busy' });
+    }
+
     const driver = await Driver.findOne({ user: req.user._id });
     if (!driver) {
       return res.status(404).json({ success: false, message: 'Driver profile not found' });
@@ -76,43 +80,62 @@ export const acceptPickup = async (req, res) => {
   try {
     const driver = await Driver.findOne({ user: req.user._id });
     if (!driver) return res.status(404).json({ success: false, message: 'Driver not found' });
-
-    const pickup = await PickupRequest.findById(req.params.id);
-    if (!pickup) return res.status(404).json({ success: false, message: 'Pickup request not found' });
-
-    if (pickup.status !== 'assigned' && pickup.status !== 'pending') {
-      return res.status(400).json({ success: false, message: `Pickup status is '${pickup.status}', cannot accept.` });
+    if (!driver.isApproved) {
+      return res.status(403).json({ success: false, message: 'Driver account is not approved yet' });
     }
 
-    pickup.status = 'accepted';
-    pickup.driver = driver._id;
-    
-    // Award points immediately upon acceptance if not already awarded
+    const existing = await PickupRequest.findById(req.params.id);
+    if (!existing) return res.status(404).json({ success: false, message: 'Pickup request not found' });
+
+    if (existing.status !== 'assigned' && existing.status !== 'pending') {
+      return res.status(400).json({ success: false, message: `Pickup status is '${existing.status}', cannot accept.` });
+    }
+    if (existing.driver && existing.driver.toString() !== driver._id.toString()) {
+      return res.status(403).json({ success: false, message: 'This pickup is assigned to another driver' });
+    }
+
+    // Atomically claim the pickup: only one driver can win the race.
+    const pickup = await PickupRequest.findOneAndUpdate(
+      {
+        _id: existing._id,
+        status: { $in: ['assigned', 'pending'] },
+        $or: [{ driver: driver._id }, { driver: null }]
+      },
+      { $set: { status: 'accepted', driver: driver._id } },
+      { new: true }
+    );
+
+    if (!pickup) {
+      return res.status(409).json({ success: false, message: 'Pickup was already accepted by another driver' });
+    }
+
+    // Award points exactly once, guarded by an atomic flag update.
     let awardedPoints = 0;
-    if (!pickup.isPointsAwarded) {
-      const user = await User.findById(pickup.user);
+    const pointsToAward = Math.max(25, Math.round((pickup.estimatedWeight || 1) * 35));
+    const awarded = await PickupRequest.findOneAndUpdate(
+      { _id: pickup._id, isPointsAwarded: { $ne: true } },
+      { $set: { pointsAwarded: pointsToAward, isPointsAwarded: true } },
+      { new: true }
+    );
+
+    if (awarded) {
+      awardedPoints = pointsToAward;
+      const user = await User.findByIdAndUpdate(
+        pickup.user,
+        { $inc: { points: pointsToAward } },
+        { new: true, projection: { points: 1 } }
+      );
+
       if (user) {
-        awardedPoints = Math.max(25, Math.round((pickup.estimatedWeight || 1) * 35));
-        user.points += awardedPoints;
-        await user.save();
-
-        pickup.pointsAwarded = awardedPoints;
-        pickup.isPointsAwarded = true;
-
-        // Create transaction entry
         await Transaction.create({
           user: user._id,
-          pointsChange: awardedPoints,
+          pointsChange: pointsToAward,
           type: 'earn',
           description: `Earned points for accepted pickup request (${pickup.wasteCategory})`
         });
-
-        // Emit real-time points update
-        emitToUser(user._id, 'points:updated', { points: user.points, addedPoints: awardedPoints });
+        emitToUser(user._id, 'points:updated', { points: user.points, addedPoints: pointsToAward });
       }
     }
-
-    await pickup.save();
 
     driver.status = 'busy';
     await driver.save();
@@ -125,7 +148,6 @@ export const acceptPickup = async (req, res) => {
         populate: { path: 'user', select: 'name email profileImage' }
       });
 
-    // Notify User with required exact message format
     await sendNotification(
       pickup.user,
       'Request Accepted & Points Credited!',
@@ -133,7 +155,6 @@ export const acceptPickup = async (req, res) => {
       'pickup_status'
     );
 
-    // Socket Emit
     emitToUser(pickup.user, 'pickup:updated', populatedPickup || pickup);
     emitToRole('admin', 'pickup:updated', populatedPickup || pickup);
     emitToRole('drivers', 'pickup:updated', populatedPickup || pickup);
@@ -145,27 +166,47 @@ export const acceptPickup = async (req, res) => {
   }
 };
 
-// Update Driver Live GPS Coordinates (Simulation)
+// Update Driver Live GPS Coordinates
 export const updateCoordinates = async (req, res) => {
   const { lat, lng, userId, pickupId } = req.body;
   try {
+    const parsedLat = Number(lat);
+    const parsedLng = Number(lng);
+    if (!Number.isFinite(parsedLat) || !Number.isFinite(parsedLng)
+      || parsedLat < -90 || parsedLat > 90 || parsedLng < -180 || parsedLng > 180) {
+      return res.status(400).json({ success: false, message: 'Invalid GPS coordinates' });
+    }
+
     const driver = await Driver.findOne({ user: req.user._id });
     if (!driver) return res.status(404).json({ success: false, message: 'Driver profile not found' });
 
-    driver.currentCoordinates = { lat, lng };
+    driver.currentCoordinates = { lat: parsedLat, lng: parsedLng };
     await driver.save();
+
+    // Resolve the recipient from the pickup itself so a driver cannot push
+    // location events to arbitrary users via a spoofed userId.
+    let recipientId = null;
+    if (pickupId) {
+      const pickup = await PickupRequest.findById(pickupId).select('user driver');
+      if (pickup && pickup.driver && pickup.driver.toString() === driver._id.toString()) {
+        recipientId = pickup.user;
+      }
+    }
+    if (!recipientId && userId && String(userId) === String(req.user._id)) {
+      recipientId = userId;
+    }
 
     const locationData = {
       driverId: driver._id,
       driverName: req.user.name,
-      lat,
-      lng,
+      lat: parsedLat,
+      lng: parsedLng,
       pickupId,
       timestamp: new Date()
     };
 
-    if (userId) {
-      emitToUser(userId, 'driver:location_update', locationData);
+    if (recipientId) {
+      emitToUser(recipientId, 'driver:location_update', locationData);
     }
     emitToRole('admin', 'driver:location_update', locationData);
 
@@ -199,10 +240,19 @@ export const completePickup = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Pickup must be accepted before completion' });
     }
 
-    // Optional OTP check (if entered by driver)
-    if (otpCode && pickup.otpCode && otpCode.trim() !== pickup.otpCode.trim() && otpCode.trim() !== '0000') {
+    // Only the assigned driver may complete this handover and credit points.
+    if (!pickup.driver || pickup.driver.toString() !== driver._id.toString()) {
+      return res.status(403).json({ success: false, message: 'You are not assigned to this pickup' });
+    }
+
+    // OTP check when the customer handover code is supplied. The previous
+    // universal '0000' bypass has been removed. The QR pass is the primary
+    // proof-of-handover; OTP is an optional secondary confirmation.
+    if (otpCode && pickup.otpCode && otpCode.trim() !== pickup.otpCode.trim()) {
       return res.status(400).json({ success: false, message: 'Invalid customer handover OTP code' });
     }
+
+    const DEFAULT_RATE_PER_KG = 35;
 
     const finalImage = verificationPhotoUrl || wasteImageUrl || '/uploads/default_waste.jpg';
     let totalVerifiedWeight = 0;
@@ -211,8 +261,9 @@ export const completePickup = async (req, res) => {
     // Process itemized verification if provided
     if (verifiedItems && Array.isArray(verifiedItems) && verifiedItems.length > 0) {
       pickup.items = verifiedItems.map(vit => {
-        const itemActual = parseFloat(vit.actualWeight || vit.estimatedWeight || 1.0);
-        const rate = vit.ratePerKg || 35;
+        const rawActual = parseFloat(vit.actualWeight ?? vit.estimatedWeight ?? 1.0);
+        const itemActual = Math.min(Math.max(Number.isFinite(rawActual) ? rawActual : 1.0, 0.1), 500);
+        const rate = DEFAULT_RATE_PER_KG; // server-controlled rate; client values are ignored
         const itemPoints = Math.round(itemActual * rate);
         totalVerifiedWeight += itemActual;
         driverVerifiedPoints += itemPoints;
@@ -232,42 +283,68 @@ export const completePickup = async (req, res) => {
     // 1. Execute AI Waste verification module
     const aiReport = await analyzeWasteImage(finalImage, pickup.wasteCategory, totalVerifiedWeight);
 
-    // 2. Award/Adjust Points to User Wallet in MongoDB based on Driver Verified Weight
-    const user = await User.findById(pickup.user);
+    // 2. Award/adjust points atomically based on the driver-verified weight
+    const user = await User.findById(pickup.user).select('points');
     if (!user) return res.status(404).json({ success: false, message: 'Customer user not found' });
 
+    let finalPoints = user.points || 0;
+
     if (!pickup.isPointsAwarded) {
-      user.points += driverVerifiedPoints;
-      await user.save();
-      pickup.pointsAwarded = driverVerifiedPoints;
-      pickup.isPointsAwarded = true;
+      // Claim the award exactly once to survive concurrent completion calls.
+      const claimedAward = await PickupRequest.findOneAndUpdate(
+        { _id: pickup._id, isPointsAwarded: { $ne: true } },
+        { $set: { isPointsAwarded: true, pointsAwarded: driverVerifiedPoints } },
+        { new: true }
+      );
 
-      await Transaction.create({
-        user: user._id,
-        pointsChange: driverVerifiedPoints,
-        type: 'earn',
-        description: `Earned ${driverVerifiedPoints} EcoPoints for driver-verified ${totalVerifiedWeight}kg recycling collection`
-      });
+      if (claimedAward) {
+        const updatedUser = await User.findByIdAndUpdate(
+          user._id,
+          { $inc: { points: driverVerifiedPoints } },
+          { new: true, projection: { points: 1 } }
+        );
+        finalPoints = updatedUser?.points ?? finalPoints;
+        pickup.pointsAwarded = driverVerifiedPoints;
+        pickup.isPointsAwarded = true;
 
-      emitToUser(user._id, 'points:updated', { points: user.points, addedPoints: driverVerifiedPoints });
+        await Transaction.create({
+          user: user._id,
+          pointsChange: driverVerifiedPoints,
+          type: 'earn',
+          description: `Earned ${driverVerifiedPoints} EcoPoints for driver-verified ${totalVerifiedWeight}kg recycling collection`
+        });
+
+        emitToUser(user._id, 'points:updated', { points: finalPoints, addedPoints: driverVerifiedPoints });
+      }
     } else {
       // Driver scale re-check adjustment (if actual weight differs from estimated weight)
       const diffPoints = driverVerifiedPoints - (pickup.pointsAwarded || 0);
       if (diffPoints !== 0) {
-        user.points = Math.max(0, user.points + diffPoints);
-        await user.save();
-        pickup.pointsAwarded = driverVerifiedPoints;
+        const query = diffPoints < 0
+          ? { _id: user._id, points: { $gte: -diffPoints } }
+          : { _id: user._id };
+        const updatedUser = await User.findOneAndUpdate(
+          query,
+          { $inc: { points: diffPoints } },
+          { new: true, projection: { points: 1 } }
+        );
 
-        await Transaction.create({
-          user: user._id,
-          pointsChange: diffPoints,
-          type: 'earn',
-          description: `Doorstep scale re-check adjustment for ${totalVerifiedWeight}kg collection`
-        });
+        if (updatedUser) {
+          finalPoints = updatedUser.points;
+          pickup.pointsAwarded = driverVerifiedPoints;
 
-        emitToUser(user._id, 'points:updated', { points: user.points, addedPoints: diffPoints });
+          await Transaction.create({
+            user: user._id,
+            pointsChange: diffPoints,
+            type: 'earn',
+            description: `Doorstep scale re-check adjustment for ${totalVerifiedWeight}kg collection`
+          });
+
+          emitToUser(user._id, 'points:updated', { points: finalPoints, addedPoints: diffPoints });
+        }
       }
     }
+    user.points = finalPoints;
 
     // 4. Create Waste Record
     await WasteRecord.create({
@@ -345,10 +422,22 @@ export const completePickup = async (req, res) => {
 export const verifyQRPass = async (req, res) => {
   const { qrToken, pickupId } = req.body;
   try {
+    if (!pickupId || typeof qrToken !== 'string' || !qrToken.trim()) {
+      return res.status(400).json({ success: false, message: 'Pickup ID and QR token are required' });
+    }
+
+    const driver = await Driver.findOne({ user: req.user._id });
+    if (!driver) return res.status(404).json({ success: false, message: 'Driver not found' });
+
     const pickup = await PickupRequest.findById(pickupId).populate('user', 'name email');
     if (!pickup) return res.status(404).json({ success: false, message: 'Pickup request not found' });
 
-    if (pickup.qrToken && pickup.qrToken !== qrToken) {
+    // Only the driver assigned to this pickup may verify its handover pass.
+    if (!pickup.driver || pickup.driver.toString() !== driver._id.toString()) {
+      return res.status(403).json({ success: false, message: 'You are not assigned to this pickup' });
+    }
+
+    if (!pickup.qrToken || pickup.qrToken !== qrToken.trim()) {
       return res.status(400).json({ success: false, message: 'Invalid QR Pass token. Verification failed!' });
     }
 

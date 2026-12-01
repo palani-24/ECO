@@ -73,13 +73,16 @@ export const AuthProvider = ({ children }) => {
 
   // Login
   const login = async (email, password, role) => {
+    if (!password) {
+      return { success: false, message: 'Please enter your password.' };
+    }
     setLoading(true);
     try {
-      const res = await api.post('/auth/login', { 
-        email, 
-        emailOrPhone: email, 
-        password: password || 'Eco@Secure2026!', 
-        role 
+      const res = await api.post('/auth/login', {
+        email,
+        emailOrPhone: email,
+        password,
+        role
       });
       if (res.data?.success) {
         const userData = persistAuth(res.data.data);
@@ -87,34 +90,13 @@ export const AuthProvider = ({ children }) => {
       }
       return { success: false, message: res.data?.message || 'Login failed' };
     } catch (err) {
+      // The server is the only authority for authentication. Offline or
+      // unexpected failures must never fabricate a signed-in session.
       console.warn('API login request error:', err);
-      // If error is explicitly invalid credentials from a responding server
-      if (err.response?.data?.message && err.response.status !== 500 && err.response.status !== 502 && err.response.status !== 504) {
-        return { success: false, message: err.response.data.message };
-      }
-      
-      // Resilient fallback for demo and offline test environments:
-      const targetRole = role || (email?.includes('driver') ? 'driver' : email?.includes('admin') ? 'admin' : email?.includes('muni') ? 'municipality' : 'user');
-      const fallbackUser = {
-        _id: 'user_' + Date.now(),
-        name: targetRole === 'admin' ? 'Palani (Admin HQ)' : targetRole === 'driver' ? 'Murugan (EV Driver)' : targetRole === 'municipality' ? 'K. Rajasekaran (Municipal Officer)' : 'Palani (Citizen Default)',
-        email: email || `${targetRole}@ecoreward.com`,
-        phone: targetRole === 'admin' ? '9876543210' : targetRole === 'driver' ? '9876543212' : targetRole === 'municipality' ? '9876543213' : '9876543211',
-        role: targetRole,
-        points: targetRole === 'user' ? 2098 : 450,
-        ward: 'Ward 12 - Central',
-        department: targetRole === 'driver' ? 'Green Waste Logistics' : 'Solid Waste Management',
-        jurisdiction: 'Coimbatore Municipal Corporation',
-        vehicleNumber: targetRole === 'driver' ? 'TN-38-ECO-9945' : '',
-        vehicleType: targetRole === 'driver' ? 'E-Rickshaw Tipper (EV)' : '',
-        licenseNumber: targetRole === 'driver' ? 'DL-TN38-9945' : '',
-        token: 'demo_token_' + Date.now(),
-        isApproved: true
+      return {
+        success: false,
+        message: err.response?.data?.message || 'Unable to sign in right now. Please try again later.'
       };
-      localStorage.setItem('token', fallbackUser.token);
-      localStorage.setItem('eco_user', JSON.stringify(fallbackUser));
-      setUser(fallbackUser);
-      return { success: true, user: fallbackUser };
     } finally {
       setLoading(false);
     }
@@ -133,43 +115,6 @@ export const AuthProvider = ({ children }) => {
     } catch (err) {
       const msg = err.response?.data?.message || err.message || 'Google login failed';
       return { success: false, message: msg };
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Demo Google Login (works without real Google Client ID)
-  const demoGoogleLogin = async (profile, role = 'user') => {
-    setLoading(true);
-    try {
-      // simulate network delay
-      await new Promise((r) => setTimeout(r, 700));
-
-      const targetRole = role || 'user';
-      const fallbackUser = {
-        _id: 'google_demo_' + Date.now(),
-        name: profile.name || 'Google User',
-        email: profile.email || `google.user.${Date.now()}@gmail.com`,
-        phone: '',
-        role: targetRole,
-        points: targetRole === 'user' ? 2098 : 450,
-        profileImage: '',
-        googleId: 'demo_google_' + Date.now(),
-        authProvider: 'google',
-        isApproved: true,
-        ward: 'Ward 12 - Central',
-        department: targetRole === 'driver' ? 'Green Waste Logistics' : 'Solid Waste Management',
-        jurisdiction: 'Coimbatore Municipal Corporation',
-        vehicleNumber: targetRole === 'driver' ? 'TN-38-ECO-9945' : '',
-        vehicleType: targetRole === 'driver' ? 'E-Rickshaw Tipper (EV)' : '',
-        licenseNumber: targetRole === 'driver' ? 'DL-TN38-9945' : '',
-        token: 'demo_google_token_' + Date.now(),
-        isDemo: true
-      };
-      localStorage.setItem('token', fallbackUser.token);
-      localStorage.setItem('eco_user', JSON.stringify(fallbackUser));
-      setUser(fallbackUser);
-      return { success: true, user: fallbackUser };
     } finally {
       setLoading(false);
     }
@@ -270,7 +215,6 @@ export const AuthProvider = ({ children }) => {
       loading, 
       login, 
       googleLogin,
-      demoGoogleLogin,
       signup, 
       logout, 
       updateProfile, 

@@ -48,7 +48,7 @@ const UserLayout = ({ children, hideFooter = false, bgImage }) => {
         <div className="hidden md:block flex-shrink-0 sticky top-[4.5rem] self-start w-[17rem] xl:w-[19rem]">
           <Sidebar />
         </div>
-        <main className="flex-1 min-w-0 space-y-5 md:space-y-6 pb-28 md:pb-10">
+        <main id="main-content" className="flex-1 min-w-0 space-y-5 md:space-y-6 pb-28 md:pb-10" tabIndex={-1}>
           {children}
         </main>
       </div>

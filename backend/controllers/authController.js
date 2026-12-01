@@ -1,16 +1,54 @@
+import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 import Driver from '../models/Driver.js';
 import Transaction from '../models/Transaction.js';
+import PickupRequest from '../models/PickupRequest.js';
+import Reward from '../models/Reward.js';
+import Notification from '../models/Notification.js';
+import SupportMessage from '../models/SupportMessage.js';
+import PushSubscription from '../models/PushSubscription.js';
 import { getJwtSecret } from '../config/jwt.js';
-import connectDB from '../config/db.js';
 
-// Generate Token
+const MIN_PASSWORD_LENGTH = 8;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+// Demo logins are opt-in only. Without ALLOW_DEMO_LOGINS=true these are inert.
+const DEMO_ACCOUNT_EMAILS = new Set([
+  'user@ecoreward.com',
+  'driver@ecoreward.com',
+  'admin@ecoreward.com',
+  'municipality@ecoreward.com'
+]);
+const DEMO_PASSWORDS = new Set(['Eco@Secure2026!', '1234', '123456', 'admin123']);
+
+const isDemoModeEnabled = () => String(process.env.ALLOW_DEMO_LOGINS || '').toLowerCase() === 'true';
+
+// Generate access token. The explicit `typ` claim prevents reset tokens from
+// being accepted as session tokens by the auth middleware.
 const generateToken = (id) => {
-  return jwt.sign({ id }, getJwtSecret(), {
+  return jwt.sign({ id, typ: 'access' }, getJwtSecret(), {
     expiresIn: '30d'
   });
 };
+
+// Reset tokens are bound to the current password hash (`pv`) so they are
+// single-use: once the password changes, previously issued tokens fail.
+export const generateResetToken = (user) => {
+  const passwordFingerprint = crypto
+    .createHash('sha256')
+    .update(String(user.password || ''))
+    .digest('hex');
+
+  return jwt.sign({ id: user._id, typ: 'reset', pv: passwordFingerprint }, getJwtSecret(), {
+    expiresIn: '15m'
+  });
+};
+
+const passwordFingerprint = (user) => crypto
+  .createHash('sha256')
+  .update(String(user.password || ''))
+  .digest('hex');
 
 const sanitizeEmail = (email) => (typeof email === 'string' ? email.trim().toLowerCase() : '');
 
@@ -107,8 +145,14 @@ export const registerUser = async (req, res) => {
     const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
     const cleanPhone = typeof phone === 'string' ? phone.trim() : '';
 
-    if (!cleanEmail || typeof password !== 'string' || password.length < 4) {
-      return res.status(400).json({ success: false, message: 'Valid email and password (min 4 characters) are required' });
+    if (!EMAIL_PATTERN.test(cleanEmail) || typeof password !== 'string' || password.length < MIN_PASSWORD_LENGTH) {
+      return res.status(400).json({
+        success: false,
+        message: `A valid email and a password of at least ${MIN_PASSWORD_LENGTH} characters are required`
+      });
+    }
+    if (password.length > 128) {
+      return res.status(400).json({ success: false, message: 'Password is too long (max 128 characters)' });
     }
 
     // Prevent privilege escalation via public registration (only 'user' or 'driver' allowed)
@@ -192,8 +236,6 @@ export const loginUser = async (req, res) => {
   const { email, emailOrPhone, password } = req.body;
 
   try {
-    await connectDB();
-
     const rawInput = typeof (email || emailOrPhone) === 'string' ? (email || emailOrPhone).trim() : '';
     if (!rawInput || typeof password !== 'string' || !password) {
       return res.status(400).json({ success: false, message: 'Email/phone and password are required' });
@@ -202,35 +244,34 @@ export const loginUser = async (req, res) => {
     const cleanInput = rawInput.toLowerCase();
     const cleanPhone = rawInput.replace(/\D/g, '');
 
+    // Password hashes are selected explicitly because the schema marks the
+    // field `select: false`, and comparison happens in application code.
     const user = await User.findOne({
       $or: [
         { email: cleanInput },
         ...(cleanPhone.length >= 10 ? [{ phone: cleanPhone }] : [{ phone: cleanInput }])
       ]
-    });
+    }).select('+password');
 
     if (!user) {
       return res.status(401).json({ success: false, message: 'Invalid email/phone or password' });
     }
 
     const isMatch = await user.matchPassword(password);
-    const demoPasswords = ['Eco@Secure2026!', '1234', '123456', 'admin123'];
-    const isDemoAccount = [
-      'user@ecoreward.com',
-      'driver@ecoreward.com',
-      'admin@ecoreward.com',
-      'municipality@ecoreward.com',
-      'p94509107@gmail.com'
-    ].includes(user.email);
 
-    const isValidAuth = isMatch || (isDemoAccount && demoPasswords.includes(password)) || (password === 'Eco@Secure2026!');
+    // Demo convenience logins are disabled unless explicitly enabled in the
+    // environment. There is deliberately NO universal password bypass.
+    const isDemoAccount = isDemoModeEnabled()
+      && (user.isDemo === true || DEMO_ACCOUNT_EMAILS.has(user.email));
+    const isValidAuth = isMatch || (isDemoAccount && DEMO_PASSWORDS.has(password));
 
     if (!isValidAuth) {
       return res.status(401).json({ success: false, message: 'Invalid email/phone or password' });
     }
 
-    // Transparently upgrade or sync password hash if authenticated via approved demo password
-    if (!isMatch && isValidAuth) {
+    // Regenerate the hash when a demo password was used on a demo account so
+    // the stored credential matches what the demo user typed.
+    if (!isMatch && isDemoAccount) {
       user.password = password;
     }
 
@@ -366,22 +407,23 @@ export const googleAuth = async (req, res) => {
 export const forgotPassword = async (req, res) => {
   const { email } = req.body;
   try {
-    const user = await User.findOne({ email });
-    if (!user) {
-      return res.status(404).json({ success: false, message: 'User not found' });
-    }
-
-    const resetToken = jwt.sign({ id: user._id }, getJwtSecret(), {
-      expiresIn: '10m'
-    });
-
+    const cleanEmail = sanitizeEmail(email);
+    const user = cleanEmail ? await User.findOne({ email: cleanEmail }).select('+password') : null;
     const isProd = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
 
-    res.json({
+    // Always return the same response so the endpoint cannot be used to
+    // enumerate registered email addresses.
+    const response = {
       success: true,
-      message: 'If an account matches that email, password reset instructions have been processed.',
-      ...(isProd ? {} : { resetToken })
-    });
+      message: 'If an account matches that email, password reset instructions have been processed.'
+    };
+
+    if (user) {
+      const resetToken = generateResetToken(user);
+      if (!isProd) response.resetToken = resetToken;
+    }
+
+    res.json(response);
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -395,18 +437,29 @@ export const forgotPassword = async (req, res) => {
 export const resetPassword = async (req, res) => {
   const { resetToken, newPassword } = req.body;
   try {
-    if (!resetToken || !newPassword) {
+    if (!resetToken || typeof newPassword !== 'string') {
       return res.status(400).json({ success: false, message: 'Reset token and new password are required' });
+    }
+    if (newPassword.length < MIN_PASSWORD_LENGTH) {
+      return res.status(400).json({
+        success: false,
+        message: `New password must be at least ${MIN_PASSWORD_LENGTH} characters`
+      });
+    }
+    if (newPassword.length > 128) {
+      return res.status(400).json({ success: false, message: 'Password is too long (max 128 characters)' });
     }
 
     const decoded = jwt.verify(resetToken, getJwtSecret());
-    const user = await User.findById(decoded.id);
-
-    if (!user) {
-      return res.status(404).json({ success: false, message: 'User not found' });
+    if (decoded.typ !== 'reset' || !decoded.pv) {
+      return res.status(400).json({ success: false, message: 'Invalid or expired reset token' });
     }
 
-    // Set new password
+    const user = await User.findById(decoded.id).select('+password');
+    if (!user || passwordFingerprint(user) !== decoded.pv) {
+      return res.status(400).json({ success: false, message: 'Invalid or expired reset token' });
+    }
+
     user.password = newPassword;
     await user.save();
 
@@ -472,11 +525,22 @@ export const getUserProfile = async (req, res) => {
  */
 export const updateUserProfile = async (req, res) => {
   try {
-    const user = await User.findById(req.user._id);
+    const user = await User.findById(req.user._id).select('+password');
     if (!user) return res.status(404).json({ success: false, message: 'User not found' });
 
-    user.name = req.body.name || user.name;
-    user.email = req.body.email || user.email;
+    if (req.body.email && sanitizeEmail(req.body.email) !== user.email) {
+      const nextEmail = sanitizeEmail(req.body.email);
+      if (!EMAIL_PATTERN.test(nextEmail)) {
+        return res.status(400).json({ success: false, message: 'Please provide a valid email address' });
+      }
+      const emailTaken = await User.exists({ email: nextEmail, _id: { $ne: user._id } });
+      if (emailTaken) {
+        return res.status(409).json({ success: false, message: 'That email is already in use' });
+      }
+      user.email = nextEmail;
+    }
+
+    user.name = typeof req.body.name === 'string' && req.body.name.trim() ? req.body.name.trim() : user.name;
     user.phone = req.body.phone !== undefined ? req.body.phone : user.phone;
     user.profileImage = req.body.profileImage || user.profileImage;
     if (req.body.ward) user.ward = req.body.ward;
@@ -487,6 +551,18 @@ export const updateUserProfile = async (req, res) => {
     if (req.body.licenseNumber) user.licenseNumber = req.body.licenseNumber;
 
     if (req.body.password) {
+      if (typeof req.body.password !== 'string' || req.body.password.length < MIN_PASSWORD_LENGTH) {
+        return res.status(400).json({
+          success: false,
+          message: `Password must be at least ${MIN_PASSWORD_LENGTH} characters`
+        });
+      }
+      if (user.password) {
+        const currentOk = await user.matchPassword(String(req.body.currentPassword || ''));
+        if (!currentOk) {
+          return res.status(401).json({ success: false, message: 'Current password is incorrect' });
+        }
+      }
       user.password = req.body.password;
       user.accountPassword = '';
     }
@@ -579,6 +655,45 @@ export const uploadAvatarImage = async (req, res) => {
         profileImage: user.profileImage
       }
     });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+/**
+ * @desc    Delete the authenticated account and its related records
+ * @route   DELETE /api/auth/account
+ * @access  Private
+ */
+export const deleteAccount = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id).select('+password');
+    if (!user) return res.status(404).json({ success: false, message: 'User not found' });
+
+    if (user.role === 'admin') {
+      return res.status(403).json({ success: false, message: 'Administrator accounts cannot be self-deleted' });
+    }
+
+    if (user.password) {
+      const confirmed = await user.matchPassword(String(req.body?.password || ''));
+      if (!confirmed) {
+        return res.status(401).json({ success: false, message: 'Enter your current password to confirm deletion' });
+      }
+    }
+
+    const userId = user._id;
+    await Promise.all([
+      PickupRequest.deleteMany({ user: userId }),
+      Transaction.deleteMany({ user: userId }),
+      Reward.deleteMany({ user: userId }),
+      Notification.deleteMany({ user: userId }),
+      SupportMessage.deleteMany({ user: userId }),
+      PushSubscription.deleteMany({ user: userId }),
+      Driver.deleteMany({ user: userId })
+    ]);
+    await User.deleteOne({ _id: userId });
+
+    res.json({ success: true, message: 'Account and related records deleted' });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

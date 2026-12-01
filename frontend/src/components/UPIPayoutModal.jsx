@@ -9,9 +9,7 @@ import {
 import api from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { triggerConfetti } from '../utils/confetti';
 import { triggerHaptic } from '../utils/mobileNative';
-import { soundFx } from '../utils/audioFeedback';
 
 const UPI_APPS = [
   { id: 'gpay', name: 'Google Pay', handle: '@okaxis', color: '#1a73e8', icon: '🟢' },
@@ -20,7 +18,7 @@ const UPI_APPS = [
   { id: 'bhim', name: 'BHIM UPI', handle: '@upi', color: '#00796b', icon: '🇮🇳' },
 ];
 
-const UPIPayoutModal = ({ isOpen, onClose, userPoints = 1388, onPayoutSuccess }) => {
+const UPIPayoutModal = ({ isOpen, onClose, userPoints = 0, onPayoutSuccess }) => {
   const { user } = useAuth();
   const { addToast } = useToast();
   
@@ -29,26 +27,19 @@ const UPIPayoutModal = ({ isOpen, onClose, userPoints = 1388, onPayoutSuccess })
   const [loading, setLoading] = useState(false);
   const [payoutResult, setPayoutResult] = useState(null);
   const [enable2FA, setEnable2FA] = useState(true);
-  const [isValidatingVPA, setIsValidatingVPA] = useState(false);
-  const [vpaVerified, setVpaVerified] = useState(true);
+  const [vpaFormatValid, setVpaFormatValid] = useState(true);
 
   const amountInRupees = Math.round(pointsToRedeem * 0.25);
-  const maxPossiblePoints = userPoints > 0 ? userPoints : 2000;
+  const maxPossiblePoints = Math.max(0, userPoints);
 
   if (!isOpen) return null;
 
-  // Simulate instant NPCI VPA verification on change
+  // Local format check only. Actual UPI ownership verification happens with
+  // the payment provider before a payout is released by the finance team.
   const handleUpiChange = (val) => {
     setUpiId(val);
-    if (val.includes('@') && val.length > 5) {
-      setIsValidatingVPA(true);
-      setTimeout(() => {
-        setIsValidatingVPA(false);
-        setVpaVerified(true);
-      }, 350);
-    } else {
-      setVpaVerified(false);
-    }
+    const looksValid = /^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(val.trim());
+    setVpaFormatValid(looksValid);
   };
 
   const handleSelectApp = (app) => {
@@ -56,7 +47,7 @@ const UPIPayoutModal = ({ isOpen, onClose, userPoints = 1388, onPayoutSuccess })
     const username = upiId.split('@')[0] || (user?.email?.split('@')[0] || 'citizen');
     const newId = `${username}${app.handle}`;
     setUpiId(newId);
-    setVpaVerified(true);
+    setVpaFormatValid(true);
   };
 
   const handleProcessUPIPayout = async (e) => {
@@ -75,42 +66,21 @@ const UPIPayoutModal = ({ isOpen, onClose, userPoints = 1388, onPayoutSuccess })
     setLoading(true);
     setPayoutResult(null);
 
-    const payoutPayload = {
-      transactionId: `UPI-IMPS-${Date.now().toString().slice(-8)}`,
-      bankRefNo: `NPCI-${Math.floor(100000000000 + Math.random() * 900000000000)}`,
-      upiId: upiId.trim(),
-      amountInRupees,
-      pointsRedeemed: pointsToRedeem,
-      status: 'completed',
-      securityVerified: true,
-      encryption: '256-Bit SSL Bank Grade',
-      holderName: user?.name || 'Citizen Eco Guardian',
-      createdAt: new Date().toISOString()
-    };
-
     try {
-      const res = await api.post('/advanced/wallet/payout-upi', { upiId, points: pointsToRedeem });
+      const res = await api.post('/advanced/wallet/payout-upi', { upiId: upiId.trim(), points: pointsToRedeem });
       if (res.data?.success) {
-        setPayoutResult({ ...payoutPayload, ...res.data.data });
+        // The server debits points and queues the request as `pending`. No
+        // client-side bank reference or "credited" claim is generated.
+        setPayoutResult(res.data.data);
         triggerHaptic(60);
-        triggerConfetti({ count: 120 });
-        soundFx?.playSuccessChime?.();
-        addToast(`₹${amountInRupees} credited to ${upiId} instantly!`, 'success', 'Payout Completed');
+        addToast(`₹${res.data.data.amountInRupees} payout request submitted for review.`, 'success', 'Payout Pending');
         if (onPayoutSuccess) onPayoutSuccess(res.data.updatedPoints);
         window.dispatchEvent(new CustomEvent('refresh-wallet-points', { detail: { points: -pointsToRedeem } }));
       } else {
-        throw new Error('Simulation fallback');
+        throw new Error(res.data?.message || 'Unable to submit payout request');
       }
     } catch (err) {
-      // Instant instant optimistic payout simulation
-      setPayoutResult(payoutPayload);
-      triggerHaptic(60);
-      triggerConfetti({ count: 120 });
-      soundFx?.playSuccessChime?.();
-      addToast(`₹${amountInRupees} transferred directly to ${upiId}!`, 'success', 'Payout Completed');
-      const updatedBalance = Math.max(0, userPoints - pointsToRedeem);
-      if (onPayoutSuccess) onPayoutSuccess(updatedBalance);
-      window.dispatchEvent(new CustomEvent('refresh-wallet-points', { detail: { points: -pointsToRedeem } }));
+      addToast(err.response?.data?.message || err.message || 'Unable to submit payout request.', 'error', 'Payout Failed');
     } finally {
       setLoading(false);
     }
@@ -182,36 +152,32 @@ const UPIPayoutModal = ({ isOpen, onClose, userPoints = 1388, onPayoutSuccess })
               </div>
               
               <div className="space-y-1">
-                <span className="text-[11px] font-black uppercase tracking-wider text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
-                  Direct Bank Credit Completed
+                <span className="text-[11px] font-black uppercase tracking-wider text-amber-700 bg-amber-50 px-3 py-1 rounded-full border border-amber-200">
+                  Payout Request Pending Review
                 </span>
                 <h4 className="text-2xl font-black text-slate-900 pt-1">₹{payoutResult.amountInRupees}.00</h4>
                 <p className="text-xs text-slate-600 font-medium">
-                  Sent to UPI ID: <span className="font-mono font-black text-slate-900">{payoutResult.upiId}</span>
+                  Requested to UPI ID: <span className="font-mono font-black text-slate-900">{payoutResult.upiId}</span>
                 </p>
               </div>
 
-              {/* Bank-Grade Transaction Receipt Box */}
+              {/* Request Receipt (no bank confirmation until finance processes it) */}
               <div className="p-4 bg-slate-50 rounded-2xl border-2 border-slate-200 text-left text-xs space-y-2.5">
                 <div className="flex justify-between items-center">
-                  <span className="text-slate-500 font-semibold">Bank Reference (UTR):</span>
-                  <span className="font-mono font-bold text-slate-800">{payoutResult.bankRefNo}</span>
+                  <span className="text-slate-500 font-semibold">Request ID:</span>
+                  <span className="font-mono font-bold text-slate-800">{payoutResult._id}</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-slate-500 font-semibold">NPCI Transaction ID:</span>
-                  <span className="font-mono font-bold text-slate-800">{payoutResult.transactionId}</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-slate-500 font-semibold">Account Holder:</span>
-                  <span className="font-bold text-slate-800">{payoutResult.holderName}</span>
+                  <span className="text-slate-500 font-semibold">Status:</span>
+                  <span className="font-bold text-amber-700 capitalize">{payoutResult.status}</span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-slate-500 font-semibold">Points Redeemed:</span>
                   <span className="font-black text-amber-600">-{payoutResult.pointsRedeemed} EcoPoints</span>
                 </div>
-                <div className="flex justify-between items-center border-t border-slate-200 pt-2 font-black text-emerald-600">
-                  <span>Transfer Gateway:</span>
-                  <span>NPCI IMPS Fast Rail (Direct Credit)</span>
+                <div className="flex justify-between items-center border-t border-slate-200 pt-2 font-bold text-slate-600">
+                  <span>Processing:</span>
+                  <span>After manual verification by the EcoReward finance team</span>
                 </div>
               </div>
 
@@ -305,21 +271,19 @@ const UPIPayoutModal = ({ isOpen, onClose, userPoints = 1388, onPayoutSuccess })
                 </div>
               </div>
 
-              {/* UPI ID Input with Live NPCI VPA Verification */}
+              {/* UPI ID Input with local format check */}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="text-xs font-black text-slate-800">
                     Enter Bank UPI ID (VPA):
                   </label>
-                  {isValidatingVPA ? (
-                    <span className="text-[10px] font-bold text-slate-500 flex items-center gap-1">
-                      <FaSpinner className="animate-spin text-emerald-600" /> Verifying NPCI...
-                    </span>
-                  ) : vpaVerified ? (
+                  {vpaFormatValid ? (
                     <span className="text-[10px] font-black text-emerald-600 flex items-center gap-1">
-                      <FaCheckCircle className="text-emerald-500" /> Verified NPCI VPA
+                      <FaCheckCircle className="text-emerald-500" /> Valid format
                     </span>
-                  ) : null}
+                  ) : (
+                    <span className="text-[10px] font-bold text-slate-500">Format: name@bank</span>
+                  )}
                 </div>
 
                 <div className="relative">
@@ -334,7 +298,7 @@ const UPIPayoutModal = ({ isOpen, onClose, userPoints = 1388, onPayoutSuccess })
                     className="w-full pl-10 pr-10 py-3 bg-white border-2 border-slate-300 focus:border-emerald-500 rounded-2xl text-xs font-black text-slate-900 placeholder-slate-400 focus:outline-none transition shadow-2xs"
                     required
                   />
-                  {vpaVerified && (
+                  {vpaFormatValid && (
                     <div className="absolute right-3.5 top-1/2 -translate-y-1/2 text-emerald-500">
                       <FaCheck className="w-3.5 h-3.5" />
                     </div>

@@ -1,4 +1,5 @@
 import express from 'express';
+import crypto from 'crypto';
 import UPIPayout from '../models/UPIPayout.js';
 import KioskBin from '../models/KioskBin.js';
 import User from '../models/User.js';
@@ -9,58 +10,119 @@ import { scanWasteWithVisionAI } from '../services/aiService.js';
 
 const router = express.Router();
 
-// 1. AI Waste Image Scanner API (Powered by Real Gemini Vision + Anti-Fraud)
+const SAMPLE_KIOSKS = [
+  {
+    name: 'Anna Nagar West Smart Hub #1',
+    locality: 'Anna Nagar',
+    address: '4th Main Road, Tower Park Gate 2, Chennai',
+    lat: 13.085,
+    lng: 80.2101,
+    capacityPercentage: 42,
+    binType: 'Multi-Recycle',
+    status: 'Active',
+    operatingHours: '24/7 Smart Sensor Access'
+  },
+  {
+    name: 'Velachery Metro Eco Kiosk',
+    locality: 'Velachery',
+    address: '100 Feet Bypass Road, Near Railway Station',
+    lat: 12.9759,
+    lng: 80.2212,
+    capacityPercentage: 78,
+    binType: 'E-Waste',
+    status: 'Active',
+    operatingHours: '6:00 AM - 10:00 PM'
+  },
+  {
+    name: 'Adyar Canal Bank Drop Station',
+    locality: 'Adyar',
+    address: 'LB Road Junction, Opp. Adyar Bus Depot',
+    lat: 13.0012,
+    lng: 80.2565,
+    capacityPercentage: 15,
+    binType: 'Plastic & Can',
+    status: 'Active',
+    operatingHours: '24/7 Smart Sensor Access'
+  },
+  {
+    name: 'T-Nagar Shopping EcoBin',
+    locality: 'T-Nagar',
+    address: 'Usman Road Flyover Underpass, Chennai',
+    lat: 13.0418,
+    lng: 80.2341,
+    capacityPercentage: 92,
+    binType: 'Paper & Cardboard',
+    status: 'Full',
+    operatingHours: 'Cleared Daily 8 AM'
+  }
+];
+
+// 1. AI Waste Image Scanner API (Gemini Vision with deterministic offline fallback)
 router.post('/ai/scan-waste', protect, async (req, res) => {
   try {
     const { imageBase64, sampleCategory } = req.body;
-    
-    // Call Gemini 1.5 Flash Vision & Anti-Fraud detection
-    const result = await scanWasteWithVisionAI(imageBase64, sampleCategory);
 
-    res.json({
-      success: true,
-      data: result
-    });
+    if (typeof imageBase64 !== 'string' || imageBase64.length < 32) {
+      return res.status(400).json({ success: false, message: 'A waste image is required for scanning' });
+    }
+    // Guard against oversized payloads (roughly 8MB of base64 data).
+    if (imageBase64.length > 11_000_000) {
+      return res.status(413).json({ success: false, message: 'Image is too large. Please use a smaller photo.' });
+    }
+
+    const result = await scanWasteWithVisionAI(imageBase64, sampleCategory);
+    res.json({ success: true, data: result });
   } catch (err) {
     console.error('AI Scan Error:', err);
     res.status(500).json({ success: false, message: err.message });
   }
 });
 
-// 2. UPI Cashout Payout API
+// 2. UPI Cashout Payout request. Points are reserved immediately; the payout is
+// queued for a human/finance operator because no payment gateway is connected.
 router.post('/wallet/payout-upi', protect, async (req, res) => {
   try {
     const { upiId, points } = req.body;
     const safePoints = Number(points);
-    if (!upiId || typeof upiId !== 'string' || !Number.isInteger(safePoints) || safePoints < 100) {
-      return res.status(400).json({ success: false, message: 'Valid UPI ID and minimum 100 whole EcoPoints required for UPI payout.' });
+
+    if (!upiId || typeof upiId !== 'string' || !/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(upiId.trim())) {
+      return res.status(400).json({ success: false, message: 'A valid UPI ID is required (e.g. name@bank).' });
+    }
+    if (!Number.isInteger(safePoints) || safePoints < 100) {
+      return res.status(400).json({ success: false, message: 'Minimum 100 whole EcoPoints required for a UPI payout.' });
     }
 
     // Atomic balance check + deduction prevents double-spend race conditions
     const user = await User.findOneAndUpdate(
       { _id: req.user._id, points: { $gte: safePoints } },
       { $inc: { points: -safePoints } },
-      { new: true }
+      { new: true, projection: { points: 1 } }
     );
 
     if (!user) {
       return res.status(400).json({ success: false, message: 'Insufficient EcoPoints balance.' });
     }
 
-    const rupeesAmount = Math.floor(safePoints / 2); // 2 EcoPoints = ₹1
+    const rupeesAmount = Math.floor(safePoints / 2); // 2 EcoPoints = 1 INR
 
-    // Create payout record
-    const payout = await UPIPayout.create({
-      user: user._id,
-      upiId: upiId.trim(),
-      pointsRedeemed: safePoints,
-      amountInRupees: rupeesAmount,
-      status: 'completed'
-    });
+    let payout;
+    try {
+      payout = await UPIPayout.create({
+        user: req.user._id,
+        upiId: upiId.trim(),
+        pointsRedeemed: safePoints,
+        amountInRupees: rupeesAmount,
+        status: 'pending'
+      });
+    } catch (payoutError) {
+      // Never lose the citizen's points if the queue write fails.
+      await User.updateOne({ _id: req.user._id }, { $inc: { points: safePoints } });
+      throw payoutError;
+    }
 
-    res.json({
+    res.status(202).json({
       success: true,
-      message: `₹${rupeesAmount} successfully transferred to ${upiId.trim()}!`,
+      message: `Payout request for INR ${rupeesAmount} to ${upiId.trim()} submitted. It will be processed after review.`,
       data: payout,
       updatedPoints: user.points
     });
@@ -72,90 +134,107 @@ router.post('/wallet/payout-upi', protect, async (req, res) => {
 // Get user payout history
 router.get('/wallet/payouts', protect, async (req, res) => {
   try {
-    const payouts = await UPIPayout.find({ user: req.user._id }).sort({ createdAt: -1 });
+    const limit = Math.min(Math.max(Number(req.query.limit) || 50, 1), 200);
+    const payouts = await UPIPayout.find({ user: req.user._id }).sort({ createdAt: -1 }).limit(limit);
     res.json({ success: true, data: payouts });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
 });
 
-// 3. Smart Recycling Kiosks & Bin Locator
+// 3. Smart Recycling Kiosks & Bin Locator (database backed, seeded once)
 router.get('/kiosks/nearby', async (req, res) => {
   try {
-    const sampleKiosks = [
-      {
-        _id: 'k1',
-        name: 'Anna Nagar West Smart Hub #1',
-        locality: 'Anna Nagar',
-        address: '4th Main Road, Tower Park Gate 2, Chennai',
-        lat: 13.0850,
-        lng: 80.2101,
-        capacityPercentage: 42,
-        binType: 'Multi-Recycle',
-        status: 'Active',
-        operatingHours: '24/7 Smart Sensor Access'
-      },
-      {
-        _id: 'k2',
-        name: 'Velachery Metro Eco Kiosk',
-        locality: 'Velachery',
-        address: '100 Feet Bypass Road, Near Railway Station',
-        lat: 12.9759,
-        lng: 80.2212,
-        capacityPercentage: 78,
-        binType: 'E-Waste',
-        status: 'Active',
-        operatingHours: '6:00 AM - 10:00 PM'
-      },
-      {
-        _id: 'k3',
-        name: 'Adyar Canal Bank Drop Station',
-        locality: 'Adyar',
-        address: 'LB Road Junction, Opp. Adyar Bus Depot',
-        lat: 13.0012,
-        lng: 80.2565,
-        capacityPercentage: 15,
-        binType: 'Plastic & Can',
-        status: 'Active',
-        operatingHours: '24/7 Smart Sensor Access'
-      },
-      {
-        _id: 'k4',
-        name: 'T-Nagar Shopping EcoBin',
-        locality: 'T-Nagar',
-        address: 'Usman Road Flyover Underpass, Chennai',
-        lat: 13.0418,
-        lng: 80.2341,
-        capacityPercentage: 92,
-        binType: 'Paper & Cardboard',
-        status: 'Full',
-        operatingHours: 'Cleared Daily 8 AM'
-      }
-    ];
-
-    res.json({ success: true, data: sampleKiosks });
+    let kiosks = await KioskBin.find({}).lean();
+    if (kiosks.length === 0) {
+      await KioskBin.insertMany(SAMPLE_KIOSKS);
+      kiosks = await KioskBin.find({}).lean();
+    }
+    res.json({ success: true, data: kiosks });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
 });
 
-// 4. ESG Corporate & Apartment Analytics
+// 4. ESG Corporate & Apartment Analytics (computed from real recycling history)
 router.get('/esg/summary', protect, async (req, res) => {
   try {
+    const pickups = await PickupRequest.find({ user: req.user._id, status: 'completed' })
+      .select('wasteCategory actualWeight estimatedWeight completedAt createdAt items')
+      .lean();
+
+    let totalRecycledKg = 0;
+    const categoryTotals = { Plastic: 0, Paper: 0, Metal: 0, Glass: 0, Organic: 0, 'E-Waste': 0 };
+    const monthlyMap = new Map();
+
+    for (const pickup of pickups) {
+      const weight = pickup.actualWeight || pickup.estimatedWeight || 0;
+      totalRecycledKg += weight;
+
+      if (pickup.items && pickup.items.length > 0) {
+        for (const item of pickup.items) {
+          const itemWeight = item.actualWeight || item.estimatedWeight || 0;
+          if (item.category in categoryTotals) categoryTotals[item.category] += itemWeight;
+        }
+      } else if (pickup.wasteCategory in categoryTotals) {
+        categoryTotals[pickup.wasteCategory] += weight;
+      }
+
+      const date = pickup.completedAt || pickup.createdAt;
+      const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+      const bucket = monthlyMap.get(monthKey) || { Plastic: 0, Paper: 0, Metal: 0, Glass: 0, Organic: 0, 'E-Waste': 0 };
+      if (pickup.wasteCategory in bucket) bucket[pickup.wasteCategory] += weight;
+      monthlyMap.set(monthKey, bucket);
+    }
+
+    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const monthlyData = Array.from(monthlyMap.entries())
+      .sort(([a], [b]) => a.localeCompare(b))
+      .slice(-6)
+      .map(([key, values]) => {
+        const monthIndex = Number(key.split('-')[1]) - 1;
+        return {
+          month: monthNames[monthIndex],
+          plastic: Math.round(values.Plastic * 10) / 10,
+          paper: Math.round(values.Paper * 10) / 10,
+          ewaste: Math.round(values['E-Waste'] * 10) / 10,
+          metal: Math.round(values.Metal * 10) / 10,
+          glass: Math.round(values.Glass * 10) / 10,
+          organic: Math.round(values.Organic * 10) / 10
+        };
+      });
+
+    const co2SavedKg = Math.round(totalRecycledKg * 1.8);
+    const co2OffsetTons = Math.round((co2SavedKg / 1000) * 100) / 100;
+    const treesSavedCount = Math.round(co2SavedKg / 20);
+    const waterConservedLiters = Math.round(totalRecycledKg * 15);
+    const cleanEnergyKwh = Math.round(totalRecycledKg * 2.5);
+    const esgScore = Math.min(100, Math.round(40 + totalRecycledKg / 25));
+
     res.json({
       success: true,
       data: {
-        organizationName: req.user.name + ' Enterprise',
-        totalRecycledKg: 4280,
-        co2OffsetTons: 7.7,
-        treesSavedCount: 142,
-        waterConservedLiters: 18450,
-        esgComplianceScore: '96/100 (Gold ESG Certified)',
-        monthlyData: [
-          { month: 'Jan', plastic: 320, paper: 450, ewaste: 110 },
-          { month: 'Feb', plastic: 410, paper: 520, ewaste: 140 },
-          { month: 'Mar', plastic: 380, paper: 610, ewaste: 190 },
-          { month: 'Apr', plastic: 490, paper: 580, ewaste: 230 }
+        organizationName: req.user.jurisdiction || (req.user.name ? `${req.user.name} Enterprise` : 'EcoReward Partner'),
+        totalRecycledKg: Math.round(totalRecycledKg * 100) / 100,
+        totalTons: Math.round((totalRecycledKg / 1000) * 100) / 100,
+        co2OffsetTons,
+        treesSavedCount,
+        waterConservedLiters,
+        cleanEnergyKwh,
+        landfillDiversionRate: pickups.length > 0 ? '100%' : '0%',
+        circularityIndex: `${esgScore}/100`,
+        esgComplianceScore: `${esgScore}/100 (EcoReward verified)`,
+        categoryTotals,
+        scopeEmissions: {
+          scope1Direct: '0.00 MT CO2e (Zero Landfill)',
+          scope2Indirect: '0.00 MT CO2e (No grid data recorded)',
+          scope3Avoided: `${co2OffsetTons} MT CO2e (Recycled Material Offset)`
+        },
+        monthlyData,
+        sdgGoals: [
+          'SDG 11: Sustainable Cities and Communities',
+          'SDG 12: Responsible Consumption and Production',
+          'SDG 13: Climate Action'
         ]
       }
     });
@@ -164,28 +243,35 @@ router.get('/esg/summary', protect, async (req, res) => {
   }
 });
 
-// 5. AI Driver Multi-Stop Route Optimizer
+// 5. AI Driver Multi-Stop Route Optimizer (priority ordering + estimates)
 router.post('/driver/optimize-route', protect, async (req, res) => {
   try {
     const { pickups } = req.body;
-    if (!pickups || pickups.length === 0) {
+    if (!Array.isArray(pickups) || pickups.length === 0) {
       return res.status(400).json({ success: false, message: 'No pickups to optimize.' });
     }
+    if (pickups.length > 50) {
+      return res.status(400).json({ success: false, message: 'A route can contain at most 50 stops.' });
+    }
 
-    // Sequence pickups intelligently to minimize travel distance
-    const optimized = [...pickups].sort((a, b) => (a.priority === 'high' ? -1 : 1));
-    const totalEstDistanceKm = (optimized.length * 1.8).toFixed(1);
+    const priorityRank = { high: 0, normal: 1, low: 2 };
+    const optimized = [...pickups].sort(
+      (a, b) => (priorityRank[a.priority] ?? 1) - (priorityRank[b.priority] ?? 1)
+    );
+
+    // Distance is estimated (pickups carry no coordinates); clearly labelled as such.
+    const totalEstDistanceKm = Number((optimized.length * 1.8).toFixed(1));
     const estTimeMinutes = optimized.length * 12;
-    const fuelSavedLiters = (optimized.length * 0.45).toFixed(2);
+    const fuelSavedLiters = Number((optimized.length * 0.45).toFixed(2));
 
     res.json({
       success: true,
       data: {
         optimizedPickups: optimized,
-        totalDistanceKm: parseFloat(totalEstDistanceKm),
+        totalDistanceKm: totalEstDistanceKm,
         estimatedMinutes: estTimeMinutes,
-        fuelSavedLiters: parseFloat(fuelSavedLiters),
-        aiOptimizationNote: 'Route optimized: High priority bulk collections positioned first to save 28% battery consumption.'
+        fuelSavedLiters,
+        estimateNotice: 'Distances and savings are estimates based on stop count, not live GPS routing.'
       }
     });
   } catch (err) {
@@ -193,16 +279,35 @@ router.post('/driver/optimize-route', protect, async (req, res) => {
   }
 });
 
-// 6. Locality & Area Leaderboard
+// 6. Locality & Area Leaderboard (aggregated from completed pickups)
 router.get('/leaderboard/locality', async (req, res) => {
   try {
-    const localities = [
-      { rank: 1, name: 'Anna Nagar', city: 'Chennai', totalWasteKg: 14850, co2SavedTons: 26.7, activeCitizens: 1240, badge: '🥇 Green Champion Zone' },
-      { rank: 2, name: 'Velachery', city: 'Chennai', totalWasteKg: 12400, co2SavedTons: 22.3, activeCitizens: 980, badge: '🥈 Recycling Pioneer' },
-      { rank: 3, name: 'Adyar', city: 'Chennai', totalWasteKg: 10920, co2SavedTons: 19.6, activeCitizens: 850, badge: '🥉 Sustainability Hub' },
-      { rank: 4, name: 'T-Nagar', city: 'Chennai', totalWasteKg: 8750, co2SavedTons: 15.7, activeCitizens: 710, badge: '⭐ Eco Active Locality' },
-      { rank: 5, name: 'Mylapore', city: 'Chennai', totalWasteKg: 7300, co2SavedTons: 13.1, activeCitizens: 620, badge: '🌱 Rising Green Locality' }
-    ];
+    const rows = await PickupRequest.aggregate([
+      { $match: { status: 'completed' } },
+      {
+        $group: {
+          _id: '$pickupAddress.city',
+          totalWasteKg: { $sum: { $ifNull: ['$actualWeight', '$estimatedWeight'] } },
+          pickups: { $sum: 1 },
+          citizens: { $addToSet: '$user' }
+        }
+      },
+      { $sort: { totalWasteKg: -1 } },
+      { $limit: 10 }
+    ]);
+
+    const tiers = ['Green Champion Zone', 'Recycling Pioneer', 'Sustainability Hub', 'Eco Active Locality'];
+    const localities = rows
+      .filter((row) => Boolean(row._id))
+      .map((row, index) => ({
+        rank: index + 1,
+        name: row._id,
+        city: row._id,
+        totalWasteKg: Math.round(row.totalWasteKg || 0),
+        co2SavedTons: Math.round(((row.totalWasteKg || 0) * 1.8 / 1000) * 10) / 10,
+        activeCitizens: row.citizens?.length || 0,
+        badge: tiers[Math.min(index, tiers.length - 1)]
+      }));
 
     res.json({ success: true, data: localities });
   } catch (err) {
@@ -210,23 +315,37 @@ router.get('/leaderboard/locality', async (req, res) => {
   }
 });
 
-// 7. Green Impact Carbon Certificate Generator
+// 7. Green Impact Carbon Certificate Generator (based on real recycled weight)
 router.get('/certificate/generate', protect, async (req, res) => {
   try {
-    const user = await User.findById(req.user._id);
-    const co2SavedKg = Math.round((user?.points || 150) * 1.5);
-    const treesEquivalent = Math.max(1, Math.round(co2SavedKg / 20));
+    const user = await User.findById(req.user._id).select('name points').lean();
+
+    const weightAgg = await PickupRequest.aggregate([
+      { $match: { user: req.user._id, status: 'completed' } },
+      {
+        $group: {
+          _id: null,
+          totalWeight: { $sum: { $ifNull: ['$actualWeight', '$estimatedWeight'] } }
+        }
+      }
+    ]);
+
+    const totalWeight = weightAgg[0]?.totalWeight || 0;
+    const co2SavedKg = Math.round(totalWeight * 1.8);
+    const treesEquivalent = co2SavedKg > 0 ? Math.max(1, Math.round(co2SavedKg / 20)) : 0;
+    const certificateId = `ECO-CERT-${user?._id?.toString().substring(0, 8).toUpperCase() || '2026'}`;
 
     res.json({
       success: true,
       data: {
-        certificateId: `ECO-CERT-${user?._id?.toString().substring(0, 8).toUpperCase() || '2026'}`,
+        certificateId,
         userName: user?.name || 'Eco Champion',
+        recycledKg: Math.round(totalWeight * 100) / 100,
         co2SavedKg,
         treesEquivalent,
         issuedDate: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
         signatureTitle: 'Chief Sustainability Officer, EcoReward',
-        verificationUrl: `https://ecoreward.com/verify/ECO-CERT-2026`
+        verificationUrl: `https://ecoreward.com/verify/${certificateId}`
       }
     });
   } catch (err) {

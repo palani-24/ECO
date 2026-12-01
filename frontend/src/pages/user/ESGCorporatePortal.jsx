@@ -65,68 +65,63 @@ const ESGCorporatePortal = () => {
   };
 
   const setDefaultData = () => {
+    // Live figures are unavailable; never substitute invented sustainability
+    // metrics. The UI shows zeros and an explicit data-unavailable notice.
     setEsgData({
-      organizationName: user?.jurisdiction || (user?.name ? `${user.name} Authority Facility` : 'Coimbatore Municipal Solid Waste Corporation'),
-      totalRecycledKg: 5840.5,
-      totalTons: 5.84,
-      co2OffsetTons: 9.8,
-      treesSavedCount: 184,
-      waterConservedLiters: 48900,
-      cleanEnergyKwh: 12450,
-      landfillDiversionRate: '98.4%',
-      circularityIndex: '94/100',
-      esgComplianceScore: '96/100 (ISO 14001:2015 Gold Certified)',
+      organizationName: user?.jurisdiction || user?.name || 'EcoReward Partner',
+      totalRecycledKg: 0,
+      totalTons: 0,
+      co2OffsetTons: 0,
+      treesSavedCount: 0,
+      waterConservedLiters: 0,
+      cleanEnergyKwh: 0,
+      landfillDiversionRate: 'No data',
+      circularityIndex: '—',
+      esgComplianceScore: 'Unverified',
       scopeEmissions: {
-        scope1Direct: '0.00 MT CO2e (Zero Landfill Incineration)',
-        scope2Indirect: '0.45 MT CO2e (EV Fleet Optimized Logistics)',
-        scope3Avoided: '9.80 MT CO2e (Recycled Material Life-Cycle Offset)'
+        scope1Direct: 'No verified data recorded',
+        scope2Indirect: 'No verified data recorded',
+        scope3Avoided: 'No verified data recorded'
       },
-      monthlyData: [
-        { month: 'May', plastic: 420, paper: 550, ewaste: 210, metal: 310, organic: 820 },
-        { month: 'Jun', plastic: 510, paper: 620, ewaste: 280, metal: 390, organic: 940 },
-        { month: 'Jul', plastic: 480, paper: 690, ewaste: 320, metal: 450, organic: 1050 },
-        { month: 'Aug', plastic: 580, paper: 740, ewaste: 390, metal: 520, organic: 1180 }
-      ],
-      sdgGoals: [
-        { goal: 'SDG 11: Sustainable Cities & Communities', score: '98%', status: 'Achieved' },
-        { goal: 'SDG 12: Responsible Consumption & Production', score: '94%', status: 'Target Met' },
-        { goal: 'SDG 13: Climate Action (GHG Abatement)', score: '96%', status: 'Gold Level' }
-      ]
+      monthlyData: [],
+      sdgGoals: []
     });
   };
 
+  const dataAvailable = (esgData?.totalRecycledKg || 0) > 0;
+
   const data = {
-    organizationName: esgData?.organizationName || 'Coimbatore Municipal Solid Waste Corporation',
-    totalRecycledKg: esgData?.totalRecycledKg ?? 5840.5,
-    totalTons: esgData?.totalTons ?? ((esgData?.totalRecycledKg ? esgData.totalRecycledKg / 1000 : 5.84)),
-    co2OffsetTons: esgData?.co2OffsetTons ?? 9.8,
-    treesSavedCount: esgData?.treesSavedCount ?? 184,
-    waterConservedLiters: esgData?.waterConservedLiters ?? 48900,
-    cleanEnergyKwh: esgData?.cleanEnergyKwh ?? 12450,
-    landfillDiversionRate: esgData?.landfillDiversionRate || '98.4%',
-    circularityIndex: esgData?.circularityIndex || '94/100',
-    esgComplianceScore: esgData?.esgComplianceScore || '96/100 (ISO 14001 Gold Certified)',
+    organizationName: esgData?.organizationName || 'EcoReward Partner',
+    totalRecycledKg: esgData?.totalRecycledKg ?? 0,
+    totalTons: esgData?.totalTons ?? 0,
+    co2OffsetTons: esgData?.co2OffsetTons ?? 0,
+    treesSavedCount: esgData?.treesSavedCount ?? 0,
+    waterConservedLiters: esgData?.waterConservedLiters ?? 0,
+    cleanEnergyKwh: esgData?.cleanEnergyKwh ?? 0,
+    landfillDiversionRate: esgData?.landfillDiversionRate || 'No data',
+    circularityIndex: esgData?.circularityIndex || '—',
+    esgComplianceScore: esgData?.esgComplianceScore || 'Unverified',
     scopeEmissions: {
-      scope1Direct: esgData?.scopeEmissions?.scope1Direct || '0.00 MT CO2e (Zero Landfill)',
-      scope2Indirect: esgData?.scopeEmissions?.scope2Indirect || '0.45 MT CO2e (EV Fleet)',
-      scope3Avoided: esgData?.scopeEmissions?.scope3Avoided || '9.80 MT CO2e (Recycled Material Offset)'
+      scope1Direct: esgData?.scopeEmissions?.scope1Direct || 'No verified data recorded',
+      scope2Indirect: esgData?.scopeEmissions?.scope2Indirect || 'No verified data recorded',
+      scope3Avoided: esgData?.scopeEmissions?.scope3Avoided || 'No verified data recorded'
     },
     monthlyData: esgData?.monthlyData || [],
-    sdgGoals: esgData?.sdgGoals || [
-      { goal: 'SDG 11: Sustainable Cities & Communities', score: '98%', status: 'Achieved' },
-      { goal: 'SDG 12: Responsible Consumption & Production', score: '94%', status: 'Target Met' },
-      { goal: 'SDG 13: Climate Action (GHG Abatement)', score: '96%', status: 'Gold Level' }
-    ]
+    sdgGoals: (esgData?.sdgGoals || []).map((goal) => (
+      typeof goal === 'string'
+        ? { goal, score: '—', status: dataAvailable ? 'Aligned' : 'No verified score' }
+        : goal
+    ))
   };
 
   const handleDownloadESGReport = () => {
     setIsExporting(true);
-    addToast('Generating official ISO 14001 ESG Statement PDF...', 'info', 'Generating PDF');
+    addToast('Generating your ESG summary PDF from recorded recycling data...', 'info', 'Generating PDF');
     setTimeout(() => {
       const success = generateESGReportPDF(data, user);
       setIsExporting(false);
       if (success) {
-        addToast('ISO 14001 ESG Audit Report PDF downloaded to your device!', 'success', 'PDF Downloaded');
+        addToast('ESG summary PDF downloaded to your device!', 'success', 'PDF Downloaded');
       } else {
         addToast('Failed to download PDF. Opening print window...', 'error', 'Error');
         window.print();

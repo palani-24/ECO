@@ -45,6 +45,20 @@ export const authLimiter = rateLimit({
 });
 
 /**
+ * Stricter limiter for the public AI chat endpoint to prevent API-cost abuse
+ */
+export const aiChatLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 40,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many AI assistant messages. Please wait a few minutes and try again.'
+  }
+});
+
+/**
  * Escape user-supplied search strings before building RegExp queries
  */
 export const escapeRegex = (str = '') => String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

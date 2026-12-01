@@ -12,7 +12,7 @@ const addressSchema = new mongoose.Schema({
 const userSchema = new mongoose.Schema({
   name: { type: String, required: true },
   email: { type: String, required: true, unique: true },
-  password: { type: String, required: function () { return !this.googleId; } },
+  password: { type: String, required: function () { return !this.googleId; }, select: false },
   googleId: { type: String, default: '' },
   authProvider: { type: String, enum: ['local', 'google'], default: 'local' },
   phone: { type: String, default: '' },
@@ -31,6 +31,7 @@ const userSchema = new mongoose.Schema({
   driverStatus: { type: String, enum: ['active', 'inactive', 'busy'], default: 'active' },
   lastLogin: { type: Date },
   loginCount: { type: Number, default: 0 },
+  lastSpinAt: { type: Date, default: null },
   isDemo: { type: Boolean, default: false }
 }, {
   timestamps: true
@@ -58,6 +59,16 @@ userSchema.methods.matchPassword = async function (enteredPassword) {
   if (!this.password) return false;
   return await bcrypt.compare(enteredPassword, this.password);
 };
+
+// Never expose credential material when a document is serialized
+userSchema.set('toJSON', {
+  transform: (doc, ret) => {
+    delete ret.password;
+    delete ret.accountPassword;
+    delete ret.__v;
+    return ret;
+  }
+});
 
 const User = mongoose.model('User', userSchema);
 export default User;

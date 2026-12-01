@@ -69,16 +69,8 @@ export const getMunicipalityStats = async (req, res) => {
       totalPointsDistributed += (record.points || 0);
     });
 
-    // Fallback sample baseline if new database
-    if (totalWeightKg === 0) {
-      categoryTotals.Plastic = 420.5;
-      categoryTotals.Paper = 310.0;
-      categoryTotals.Metal = 185.2;
-      categoryTotals['E-Waste'] = 94.0;
-      categoryTotals.Glass = 145.0;
-      categoryTotals.Organic = 560.8;
-      totalWeightKg = Object.values(categoryTotals).reduce((a, b) => a + b, 0);
-    }
+    // Empty databases now report zero; sample baselines are never presented as
+    // live municipal performance.
 
     // Calculate Real-Time ESG / Environmental Footprint
     let totalCO2SavedKg = 0;
@@ -96,27 +88,34 @@ export const getMunicipalityStats = async (req, res) => {
     const treesSavedEquivalent = Math.round((totalCO2SavedKg / 21.77) * 10) / 10; // ~21.77 kg CO2 absorbed per mature tree per year
     const landfillDivertedM3 = Math.round((totalWeightKg * 0.0024) * 100) / 100;
 
-    // Ward-wise performance breakdown
-    const wardNames = [
-      'Ward 1 - Gandhipuram', 'Ward 2 - RS Puram', 'Ward 3 - Saibaba Colony', 
-      'Ward 4 - Peelamedu', 'Ward 5 - Singanallur', 'Ward 6 - Saravanampatti',
-      'Ward 7 - Town Hall', 'Ward 8 - Ramanathapuram', 'Ward 9 - Vadavalli', 'Ward 10 - Kuniyamuthur'
-    ];
+    // Ward-wise performance derived from recorded pickup locations. Pickup
+    // addresses store `city`; when no records exist this array stays empty.
+    const wardRows = await PickupRequest.aggregate([
+      {
+        $group: {
+          _id: '$pickupAddress.city',
+          totalWasteKg: { $sum: { $ifNull: ['$actualWeight', '$estimatedWeight'] } },
+          pickups: { $sum: 1 },
+          completed: { $sum: { $cond: [{ $eq: ['$status', 'completed'] }, 1, 0] } }
+        }
+      },
+      { $sort: { totalWasteKg: -1 } }
+    ]);
 
-    const wardStats = wardNames.map((wardName, idx) => {
-      const baseMultiplier = (10 - (idx % 7)) * 0.15 + 0.5;
-      const weight = Math.round((totalWeightKg * 0.1 * baseMultiplier) * 10) / 10;
-      const compliance = Math.min(99, Math.round(82 + (idx * 3.7) % 16));
-      return {
-        ward: wardName,
-        wardNumber: idx + 1,
-        totalWeightKg: weight,
-        activePickups: Math.round(weight / 8.5),
-        cleanlinessScore: compliance,
-        divertedPct: Math.min(95, Math.round(75 + (idx * 4.2) % 22)),
-        status: compliance > 88 ? 'Excellent' : compliance > 80 ? 'Good' : 'Needs Attention'
-      };
-    });
+    const wardStats = wardRows
+      .filter((row) => Boolean(row._id))
+      .map((row, idx) => {
+        const efficiency = row.pickups > 0 ? Math.round((row.completed / row.pickups) * 100) : 0;
+        return {
+          ward: row._id,
+          wardNumber: idx + 1,
+          totalWeightKg: Math.round((row.totalWasteKg || 0) * 10) / 10,
+          activePickups: row.pickups - row.completed,
+          cleanlinessScore: efficiency,
+          divertedPct: efficiency,
+          status: efficiency >= 85 ? 'Excellent' : efficiency >= 60 ? 'Good' : 'Needs Attention'
+        };
+      });
 
     res.json({
       success: true,
@@ -124,16 +123,17 @@ export const getMunicipalityStats = async (req, res) => {
         summary: {
           totalWeightKg: Math.round(totalWeightKg * 10) / 10,
           totalTons: Math.round((totalWeightKg / 1000) * 100) / 100,
-          totalPickups: totalPickups || 48,
-          completedPickups: completedPickups || 42,
-          pendingPickups: pendingPickups || 6,
-          pickupEfficiencyPct: totalPickups ? Math.round((completedPickups / totalPickups) * 100) : 92,
-          totalCitizens: totalCitizens || 1240,
-          activeDrivers: activeDrivers || 18,
+          totalPickups,
+          completedPickups,
+          pendingPickups,
+          pickupEfficiencyPct: totalPickups ? Math.round((completedPickups / totalPickups) * 100) : 0,
+          totalCitizens,
+          activeDrivers,
           openGrievances,
           resolvedGrievances,
           totalPointsDistributed
         },
+        dataSource: 'live',
         esgImpact: {
           co2SavedKg: Math.round(totalCO2SavedKg * 10) / 10,
           co2SavedTons: Math.round((totalCO2SavedKg / 1000) * 100) / 100,
@@ -190,8 +190,9 @@ export const getHeatmapData = async (req, res) => {
         intensity: Math.min(1.0, weight / 20),
         lat,
         lng,
-        address: `${p.pickupAddress?.street || 'Zone street'}, ${p.pickupAddress?.city || 'City'}`,
-        status: p.status
+        address: `${p.pickupAddress?.street || 'Street not recorded'}, ${p.pickupAddress?.city || 'City not recorded'}`,
+        status: p.status,
+        isEstimatedLocation: true
       });
     });
 
@@ -203,36 +204,22 @@ export const getHeatmapData = async (req, res) => {
         category: d.wasteType,
         severity: d.estimatedSeverity,
         intensity: d.estimatedSeverity === 'Critical Hazard' ? 1.0 : d.estimatedSeverity === 'High' ? 0.8 : 0.5,
-        lat: d.location?.lat || baseLat,
-        lng: d.location?.lng || baseLng,
-        address: d.location?.address || 'Public Spot',
+        lat: d.location?.lat ?? baseLat,
+        lng: d.location?.lng ?? baseLng,
+        address: d.location?.address || 'Location not recorded',
         status: d.status,
-        photoUrl: d.photoUrl
+        photoUrl: d.photoUrl,
+        isEstimatedLocation: !d.location?.lat || !d.location?.lng
       });
     });
-
-    // If few points exist, generate realistic mock spatial coordinates for Coimbatore wards
-    if (heatPoints.length < 15) {
-      const mockSpots = [
-        { lat: 11.0185, lng: 76.9620, category: 'Plastic', weightKg: 18.5, intensity: 0.9, type: 'pickup', address: 'Gandhipuram Cross Cut Rd' },
-        { lat: 11.0090, lng: 76.9510, category: 'Paper', weightKg: 12.0, intensity: 0.6, type: 'pickup', address: 'RS Puram West DB Rd' },
-        { lat: 11.0310, lng: 76.9420, category: 'Metal', weightKg: 25.0, intensity: 0.95, type: 'pickup', address: 'Saibaba Colony NSR Rd' },
-        { lat: 11.0250, lng: 77.0020, category: 'E-Waste', weightKg: 14.2, intensity: 0.75, type: 'pickup', address: 'Peelamedu Avinashi Rd' },
-        { lat: 10.9980, lng: 77.0120, category: 'Organic', weightKg: 32.0, intensity: 0.85, type: 'pickup', address: 'Singanallur Trichy Rd' },
-        { lat: 11.0780, lng: 76.9950, category: 'Plastic', weightKg: 22.0, intensity: 0.88, type: 'pickup', address: 'Saravanampatti Tech Zone' },
-        { lat: 11.0010, lng: 76.9600, category: 'Mixed Garbage', severity: 'Critical Hazard', intensity: 1.0, type: 'illegal_dump', address: 'Town Hall Market Lane', status: 'reported' },
-        { lat: 11.0120, lng: 76.9750, category: 'Plastic Heap', severity: 'High', intensity: 0.85, type: 'illegal_dump', address: 'Ramanathapuram 80 Feet Rd', status: 'assigned' },
-        { lat: 11.0220, lng: 76.9050, category: 'Organic Waste', severity: 'Medium', intensity: 0.5, type: 'illegal_dump', address: 'Vadavalli Bus Terminus', status: 'cleaned' }
-      ];
-      mockSpots.forEach((s, idx) => {
-        heatPoints.push({ id: `mock-${idx}`, ...s });
-      });
-    }
 
     res.json({
       success: true,
       center: { lat: baseLat, lng: baseLng },
       count: heatPoints.length,
+      notice: heatPoints.length === 0
+        ? 'No waste reports are available yet. Collection points will appear here as pickups are recorded.'
+        : 'Pickup markers use approximate area coordinates; only illegal-dump reports carry exact GPS positions.',
       data: heatPoints
     });
   } catch (error) {
@@ -377,40 +364,86 @@ export const updateDumpReportStatus = async (req, res) => {
  */
 export const getRecyclingTraceability = async (req, res) => {
   try {
-    const batches = [
-      {
-        batchId: 'BATCH-PET-2026-08',
-        category: 'Plastic (PET #1)',
-        collectedTons: 14.5,
-        sourceWards: ['Ward 1 - Gandhipuram', 'Ward 2 - RS Puram', 'Ward 4 - Peelamedu'],
-        stages: [
-          { stage: 'Doorstep Collection', location: 'Citizen Households', date: '2026-08-22', status: 'completed', badge: '100% Verified Weight' },
-          { stage: 'Material Recovery Facility (MRF)', location: 'Coimbatore South MRF Hub', date: '2026-08-24', status: 'completed', badge: 'Optical Laser Sort 98% Purity' },
-          { stage: 'Pelletizing & Flaking Plant', location: 'GreenTech Polymers Unit 3', date: '2026-08-26', status: 'completed', badge: 'Converted to rPET Pellets' },
-          { stage: 'Upcycled Product in EcoStore', location: 'EcoReward Circular Store', date: '2026-08-28', status: 'active', badge: 'Recycled Fiber T-Shirts & Planters' }
-        ],
-        carbonOffsetKg: 23925,
-        energySavedKwh: 84100,
-        upcycledProductsCount: 1250
-      },
-      {
-        batchId: 'BATCH-ALU-2026-08',
-        category: 'Metal & Aluminum Cans',
-        collectedTons: 8.2,
-        sourceWards: ['Ward 3 - Saibaba Colony', 'Ward 6 - Saravanampatti'],
-        stages: [
-          { stage: 'Doorstep Collection', location: 'Citizen Households', date: '2026-08-23', status: 'completed', badge: 'Doorstep Scale Verified' },
-          { stage: 'Magnetic Segregation', location: 'Central Shredding Hub', date: '2026-08-25', status: 'completed', badge: '100% Ingot Grade' },
-          { stage: 'Smelting & Ingot Casting', location: 'Apex Eco Smelters', date: '2026-08-27', status: 'completed', badge: 'Recycled Aluminum Billets' },
-          { stage: 'Upcycled Product in EcoStore', location: 'EcoReward Store', date: '2026-08-29', status: 'active', badge: 'Eco Metal Water Bottles' }
-        ],
-        carbonOffsetKg: 34440,
-        energySavedKwh: 114800,
-        upcycledProductsCount: 880
-      }
-    ];
+    // Build traceability from completed pickups only. Downstream processing
+    // stages remain pending because no recycler/MRF intake records exist yet.
+    const pickups = await PickupRequest.find({ status: 'completed' })
+      .select('wasteCategory actualWeight estimatedWeight completedAt createdAt pickupAddress')
+      .lean();
 
-    res.json({ success: true, data: batches });
+    const grouped = new Map();
+    for (const pickup of pickups) {
+      const category = pickup.wasteCategory || 'Mixed';
+      const weight = Number(pickup.actualWeight ?? pickup.estimatedWeight) || 0;
+      const date = pickup.completedAt || pickup.createdAt || new Date();
+      const entry = grouped.get(category) || {
+        weight: 0,
+        count: 0,
+        lastDate: date,
+        wards: new Set()
+      };
+      entry.weight += weight;
+      entry.count += 1;
+      if (date > entry.lastDate) entry.lastDate = date;
+      if (pickup.pickupAddress?.city) entry.wards.add(pickup.pickupAddress.city);
+      grouped.set(category, entry);
+    }
+
+    const monthKey = new Date().toISOString().slice(0, 7);
+    const batches = Array.from(grouped.entries()).map(([category, entry]) => {
+      const collectedKg = Math.round(entry.weight * 100) / 100;
+      const dateLabel = entry.lastDate instanceof Date
+        ? entry.lastDate.toISOString().slice(0, 10)
+        : String(entry.lastDate).slice(0, 10);
+
+      return {
+        batchId: `BATCH-${category.replace(/[^a-z0-9]/gi, '-').toUpperCase()}-${monthKey}`,
+        category,
+        collectedTons: Math.round((collectedKg / 1000) * 100) / 100,
+        sourceWards: Array.from(entry.wards),
+        stages: [
+          {
+            stage: 'Doorstep Collection',
+            location: `${entry.count} verified household pickup${entry.count === 1 ? '' : 's'}`,
+            date: dateLabel,
+            status: 'completed',
+            badge: `${collectedKg} kg recorded`
+          },
+          {
+            stage: 'Material Recovery Facility (MRF)',
+            location: 'Awaiting recycler intake record',
+            date: 'Pending',
+            status: 'pending',
+            badge: 'Not yet traced'
+          },
+          {
+            stage: 'Reprocessing & Manufacturing',
+            location: 'Awaiting processor batch record',
+            date: 'Pending',
+            status: 'pending',
+            badge: 'Not yet traced'
+          },
+          {
+            stage: 'Upcycled Product in EcoStore',
+            location: 'Awaiting product listing link',
+            date: 'Pending',
+            status: 'pending',
+            badge: 'Not yet traced'
+          }
+        ],
+        carbonOffsetKg: Math.round(collectedKg * 1.8),
+        energySavedKwh: Math.round(collectedKg * 5.8),
+        upcycledProductsCount: 0,
+        notice: 'Only collection is currently traceable. Processing stages appear as pending until recycler records are linked.'
+      };
+    });
+
+    res.json({
+      success: true,
+      notice: batches.length === 0
+        ? 'No completed pickups are available to trace yet.'
+        : 'Downstream processing stages are shown as pending until verified partner records are connected.',
+      data: batches
+    });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

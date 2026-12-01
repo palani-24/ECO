@@ -11,11 +11,13 @@
     "dev": "vite",
     "build": "node scripts/prepare-api.mjs && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@react-google-maps/api": "^2.20.8",
-    "axios": "^1.7.2",
+    "axios": "^1.21.1",
     "framer-motion": "^11.2.10",
     "html2canvas": "^1.4.1",
     "jspdf": "^4.2.1",
@@ -25,17 +27,23 @@
     "react-dom": "^18.3.1",
     "react-icons": "^5.2.1",
     "react-leaflet": "^4.2.1",
-    "react-router-dom": "^6.23.1",
+    "react-router-dom": "^7.18.7",
     "socket.io-client": "^4.8.3"
   },
   "devDependencies": {
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.13",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
-    "@vitejs/plugin-react": "^4.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
     "autoprefixer": "^10.4.19",
+    "esbuild": "^0.28.2",
+    "jsdom": "^25.0.1",
     "oxlint": "^1.79.0",
     "postcss": "^8.4.38",
     "tailwindcss": "^3.4.3",
-    "vite": "^5.2.11"
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
   }
 }

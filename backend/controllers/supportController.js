@@ -1,6 +1,6 @@
 import SupportMessage from '../models/SupportMessage.js';
 import Notification from '../models/Notification.js';
-import { getIO } from '../config/socket.js';
+import { emitToUser, emitToRole } from '../config/socket.js';
 import { generateConversationalAIResponse } from '../services/aiService.js';
 
 /**
@@ -26,12 +26,9 @@ export const sendSupportMessage = async (req, res) => {
 
     const populatedMsg = await SupportMessage.findById(supportMsg._id).populate('user', 'name email role profileImage');
 
-    // Socket notification to Admin console
+    // Socket notification to the admin console only (never broadcast to citizens)
     try {
-      const io = getIO();
-      if (io) {
-        io.emit('support:new', populatedMsg);
-      }
+      emitToRole('admin', 'support:new', populatedMsg);
     } catch (sErr) {
       console.log('[Socket Emit Warning]:', sErr.message);
     }
@@ -141,11 +138,10 @@ export const replySupportMessage = async (req, res) => {
       });
     }
 
-    // Broadcast socket event
+    // Broadcast the reply only to the citizen who owns the ticket
     try {
-      const io = getIO();
-      if (io) {
-        io.emit('support:replied', populatedMsg);
+      if (targetUserId) {
+        emitToUser(targetUserId, 'support:replied', populatedMsg);
       }
     } catch (sErr) {
       console.log('[Socket Emit Warning]:', sErr.message);
@@ -171,15 +167,19 @@ export const handleAIChat = async (req, res) => {
   const { message, userContext } = req.body;
 
   try {
-    if (!message || message.trim() === '') {
+    if (typeof message !== 'string' || message.trim() === '') {
       return res.status(400).json({ success: false, message: 'User message cannot be empty' });
     }
+    if (message.length > 1000) {
+      return res.status(400).json({ success: false, message: 'Message is too long (max 1000 characters)' });
+    }
 
+    // Only trust identity fields from the session. Client-supplied context is
+    // treated as untrusted hint text and cannot override the authenticated user.
     const context = {
-      name: req.user?.name || userContext?.name || 'Citizen',
-      points: req.user?.points ?? userContext?.points ?? 100,
-      role: req.user?.role || userContext?.role || 'user',
-      ...userContext
+      name: req.user?.name || (typeof userContext?.name === 'string' ? userContext.name.slice(0, 80) : 'Citizen'),
+      points: req.user?.points ?? 0,
+      role: req.user?.role || 'user'
     };
 
     const aiResult = await generateConversationalAIResponse(message.trim(), context);

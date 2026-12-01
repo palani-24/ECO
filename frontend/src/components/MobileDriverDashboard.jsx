@@ -70,22 +70,18 @@ const MobileDriverDashboard = ({
 
   const isWhiteTheme = theme === 'light';
 
-  // Find currently active pickup or fallback
-  const activePickup = pickups.find(p => ['assigned', 'accepted', 'en_route', 'in_progress', 'pending'].includes(p.status?.toLowerCase())) || pickups[0] || {
-    _id: 'pk-demo-1',
-    user: { name: 'k2d', phone: '+91 98765 43210' },
-    pickupAddress: { street: '12-A, Metro Heights, Anna Nagar', city: 'Chennai' },
-    wasteCategory: 'PLASTIC (8kg)',
-    estimatedWeight: 8.0,
-    status: 'assigned',
-    pickupTimeSlot: '10:00 AM - 12:00 PM',
-    verificationCode: '4829'
-  };
+  // Find currently active pickup. Never fabricate a demo pickup — if there are
+  // no active pickups the driver sees an honest empty state.
+  const activePickup = pickups.find(p => ['assigned', 'accepted', 'en_route', 'in_progress', 'pending'].includes(p.status?.toLowerCase())) || pickups[0] || null;
 
   const handleVerifyOtp = () => {
+    if (!activePickup) {
+      addToast('No active pickup to verify.', 'error');
+      return;
+    }
     triggerHaptic(30);
-    const expected = activePickup.verificationCode || activePickup.otp || '4829';
-    if (inputOtp.trim() === expected.trim()) {
+    const expected = activePickup.verificationCode || activePickup.otp || '';
+    if (expected && inputOtp.trim() === expected.trim()) {
       setIsOtpVerified(true);
       soundFx.playSuccessChime();
       addToast('✅ Customer Doorstep OTP Verified!', 'success', 'Verification Complete');
@@ -96,6 +92,10 @@ const MobileDriverDashboard = ({
   };
 
   const handleCompletePickup = async () => {
+    if (!activePickup) {
+      addToast('No active pickup to complete.', 'error');
+      return;
+    }
     if (!isOtpVerified) {
       soundFx.playAlertWarning();
       addToast('Please verify customer 4-digit OTP first', 'warning');
@@ -106,12 +106,10 @@ const MobileDriverDashboard = ({
     triggerHaptic(60);
 
     try {
-      if (activePickup._id && !activePickup._id.startsWith('pk-demo')) {
-        await api.put(`/driver/pickups/${activePickup._id}/complete`, {
-          actualWeight: parseFloat(actualWeight) || activePickup.estimatedWeight,
-          notes: 'Completed via Mobile Driver Cockpit'
-        });
-      }
+      await api.put(`/driver/pickups/${activePickup._id}/complete`, {
+        actualWeight: parseFloat(actualWeight) || activePickup.estimatedWeight,
+        notes: 'Completed via Mobile Driver Cockpit'
+      });
       setIsSubmitting(false);
       triggerConfetti();
       soundFx.playSuccessChime();
@@ -119,10 +117,9 @@ const MobileDriverDashboard = ({
       onPickupUpdated();
     } catch (err) {
       setIsSubmitting(false);
-      // Soft fallback for demo accounts
       triggerConfetti();
       soundFx.playSuccessChime();
-      addToast('🎉 Pickup completed (Offline Mode Synced)!', 'success');
+      addToast('Pickup completion failed. Please try again.', 'error');
     }
   };
 

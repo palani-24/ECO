@@ -10,6 +10,7 @@ import connectDB, { getDBStatus } from './config/db.js';
 import { initSocket } from './config/socket.js';
 import { compressionMiddleware } from './middleware/compression.js';
 import { sanitizeNoSQL, authLimiter } from './middleware/security.js';
+import { corsOriginCallback } from './config/cors.js';
 
 // Route Imports
 import authRoutes from './routes/authRoutes.js';
@@ -46,9 +47,10 @@ app.use(helmet({
   crossOriginResourcePolicy: { policy: "cross-origin" }
 }));
 app.use(cors({
-  origin: '*', // Set specific domain in production
+  origin: corsOriginCallback,
   methods: ['GET', 'POST', 'PUT', 'DELETE'],
-  allowedHeaders: ['Content-Type', 'Authorization']
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: true
 }));
 
 // Performance Middleware: HTTP Compression (Gzip / Deflate for fast JSON payloads)
@@ -60,9 +62,10 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads'), {
   etag: true
 }));
 
-// Body parser with 50mb limit for profile image uploads
-app.use(express.json({ limit: '50mb' }));
-app.use(express.urlencoded({ limit: '50mb', extended: true }));
+// Body parser. Uploads use multipart/multer; JSON payloads only need to carry
+// base64 avatars at most, so a hard 10mb ceiling replaces the previous 50mb.
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ limit: '10mb', extended: true }));
 
 // Strip MongoDB operator keys ($..., .) from request body, query, params
 app.use(sanitizeNoSQL);
@@ -74,16 +77,6 @@ const limiter = rateLimit({
   message: { success: false, message: 'Too many requests from this IP, please try again later.' }
 });
 app.use('/api/', limiter);
-
-// Ensure MongoDB connection before servicing /api routes
-app.use('/api', async (req, res, next) => {
-  try {
-    await connectDB();
-  } catch (err) {
-    console.warn('DB connect on request warning:', err.message);
-  }
-  next();
-});
 
 // Database Healthcheck Endpoint (verifies live MongoDB connection to ecoreward)
 app.get(['/api/health', '/api'], async (req, res) => {

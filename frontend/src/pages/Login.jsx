@@ -8,10 +8,10 @@ import { updatePageSEO } from '../utils/seo';
 import AuthLayout from '../components/AuthLayout';
 
 const ROLES = [
-  { id: 'user', name: 'Citizen', icon: '🧑', badge: 'Doorstep Recycling', portalDesc: 'Doorstep scrap pickup & instant UPI cash rewards', destination: '/dashboard', defaultEmail: 'user@ecoreward.com', defaultPassword: 'Eco@Secure2026!' },
-  { id: 'driver', name: 'Driver', icon: '🚚', badge: 'EV Fleet Partner', portalDesc: 'Route pickups, QR weighing & daily logistics earnings', destination: '/driver', defaultEmail: 'driver@ecoreward.com', defaultPassword: 'Eco@Secure2026!' },
-  { id: 'municipality', name: 'Municipal', icon: '🏛️', badge: 'Ward SWM Admin', portalDesc: 'Zonal waste command, GIS heatmap & grievance hub', destination: '/municipality/dashboard', defaultEmail: 'municipality@ecoreward.com', defaultPassword: 'Eco@Secure2026!' },
-  { id: 'admin', name: 'Admin HQ', icon: '👑', badge: '38 Districts HQ', portalDesc: 'Centralized state recycling analytics & ESG control', destination: '/admin', defaultEmail: 'admin@ecoreward.com', defaultPassword: 'Eco@Secure2026!' }
+  { id: 'user', name: 'Citizen', icon: '🧑', badge: 'Doorstep Recycling', portalDesc: 'Doorstep scrap pickup & instant UPI cash rewards', destination: '/dashboard', defaultEmail: 'user@ecoreward.com' },
+  { id: 'driver', name: 'Driver', icon: '🚚', badge: 'EV Fleet Partner', portalDesc: 'Route pickups, QR weighing & daily logistics earnings', destination: '/driver', defaultEmail: 'driver@ecoreward.com' },
+  { id: 'municipality', name: 'Municipal', icon: '🏛️', badge: 'Ward SWM Admin', portalDesc: 'Zonal waste command, GIS heatmap & grievance hub', destination: '/municipality/dashboard', defaultEmail: 'municipality@ecoreward.com' },
+  { id: 'admin', name: 'Admin HQ', icon: '👑', badge: '38 Districts HQ', portalDesc: 'Centralized state recycling analytics & ESG control', destination: '/admin', defaultEmail: 'admin@ecoreward.com' }
 ];
 
 const Login = () => {
@@ -21,7 +21,7 @@ const Login = () => {
 
   const [selectedRole, setSelectedRole] = useState('user');
   const [emailOrPhone, setEmailOrPhone] = useState(ROLES[0].defaultEmail);
-  const [password, setPassword] = useState(ROLES[0].defaultPassword);
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [error, setError] = useState('');
@@ -43,7 +43,7 @@ const Login = () => {
     setError('');
     const target = ROLES.find(r => r.id === roleId) || ROLES[0];
     setEmailOrPhone(target.defaultEmail);
-    setPassword(target.defaultPassword || 'Eco@Secure2026!');
+    setPassword('');
   };
 
   const routeByRole = (role) => {
@@ -62,7 +62,7 @@ const Login = () => {
 
     setLoading(true);
     try {
-      const res = await login(emailOrPhone.trim(), password || 'Eco@Secure2026!', selectedRole);
+      const res = await login(emailOrPhone.trim(), password, selectedRole);
       setLoading(false);
       if (res.success) {
         addToast(`Welcome back, ${res.user.name || activeRole.name}!`, 'success', 'Login Successful');

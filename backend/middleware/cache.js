@@ -69,9 +69,12 @@ export const cacheResponse = (ttlSeconds = 30) => {
       return next();
     }
 
-    // Cache key based on route and query params (and user role if applicable)
+    // Cache key based on route, query params, role AND the authenticated user.
+    // Responses can contain per-user fields (e.g. `isCurrentUser`), so keying
+    // only by URL + role would leak one user's personalised payload to another.
     const userRole = req.user?.role || 'public';
-    const cacheKey = `${req.originalUrl || req.url}:${userRole}`;
+    const userKey = req.user?._id?.toString() || 'anon';
+    const cacheKey = `${req.originalUrl || req.url}:${userRole}:${userKey}`;
 
     const cachedData = memoryCache.get(cacheKey);
     if (cachedData) {

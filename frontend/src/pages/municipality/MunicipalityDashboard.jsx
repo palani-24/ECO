@@ -56,54 +56,37 @@ const MunicipalityDashboard = () => {
     fetchStats();
   }, []);
 
+  // Live metrics only. Empty/unavailable stats render as zero with an explicit
+  // status instead of presenting simulated district estimates as actual data.
   const summary = {
-    totalWeightKg: stats?.summary?.totalWeightKg ?? Math.round(currentDistrict.dailyWasteTons * 0.28 * 1000),
-    totalTons: stats?.summary?.totalTons ?? +(currentDistrict.dailyWasteTons * 0.28).toFixed(2),
-    totalPickups: stats?.summary?.totalPickups ?? Math.round(currentDistrict.wards * 1.8),
-    completedPickups: stats?.summary?.completedPickups ?? Math.round(currentDistrict.wards * 1.6),
-    activePickups: stats?.summary?.pendingPickups ?? stats?.summary?.activePickups ?? Math.round(currentDistrict.wards * 0.2),
-    pickupEfficiencyPct: stats?.summary?.pickupEfficiencyPct ?? currentDistrict.segregationRate,
-    totalCitizens: stats?.summary?.totalCitizens ?? Math.round(currentDistrict.wards * 340),
-    activeDrivers: stats?.summary?.activeDrivers ?? Math.round(currentDistrict.wards * 0.25),
-    openGrievances: stats?.summary?.openGrievances ?? Math.max(1, Math.round(currentDistrict.wards * 0.04)),
-    resolvedGrievances: stats?.summary?.resolvedGrievances ?? Math.round(currentDistrict.wards * 0.35),
-    landfillTippingSaved: stats?.summary?.landfillTippingSaved ?? Math.round(currentDistrict.dailyWasteTons * 820)
+    totalWeightKg: stats?.summary?.totalWeightKg ?? 0,
+    totalTons: stats?.summary?.totalTons ?? 0,
+    totalPickups: stats?.summary?.totalPickups ?? 0,
+    completedPickups: stats?.summary?.completedPickups ?? 0,
+    activePickups: stats?.summary?.pendingPickups ?? stats?.summary?.activePickups ?? 0,
+    pickupEfficiencyPct: stats?.summary?.pickupEfficiencyPct ?? 0,
+    totalCitizens: stats?.summary?.totalCitizens ?? 0,
+    activeDrivers: stats?.summary?.activeDrivers ?? 0,
+    openGrievances: stats?.summary?.openGrievances ?? 0,
+    resolvedGrievances: stats?.summary?.resolvedGrievances ?? 0,
+    landfillTippingSaved: stats?.summary?.landfillTippingSaved ?? 0
   };
 
   const esg = {
-    co2SavedKg: stats?.esgImpact?.co2SavedKg ?? Math.round(currentDistrict.dailyWasteTons * 620),
-    co2SavedTons: stats?.esgImpact?.co2SavedTons ?? +(currentDistrict.dailyWasteTons * 0.62).toFixed(2),
-    treesSavedEquivalent: stats?.esgImpact?.treesSavedEquivalent ?? Math.round(currentDistrict.dailyWasteTons * 28),
-    energySavedKwh: stats?.esgImpact?.energySavedKwh ?? Math.round(currentDistrict.dailyWasteTons * 2600),
-    waterSavedLiters: stats?.esgImpact?.waterSavedLiters ?? Math.round(currentDistrict.dailyWasteTons * 10400),
-    landfillDivertedM3: stats?.esgImpact?.landfillDivertedM3 ?? +(currentDistrict.dailyWasteTons * 0.95).toFixed(2)
+    co2SavedKg: stats?.esgImpact?.co2SavedKg ?? 0,
+    co2SavedTons: stats?.esgImpact?.co2SavedTons ?? 0,
+    treesSavedEquivalent: stats?.esgImpact?.treesSavedEquivalent ?? 0,
+    energySavedKwh: stats?.esgImpact?.energySavedKwh ?? 0,
+    waterSavedLiters: stats?.esgImpact?.waterSavedLiters ?? 0,
+    landfillDivertedM3: stats?.esgImpact?.landfillDivertedM3 ?? 0
   };
 
   const categoryBreakdown = stats?.categoryBreakdown || {
-    Plastic: Math.round(currentDistrict.dailyWasteTons * 85),
-    Paper: Math.round(currentDistrict.dailyWasteTons * 70),
-    Metal: Math.round(currentDistrict.dailyWasteTons * 45),
-    'E-Waste': Math.round(currentDistrict.dailyWasteTons * 25),
-    Glass: Math.round(currentDistrict.dailyWasteTons * 30),
-    Organic: Math.round(currentDistrict.dailyWasteTons * 120)
+    Plastic: 0, Paper: 0, Metal: 0, 'E-Waste': 0, Glass: 0, Organic: 0
   };
 
   const districtReg = currentDistrict.regCode?.split('/')[0]?.trim() || 'TN-38';
-  const defaultWards = currentDistrict.sampleWards?.map((w, idx) => ({
-    ward: w.ward,
-    totalWeightKg: Math.round(w.activeFleet * 48.5 + (idx * 25)),
-    activePickups: w.activeFleet,
-    divertedPct: currentDistrict.segregationRate,
-    cleanlinessScore: w.cleanlinessScore,
-    status: w.cleanlinessScore >= 88 ? 'Excellent' : (w.cleanlinessScore >= 78 ? 'Good' : 'Needs Action'),
-    zone: w.zone
-  })) || [
-    { ward: 'Ward 1 - Central Zone', totalWeightKg: 420.5, activePickups: 10, divertedPct: 88, cleanlinessScore: 92, status: 'Excellent', zone: 'North' },
-    { ward: 'Ward 2 - Heritage Zone', totalWeightKg: 385.0, activePickups: 8, divertedPct: 85, cleanlinessScore: 89, status: 'Excellent', zone: 'West' },
-    { ward: 'Ward 3 - Colony Belt', totalWeightKg: 310.2, activePickups: 6, divertedPct: 79, cleanlinessScore: 84, status: 'Good', zone: 'North' }
-  ];
-
-  const wardStats = (stats?.wardStats && stats.wardStats.length > 0) ? stats.wardStats : defaultWards;
+  const wardStats = stats?.wardStats || [];
 
   const filteredWards = wardStats.filter(w => {
     const matchesSearch = w.ward.toLowerCase().includes(searchTerm.toLowerCase()) || 
@@ -453,6 +436,13 @@ const MunicipalityDashboard = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-600 dark:text-slate-300 font-medium">
+                  {filteredWards.length === 0 && (
+                    <tr>
+                      <td colSpan="5" className="py-6 text-center text-xs text-slate-500 dark:text-slate-400">
+                        {loading ? 'Loading ward records...' : 'No ward records match this filter.'}
+                      </td>
+                    </tr>
+                  )}
                   {filteredWards.map((w) => (
                     <tr key={w.ward} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition">
                       <td className="py-2.5 font-bold text-slate-900 dark:text-white">

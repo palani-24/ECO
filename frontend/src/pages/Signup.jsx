@@ -56,7 +56,7 @@ const Signup = () => {
     if (!name.trim()) return setError('Please enter your full name.');
     const cleanPhone = phone.replace(/\D/g, '');
     if (!/^[6-9]\d{9}$/.test(cleanPhone)) return setError('Enter a valid 10-digit Indian mobile number.');
-    if (password.length < 4) return setError('Password must be at least 4 characters.');
+    if (password.length < 8) return setError('Password must be at least 8 characters.');
     if (password !== confirmPassword) return setError('Passwords do not match.');
     if (!agreeTerms) return setError('Please agree to the terms and conditions.');
 
@@ -179,7 +179,7 @@ const Signup = () => {
             <div>
               <label className={labelClass}>Password</label>
               <div className="relative">
-                <input type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Min 4 characters" required className={`${inputClass} pr-10`} />
+                <input type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Min 8 characters" required className={`${inputClass} pr-10`} />
                 <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/55 hover:text-white p-1">{showPassword ? <FaEyeSlash /> : <FaEye />}</button>
               </div>
             </div>

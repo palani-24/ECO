@@ -7,11 +7,12 @@ import {
   handleAIChat
 } from '../controllers/supportController.js';
 import { protect, authorize } from '../middleware/auth.js';
+import { aiChatLimiter } from '../middleware/security.js';
 
 const router = express.Router();
 
-// Real AI Assistant Conversation Route
-router.post('/ai-chat', handleAIChat);
+// Real AI Assistant Conversation Route (public, rate limited, identity from session only)
+router.post('/ai-chat', aiChatLimiter, handleAIChat);
 
 // User / Driver Routes
 router.post('/send', protect, sendSupportMessage);

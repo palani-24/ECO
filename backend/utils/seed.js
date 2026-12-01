@@ -21,7 +21,7 @@ dotenv.config();
 const seedDatabase = async () => {
   try {
     const connUri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/ecoreward';
-    console.log(`Connecting to MongoDB at: ${connUri}`);
+    console.log('Connecting to MongoDB...');
     await mongoose.connect(connUri);
 
     const isForce = process.argv.includes('--force');
@@ -179,11 +179,12 @@ const seedDatabase = async () => {
     ]);
 
     console.log('Creating Users...');
+    const demoPassword = process.env.SEED_DEMO_PASSWORD || 'eco@1234';
     // 1. Admin
     const adminUser = await User.create({
       name: 'System Admin',
       email: 'admin@ecoreward.com',
-      password: '1234',
+      password: demoPassword,
       role: 'admin',
       profileImage: 'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=150'
     });
@@ -192,7 +193,7 @@ const seedDatabase = async () => {
     const normalUser = await User.create({
       name: 'Arjun Sharma',
       email: 'user@ecoreward.com',
-      password: '1234',
+      password: demoPassword,
       role: 'user',
       points: 420,
       profileImage: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150',
@@ -218,7 +219,7 @@ const seedDatabase = async () => {
     const driverUser = await User.create({
       name: 'Ramesh Kumar',
       email: 'driver@ecoreward.com',
-      password: '1234',
+      password: demoPassword,
       role: 'driver',
       profileImage: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150'
     });

@@ -47,4 +47,11 @@ target/
 maven_bin/
 .mvn/
 bin/
+eco-rewards-service/
+
+# Local docs, proposals, reports & scratch files
 scratch/
+IMPROVEMENT_REPORT.md
+ECO_Vishwakarma_Project_Proposal.pdf
+pdf_assets/
+.vercel/

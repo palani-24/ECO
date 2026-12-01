@@ -8,9 +8,7 @@
     "start": "node server.js",
     "dev": "node server.js",
     "seed": "node utils/seed.js",
-    "test": "node --test tests/*.test.js",
-    "test:perf": "node tests/perfBenchmark.js",
-    "test:load": "node tests/load_stress_stability_test.js"
+    "test": "node --test tests/*.test.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

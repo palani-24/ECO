@@ -600,7 +600,7 @@ const AdminUsers = () => {
                   </div>
                   <div>
                     <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-bold">Mobile Phone:</span>
-                    <span className="font-mono font-bold text-slate-900 dark:text-white">{viewUser.phone || '9361099771'}</span>
+                    <span className="font-mono font-bold text-slate-900 dark:text-white">{viewUser.phone || 'Not provided'}</span>
                   </div>
                   <div>
                     <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-bold">Password Pin:</span>
@@ -799,7 +799,7 @@ const AdminUsers = () => {
                       type="text"
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                      placeholder="e.g. 9361099771"
+                      placeholder="e.g. 9876543210"
                       className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
                     />
                   </div>

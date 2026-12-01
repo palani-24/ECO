@@ -20,7 +20,7 @@ const DEMO_ACCOUNT_EMAILS = new Set([
   'admin@ecoreward.com',
   'municipality@ecoreward.com'
 ]);
-const DEMO_PASSWORDS = new Set(['eco@1234', 'Eco@Secure2026!', '1234', '123456', 'admin123']);
+const DEMO_PASSWORDS = new Set(['eco@1234', 'Eco@Secure2026!']);
 
 const isDemoModeEnabled = () => String(process.env.ALLOW_DEMO_LOGINS || '').toLowerCase() === 'true';
 

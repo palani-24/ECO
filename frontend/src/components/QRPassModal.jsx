@@ -1,7 +1,9 @@
 import React from 'react';
 import { FaQrcode, FaTimes, FaShieldAlt, FaDownload, FaRecycle } from 'react-icons/fa';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 
 const QRPassModal = ({ isOpen, onClose, pickup }) => {
+  const passDialogRef = useDialogA11y(isOpen && Boolean(pickup), onClose);
   if (!isOpen || !pickup) return null;
 
   const qrToken = pickup.qrToken || `ECO-QR-${pickup._id.toString().substring(18).toUpperCase()}`;
@@ -13,8 +15,13 @@ const QRPassModal = ({ isOpen, onClose, pickup }) => {
       className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-fadeIn overflow-y-auto"
     >
       <div 
+        ref={passDialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Eco verification pass"
+        tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto my-auto"
+        className="relative w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5 max-h-[92dvh] overflow-y-auto my-auto"
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
@@ -28,10 +35,12 @@ const QRPassModal = ({ isOpen, onClose, pickup }) => {
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1 rounded-lg"
+            className="touch-target text-slate-400 hover:text-slate-600 dark:hover:text-white p-1 rounded-lg"
+            aria-label="Close verification pass"
           >
-            <FaTimes />
+            <FaTimes aria-hidden="true" />
           </button>
         </div>
 

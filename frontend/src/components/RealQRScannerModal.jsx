@@ -8,16 +8,18 @@ import {
 import { triggerConfetti } from '../utils/confetti';
 import { triggerHaptic } from '../utils/mobileNative';
 import { soundFx } from '../utils/audioFeedback';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 
 const RealQRScannerModal = ({ 
   isOpen, 
   onClose, 
-  walletCash = 562, 
+  walletCash = 0, 
   onPaymentComplete 
 }) => {
   // All hooks must be called unconditionally, before any early return.
   const videoRef = useRef(null);
   const streamRef = useRef(null);
+  const scannerDialogRef = useDialogA11y(isOpen, onClose);
 
   // States: 'scanning' | 'paying' | 'processing' | 'success'
   const [step, setStep] = useState('scanning');
@@ -128,18 +130,25 @@ const RealQRScannerModal = ({
         className="fixed inset-0 z-[130] flex items-center justify-center p-3 sm:p-5 bg-slate-950/75 backdrop-blur-md overflow-y-auto"
       >
         <motion.div
+          ref={scannerDialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Scan a merchant QR code"
+          tabIndex={-1}
           onClick={(e) => e.stopPropagation()}
           initial={{ opacity: 0, scale: 0.95, y: 15 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 15 }}
-          className="relative w-full max-w-lg bg-white/98 backdrop-blur-xl border-2 border-slate-300 rounded-3xl p-5 sm:p-7 text-slate-800 shadow-2xl overflow-hidden max-h-[94vh] overflow-y-auto my-auto"
+          className="relative w-full max-w-lg bg-white/98 backdrop-blur-xl border-2 border-slate-300 rounded-3xl p-5 sm:p-7 text-slate-800 shadow-2xl overflow-hidden max-h-[94dvh] overflow-y-auto my-auto"
         >
           {/* Top Close Button */}
           <button
+            type="button"
             onClick={onClose}
-            className="absolute top-5 right-5 p-2 text-slate-400 hover:text-slate-700 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 transition cursor-pointer"
+            className="touch-target absolute top-3 right-3 p-2 text-slate-400 hover:text-slate-700 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 transition cursor-pointer"
+            aria-label="Close QR scanner"
           >
-            <FaTimes className="w-4 h-4" />
+            <FaTimes className="w-4 h-4" aria-hidden="true" />
           </button>
 
           {/* ========================================================================= */}

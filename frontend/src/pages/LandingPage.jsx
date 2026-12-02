@@ -793,6 +793,7 @@ const LandingPage = () => {
       </AnimatePresence>
 
       {/* HERO SECTION */}
+      <main id="main-content" tabIndex={-1} className="focus:outline-none">
       <section 
         onMouseMove={handleMouseMove}
         className="relative pt-10 pb-16 md:pt-16 md:pb-24 overflow-hidden border-b border-emerald-500/10 dark:border-slate-800/80 transition-colors duration-300"
@@ -2430,6 +2431,7 @@ const LandingPage = () => {
           </div>
         </div>
       </section>
+      </main>
 
       <footer id="contact" className={`border-t ${isDarkMode ? 'bg-[#050f1a] border-slate-800 text-slate-300' : 'bg-white/80 border-slate-200 text-slate-600'} backdrop-blur-xl`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">

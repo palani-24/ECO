@@ -33,7 +33,10 @@ const AuthLayout = ({
       <div className="fixed inset-0 z-0 bg-[radial-gradient(ellipse_at_top,rgba(16,185,129,0.18),transparent_45%),linear-gradient(180deg,rgba(2,6,23,0.35)_0%,rgba(2,6,23,0.25)_35%,rgba(2,6,23,0.55)_100%)]" />
       <div className="fixed inset-0 z-0 backdrop-blur-[1px]" />
 
-      <header className="relative z-20 w-full px-4 sm:px-8 lg:px-12 py-5">
+      <header
+        className="relative z-20 w-full px-4 sm:px-8 lg:px-12 py-5"
+        style={{ paddingTop: 'max(1.25rem, env(safe-area-inset-top, 0px))' }}
+      >
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <Link to="/landing" className="flex items-center gap-2.5 group">
             <div className="w-10 h-10 rounded-2xl bg-white/12 backdrop-blur-md border border-white/20 flex items-center justify-center text-emerald-300 shadow-lg shadow-black/10 group-hover:scale-105 transition-transform">
@@ -55,17 +58,21 @@ const AuthLayout = ({
           </nav>
 
           <button
+            type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2.5 rounded-xl bg-white/12 backdrop-blur-md border border-white/20 text-white"
+            className="touch-target md:hidden p-2.5 rounded-xl bg-white/12 backdrop-blur-md border border-white/20 text-white"
             aria-label="Toggle navigation"
+            aria-expanded={mobileMenuOpen}
+            aria-controls="auth-mobile-nav"
           >
-            {mobileMenuOpen ? <FaTimes /> : <FaBars />}
+            {mobileMenuOpen ? <FaTimes aria-hidden="true" /> : <FaBars aria-hidden="true" />}
           </button>
         </div>
 
         <AnimatePresence>
           {mobileMenuOpen && (
             <motion.div
+              id="auth-mobile-nav"
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
@@ -84,8 +91,12 @@ const AuthLayout = ({
         </AnimatePresence>
       </header>
 
-      <main className="relative z-10 px-4 sm:px-6 lg:px-8 pb-8 pt-2 sm:pt-6">
-        <div className="max-w-7xl mx-auto grid lg:grid-cols-[1fr_minmax(0,460px)] gap-8 lg:gap-10 items-center min-h-[calc(100vh-170px)]">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="relative z-10 px-4 sm:px-6 lg:px-8 pb-8 pt-2 sm:pt-6 focus:outline-none"
+      >
+        <div className="max-w-7xl mx-auto grid lg:grid-cols-[1fr_minmax(0,460px)] gap-8 lg:gap-10 items-center min-h-[calc(100dvh-170px)]">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -143,7 +154,10 @@ const AuthLayout = ({
         </div>
       </main>
 
-      <footer className="relative z-10 px-4 pb-5 text-center text-[11px] sm:text-xs font-medium text-white/65">
+      <footer
+        className="relative z-10 px-4 pb-5 text-center text-[11px] sm:text-xs font-medium text-white/65"
+        style={{ paddingBottom: 'max(1.25rem, env(safe-area-inset-bottom, 0px))' }}
+      >
         {footerText}
       </footer>
     </div>

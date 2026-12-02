@@ -5,6 +5,12 @@
  * @param {number} durationMs 
  */
 export const triggerHaptic = (durationMs = 35) => {
+  try {
+    if (localStorage.getItem('ecoreward_haptics') === 'off') return;
+  } catch {
+    // If storage is unavailable, keep haptics at the platform default.
+  }
+
   if (typeof window !== 'undefined' && 'navigator' in window && 'vibrate' in window.navigator) {
     try {
       window.navigator.vibrate(durationMs);

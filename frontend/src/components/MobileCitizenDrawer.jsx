@@ -13,6 +13,7 @@ import { useAuth } from '../context/AuthContext';
 import { useDistrict } from '../context/DistrictContext';
 import { triggerHaptic } from '../utils/mobileNative';
 import { getAvatarUrl, handleAvatarError } from '../utils/avatar';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 import AIWasteScannerModal from './AIWasteScannerModal';
 
 const MobileCitizenDrawer = ({ isOpen, onClose }) => {
@@ -30,6 +31,8 @@ const MobileCitizenDrawer = ({ isOpen, onClose }) => {
     setInternalOpen(false);
     if (onClose) onClose();
   };
+
+  const drawerRef = useDialogA11y(open, handleClose);
 
   // Close drawer on route change
   useEffect(() => {
@@ -78,9 +81,9 @@ const MobileCitizenDrawer = ({ isOpen, onClose }) => {
 
   const walletPoints = (user?.points !== undefined && user?.points !== null && user?.points > 0) 
     ? user.points 
-    : 2242;
+    : 0;
   const inrEquivalent = Math.round(walletPoints * 0.25);
-  const displayName = user?.name || 'Palani (Citizen Default)';
+  const displayName = user?.name || 'EcoReward Citizen';
 
   if (typeof document === 'undefined') return null;
 
@@ -90,14 +93,23 @@ const MobileCitizenDrawer = ({ isOpen, onClose }) => {
       {open && (
         <div 
           onClick={handleClose}
-          className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity duration-300 z-[99998]"
+          aria-hidden="true"
+          className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity duration-300 z-[99998] md:hidden"
           style={{ position: 'fixed', inset: 0, zIndex: 99998 }}
         />
       )}
 
       {/* Drawer Panel */}
       <div 
-        className={`fixed inset-y-0 left-0 w-[84vw] max-w-[340px] bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-2xl flex flex-col border-r border-slate-200 dark:border-slate-800 overflow-hidden transition-transform duration-300 ease-out z-[99999] ${
+        ref={drawerRef}
+        id="mobile-citizen-drawer"
+        role="dialog"
+        aria-modal="true"
+        aria-label={isMunicipality ? 'Municipality navigation menu' : 'Citizen navigation menu'}
+        aria-hidden={!open}
+        inert={open ? undefined : ''}
+        tabIndex={-1}
+        className={`fixed inset-y-0 left-0 w-[84vw] max-w-[340px] bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-2xl flex flex-col border-r border-slate-200 dark:border-slate-800 overflow-hidden transition-transform duration-300 ease-out z-[99999] md:hidden ${
           open ? 'translate-x-0' : '-translate-x-full pointer-events-none'
         }`}
         style={{
@@ -106,7 +118,8 @@ const MobileCitizenDrawer = ({ isOpen, onClose }) => {
           bottom: 0,
           left: 0,
           zIndex: 99999,
-          height: '100dvh'
+          height: '100dvh',
+          paddingTop: 'env(safe-area-inset-top, 0px)'
         }}
       >
         {/* Drawer Top Header */}
@@ -131,10 +144,10 @@ const MobileCitizenDrawer = ({ isOpen, onClose }) => {
             <button 
               type="button"
               onClick={handleClose} 
-              className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg cursor-pointer transition-colors"
+              className="touch-target p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg cursor-pointer transition-colors"
               aria-label="Close menu"
             >
-              <FaTimes className="text-base" />
+              <FaTimes className="text-base" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -143,15 +156,16 @@ const MobileCitizenDrawer = ({ isOpen, onClose }) => {
         <div className="flex-1 overflow-y-auto px-4 py-3.5 space-y-3 overscroll-contain">
           
           {/* User Profile Card */}
-          <div 
+          <button
+            type="button"
             onClick={() => handleNavigate('/profile')}
-            className="p-3 bg-[#eefcf4] dark:bg-emerald-950/40 rounded-2xl flex items-center justify-between border border-emerald-200/70 dark:border-emerald-800/40 cursor-pointer active:scale-98 transition-all hover:bg-emerald-50/80 shadow-2xs"
+            className="w-full text-left p-3 bg-[#eefcf4] dark:bg-emerald-950/40 rounded-2xl flex items-center justify-between border border-emerald-200/70 dark:border-emerald-800/40 cursor-pointer active:scale-98 transition-all hover:bg-emerald-50/80 shadow-2xs"
           >
             <div className="flex items-center space-x-3 min-w-0">
               <img 
                 src={getAvatarUrl(user, displayName)} 
                 onError={(e) => handleAvatarError(e, displayName)}
-                alt="User Avatar" 
+                alt="" 
                 className="h-11 w-11 rounded-full object-cover ring-2 ring-emerald-500/30 shrink-0"
               />
               <div className="min-w-0 flex-1">
@@ -165,16 +179,12 @@ const MobileCitizenDrawer = ({ isOpen, onClose }) => {
                 </div>
               </div>
             </div>
-            <FaChevronRight className="text-slate-400 text-xs shrink-0 ml-2" />
-          </div>
+            <FaChevronRight className="text-slate-400 text-xs shrink-0 ml-2" aria-hidden="true" />
+          </button>
 
           {/* Municipal Corporation Card */}
           <div 
-            onClick={() => {
-              handleClose();
-              if (openDistrictModal) openDistrictModal();
-            }}
-            className="p-3 bg-white dark:bg-slate-800/90 rounded-2xl border border-slate-200/90 dark:border-slate-700/80 flex items-center justify-between cursor-pointer active:scale-98 transition-all hover:border-emerald-300 shadow-2xs"
+            className="p-3 bg-white dark:bg-slate-800/90 rounded-2xl border border-slate-200/90 dark:border-slate-700/80 flex items-center justify-between shadow-2xs"
           >
             <div className="flex items-center space-x-3 min-w-0">
               <div className="w-10 h-10 rounded-full bg-[#0d9488] text-white flex items-center justify-center shrink-0 shadow-sm text-base">
@@ -395,7 +405,8 @@ const MobileCitizenDrawer = ({ isOpen, onClose }) => {
             </div>
             <a 
               href={`tel:${((currentDistrict?.helpline || '0422-2302323').split('/')[0]).replace(/[^0-9]/g, '')}`}
-              className="px-3.5 py-1.5 rounded-full bg-[#059669] hover:bg-[#047857] text-white font-black text-[10px] shrink-0 cursor-pointer shadow-sm active:scale-95 transition ml-2 inline-flex items-center justify-center"
+              className="touch-target px-3.5 py-1.5 rounded-full bg-[#059669] hover:bg-[#047857] text-white font-black text-[10px] shrink-0 cursor-pointer shadow-sm active:scale-95 transition ml-2 inline-flex items-center justify-center"
+              aria-label={`Call ${currentDistrict?.name || 'Coimbatore'} control room`}
             >
               CALL
             </a>

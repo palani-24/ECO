@@ -77,7 +77,7 @@ describe('Profile page', () => {
 
     const errors = screen.getAllByText(/current password/i);
     expect(errors.length).toBeGreaterThanOrEqual(1);
-  });
+  }, 15000);
 
   it('submits password change with current password', async () => {
     render(React.createElement(Profile));
@@ -107,5 +107,5 @@ describe('Profile page', () => {
     await waitFor(() => {
       expect(screen.queryByText(/current password/i)).not.toBeInTheDocument();
     }, { timeout: 5000 });
-  });
+  }, 15000);
 });

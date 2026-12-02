@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import { SocketProvider } from './context/SocketContext';
 import { LanguageProvider } from './context/LanguageContext';
+import { PreferencesProvider } from './context/PreferencesContext';
 import { DistrictProvider } from './context/DistrictContext';
 import ProtectedRoute from './components/ProtectedRoute';
 
@@ -116,6 +117,7 @@ function App() {
         <ToastProvider>
           <AuthProvider>
             <LanguageProvider>
+              <PreferencesProvider>
               <DistrictProvider>
                 <SocketProvider>
                 <PWAInstallBanner />
@@ -515,6 +517,7 @@ function App() {
         </React.Suspense>
                 </SocketProvider>
               </DistrictProvider>
+              </PreferencesProvider>
             </LanguageProvider>
       </AuthProvider>
     </ToastProvider>

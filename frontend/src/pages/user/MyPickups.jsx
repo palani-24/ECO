@@ -247,7 +247,7 @@ const MyPickups = () => {
           {/* Rich Digital Eco-Receipt & Driver Rating Modal */}
           {selectedReceipt && (
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-fadeIn">
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl w-full max-w-md space-y-4 text-xs max-h-[90vh] overflow-y-auto">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl w-full max-w-md space-y-4 text-xs max-h-[90dvh] overflow-y-auto">
                 <div className="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-slate-800">
                   <div className="flex items-center space-x-2.5">
                     <div className="p-2 bg-emerald-500/20 text-emerald-500 rounded-xl">

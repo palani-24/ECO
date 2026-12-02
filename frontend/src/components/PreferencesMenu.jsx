@@ -114,7 +114,7 @@ const PreferencesMenu = ({ tone = 'dark' }) => {
             role="dialog"
             aria-label="Display and accessibility preferences"
             aria-modal="false"
-            className="platform-scroll fixed inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-[80] max-h-[80vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-3 shadow-2xl dark:border-slate-700 dark:bg-slate-900 sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 sm:max-h-[75vh]"
+            className="platform-scroll fixed inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-[80] max-h-[80dvh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-3 shadow-2xl dark:border-slate-700 dark:bg-slate-900 sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 sm:max-h-[75dvh]"
           >
             <div className="mb-3 flex items-center justify-between gap-3 border-b border-slate-100 pb-2.5 dark:border-slate-800">
               <div>

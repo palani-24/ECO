@@ -32,7 +32,7 @@ const DriverLiveTrackingModal = ({ isOpen, onClose, pickup }) => {
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.9 }}
-          className="relative w-full max-w-lg bg-slate-900 border border-emerald-500/30 rounded-3xl p-5 sm:p-6 text-white shadow-2xl overflow-hidden max-h-[92vh] overflow-y-auto my-auto"
+          className="relative w-full max-w-lg bg-slate-900 border border-emerald-500/30 rounded-3xl p-5 sm:p-6 text-white shadow-2xl overflow-hidden max-h-[92dvh] overflow-y-auto my-auto"
         >
           {/* Close Button */}
           <button

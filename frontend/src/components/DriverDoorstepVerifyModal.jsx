@@ -96,7 +96,7 @@ const DriverDoorstepVerifyModal = ({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 60, scale: 0.95 }}
             transition={{ type: 'spring', damping: 25, stiffness: 260 }}
-            className="w-full max-w-lg bg-slate-900 border-t sm:border border-emerald-500/30 rounded-t-[32px] sm:rounded-3xl p-5 sm:p-6 shadow-2xl text-white space-y-4 max-h-[90vh] overflow-y-auto"
+            className="w-full max-w-lg bg-slate-900 border-t sm:border border-emerald-500/30 rounded-t-[32px] sm:rounded-3xl p-5 sm:p-6 shadow-2xl text-white space-y-4 max-h-[90dvh] overflow-y-auto"
           >
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">

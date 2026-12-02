@@ -21,6 +21,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { downloadElementAsImage, downloadElementAsPDF } from '../utils/pdfExport';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 
 const GreenCertificateModal = ({ 
   isOpen, 
@@ -37,6 +38,7 @@ const GreenCertificateModal = ({
   const [certTheme, setCertTheme] = useState('gold'); // 'gold' | 'emerald'
   const [copied, setCopied] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
+  const certificateDialogRef = useDialogA11y(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -111,8 +113,13 @@ const GreenCertificateModal = ({
       className="fixed inset-0 z-[100] bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto animate-fade-in"
     >
       <div 
+        ref={certificateDialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Green certificate"
+        tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-3xl w-full p-4 sm:p-6 space-y-4 shadow-2xl relative max-h-[96vh] overflow-y-auto my-auto"
+        className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-3xl w-full p-4 sm:p-6 space-y-4 shadow-2xl relative max-h-[96dvh] overflow-y-auto my-auto"
       >
         
         {/* Top Modal Controls Header (Hidden on Print) */}
@@ -133,7 +140,9 @@ const GreenCertificateModal = ({
             {/* Theme Switcher Toggle */}
             <div className="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-bold">
               <button
+                type="button"
                 onClick={() => setCertTheme('gold')}
+                aria-pressed={certTheme === 'gold'}
                 className={`px-2.5 py-1 rounded-lg transition ${
                   certTheme === 'gold' 
                     ? 'bg-amber-400 text-slate-950 shadow-xs' 
@@ -143,7 +152,9 @@ const GreenCertificateModal = ({
                 🏅 Royal Gold
               </button>
               <button
+                type="button"
                 onClick={() => setCertTheme('emerald')}
+                aria-pressed={certTheme === 'emerald'}
                 className={`px-2.5 py-1 rounded-lg transition ${
                   certTheme === 'emerald' 
                     ? 'bg-emerald-600 text-white shadow-xs' 
@@ -155,10 +166,12 @@ const GreenCertificateModal = ({
             </div>
 
             <button
+              type="button"
               onClick={onClose}
-              className="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+              className="touch-target text-slate-400 hover:text-slate-600 dark:hover:text-white p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+              aria-label="Close certificate"
             >
-              <X className="w-5 h-5" />
+              <X className="w-5 h-5" aria-hidden="true" />
             </button>
           </div>
         </div>

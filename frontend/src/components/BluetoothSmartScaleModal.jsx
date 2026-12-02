@@ -5,6 +5,7 @@ import {
   FaBolt, FaRedo, FaLock, FaMicrochip, FaSignal, FaLeaf 
 } from 'react-icons/fa';
 import { useToast } from '../context/ToastContext';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 
 const BluetoothSmartScaleModal = ({ isOpen, onClose, onWeightCaptured, materialName = 'Recyclables', estimatedWeight = 5.0 }) => {
   const { addToast } = useToast();
@@ -15,6 +16,7 @@ const BluetoothSmartScaleModal = ({ isOpen, onClose, onWeightCaptured, materialN
   const [batteryLevel, setBatteryLevel] = useState(94);
   const [isLocked, setIsLocked] = useState(false);
   const [deviceName, setDeviceName] = useState('EcoScale Pro-BT900');
+  const scaleDialogRef = useDialogA11y(isOpen, onClose);
 
   useEffect(() => {
     if (isOpen) {
@@ -80,11 +82,16 @@ const BluetoothSmartScaleModal = ({ isOpen, onClose, onWeightCaptured, materialN
         className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-md overflow-y-auto"
       >
         <motion.div
+          ref={scaleDialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Bluetooth smart scale"
+          tabIndex={-1}
           onClick={(e) => e.stopPropagation()}
           initial={{ opacity: 0, scale: 0.92, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.92, y: 20 }}
-          className="relative w-full max-w-lg bg-slate-900 border border-emerald-500/30 rounded-3xl p-5 sm:p-7 shadow-2xl text-white overflow-hidden space-y-5 max-h-[92vh] overflow-y-auto my-auto"
+          className="relative w-full max-w-lg bg-slate-900 border border-emerald-500/30 rounded-3xl p-5 sm:p-7 shadow-2xl text-white overflow-hidden space-y-5 max-h-[92dvh] overflow-y-auto my-auto"
         >
           {/* Header */}
           <div className="flex items-center justify-between border-b border-slate-800 pb-3.5">
@@ -102,10 +109,12 @@ const BluetoothSmartScaleModal = ({ isOpen, onClose, onWeightCaptured, materialN
             </div>
 
             <button
+              type="button"
               onClick={onClose}
-              className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl transition-colors"
+              className="touch-target p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl transition-colors"
+              aria-label="Close smart scale"
             >
-              <FaTimes className="h-4 w-4" />
+              <FaTimes className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
 

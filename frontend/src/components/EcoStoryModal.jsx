@@ -214,7 +214,7 @@ const EcoStoryModal = ({ isOpen, onClose, user, stats }) => {
           </div>
 
           {/* Story Preview Container */}
-          <div className="p-4 sm:p-5 flex justify-center bg-slate-100/50 dark:bg-slate-950/50 overflow-y-auto max-h-[66vh]">
+          <div className="p-4 sm:p-5 flex justify-center bg-slate-100/50 dark:bg-slate-950/50 overflow-y-auto max-h-[66dvh]">
             
             {/* The 9:16 Visual Card to Capture */}
             <div 

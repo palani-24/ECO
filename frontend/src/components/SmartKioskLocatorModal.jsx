@@ -2,11 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FaMapMarkedAlt, FaTimes, FaFilter, FaDirections, FaClock, FaCheckCircle, FaExclamationTriangle, FaSearch } from 'react-icons/fa';
 import api from '../utils/api';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 
 const SmartKioskLocatorModal = ({ isOpen, onClose }) => {
   const [kiosks, setKiosks] = useState([]);
   const [selectedLocality, setSelectedLocality] = useState('All');
   const [loading, setLoading] = useState(true);
+  const kioskDialogRef = useDialogA11y(isOpen, onClose);
 
   useEffect(() => {
     if (isOpen) {
@@ -86,19 +88,30 @@ const SmartKioskLocatorModal = ({ isOpen, onClose }) => {
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+      <div
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md"
+        onClick={onClose}
+      >
         <motion.div
+          ref={kioskDialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Smart recycling kiosk and bin locator"
+          tabIndex={-1}
+          onClick={(event) => event.stopPropagation()}
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.9 }}
-          className="relative w-full max-w-3xl bg-slate-900 border border-emerald-500/30 rounded-3xl p-6 text-white shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
+          className="relative w-full max-w-3xl bg-slate-900 border border-emerald-500/30 rounded-3xl p-6 text-white shadow-2xl overflow-hidden max-h-[90dvh] flex flex-col"
         >
           {/* Close Button */}
           <button
+            type="button"
             onClick={onClose}
-            className="absolute top-4 right-4 p-2 text-slate-400 hover:text-white rounded-full bg-slate-800/60 hover:bg-slate-800 transition-colors z-20"
+            className="touch-target absolute top-3 right-3 p-2 text-slate-400 hover:text-white rounded-full bg-slate-800/60 hover:bg-slate-800 transition-colors z-20"
+            aria-label="Close kiosk locator"
           >
-            <FaTimes className="w-4 h-4" />
+            <FaTimes className="w-4 h-4" aria-hidden="true" />
           </button>
 
           {/* Modal Header */}
@@ -121,7 +134,9 @@ const SmartKioskLocatorModal = ({ isOpen, onClose }) => {
             {['All', 'Anna Nagar', 'Velachery', 'Adyar', 'T-Nagar'].map((loc) => (
               <button
                 key={loc}
+                type="button"
                 onClick={() => setSelectedLocality(loc)}
+                aria-pressed={selectedLocality === loc}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
                   selectedLocality === loc
                     ? 'bg-emerald-500 text-white shadow-sm'
@@ -135,7 +150,13 @@ const SmartKioskLocatorModal = ({ isOpen, onClose }) => {
 
           {/* Kiosk List Scrollable Grid */}
           <div className="flex-1 overflow-y-auto space-y-3 pr-1">
-            {filtered.map((kiosk) => (
+            {loading ? (
+              <div className="py-12 text-center text-xs font-semibold text-slate-400">Loading verified kiosk locations…</div>
+            ) : filtered.length === 0 ? (
+              <div className="py-12 text-center text-xs font-semibold text-slate-400">
+                No verified kiosk locations are available for this locality yet.
+              </div>
+            ) : filtered.map((kiosk) => (
               <div
                 key={kiosk._id}
                 className="p-4 bg-slate-950/80 rounded-2xl border border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 hover:border-emerald-500/40 transition-colors"

@@ -14,11 +14,13 @@ import {
   ArrowRight
 } from 'lucide-react';
 import api from '../utils/api';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 
 const RecyclingJourneyModal = ({ isOpen, onClose, pickup = null }) => {
   const [batches, setBatches] = useState([]);
   const [notice, setNotice] = useState('');
   const [loading, setLoading] = useState(true);
+  const journeyDialogRef = useDialogA11y(isOpen, onClose);
 
   useEffect(() => {
     if (isOpen) {
@@ -45,14 +47,26 @@ const RecyclingJourneyModal = ({ isOpen, onClose, pickup = null }) => {
   const currentBatch = batches[0] || null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
-      <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-2xl w-full p-6 sm:p-8 space-y-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+    <div
+      className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4"
+      onClick={onClose}
+    >
+      <div
+        ref={journeyDialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Circular recycling journey"
+        tabIndex={-1}
+        onClick={(event) => event.stopPropagation()}
+        className="bg-slate-900 border border-slate-800 rounded-3xl max-w-2xl w-full p-6 sm:p-8 space-y-6 shadow-2xl relative max-h-[90dvh] overflow-y-auto"
+      >
         <button
+          type="button"
           onClick={onClose}
           aria-label="Close recycling journey modal"
-          className="absolute top-5 right-5 text-slate-400 hover:text-white transition p-1 rounded-lg bg-slate-800"
+          className="touch-target absolute top-5 right-5 text-slate-400 hover:text-white transition p-1 rounded-lg bg-slate-800"
         >
-          <X className="w-5 h-5" />
+          <X className="w-5 h-5" aria-hidden="true" />
         </button>
 
         {/* Header */}

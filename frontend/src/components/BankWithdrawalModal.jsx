@@ -5,40 +5,19 @@ import {
   FaShieldAlt, FaLock, FaReceipt, FaCheck, FaCoins, FaMobileAlt,
   FaBolt, FaArrowRight, FaCreditCard, FaBuilding
 } from 'react-icons/fa';
-import { triggerConfetti } from '../utils/confetti';
 import { triggerHaptic } from '../utils/mobileNative';
 import { soundFx } from '../utils/audioFeedback';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 
-const SAVED_BANKS = [
-  {
-    id: 'bank-1',
-    bankName: 'State Bank of India (SBI)',
-    accountNumber: '•••• •••• 4921',
-    fullAccount: '304918294921',
-    ifsc: 'SBIN0001234',
-    branch: 'Coimbatore Main Branch, TN',
-    holderName: 'PALANI (Citizen Eco Guardian)',
-    accountType: 'Savings Account',
-    isPrimary: true
-  },
-  {
-    id: 'bank-2',
-    bankName: 'HDFC Bank',
-    accountNumber: '•••• •••• 8812',
-    fullAccount: '50100482918812',
-    ifsc: 'HDFC0000240',
-    branch: 'Race Course Branch, Coimbatore',
-    holderName: 'PALANI',
-    accountType: 'Savings Account',
-    isPrimary: false
-  }
-];
+// Bank accounts must be provided by the user. No demo account numbers are
+// bundled with the app.
+const SAVED_BANKS = [];
 
 const BankWithdrawalModal = ({ 
   isOpen, 
   onClose, 
-  walletCash = 562, 
-  userPoints = 1842,
+  walletCash = 0, 
+  userPoints = 0,
   onWithdrawalSuccess 
 }) => {
   // All hooks must be called unconditionally, before any early return.
@@ -47,42 +26,27 @@ const BankWithdrawalModal = ({
 
   // Bank Form State
   const [selectedBankId, setSelectedBankId] = useState('bank-1');
-  const [isAddingNewBank, setIsAddingNewBank] = useState(false);
-  const [newBankName, setNewBankName] = useState('Canara Bank');
+  const [isAddingNewBank, setIsAddingNewBank] = useState(SAVED_BANKS.length === 0);
+  const [newBankName, setNewBankName] = useState('');
   const [newAccountNum, setNewAccountNum] = useState('');
   const [newConfirmAccountNum, setNewConfirmAccountNum] = useState('');
-  const [newIfsc, setNewIfsc] = useState('CNRB0001089');
-  const [newBranch, setNewBranch] = useState('Gandhipuram Branch, Coimbatore');
-  const [newHolderName, setNewHolderName] = useState('PALANI');
+  const [newIfsc, setNewIfsc] = useState('');
+  const [newBranch, setNewBranch] = useState('');
+  const [newHolderName, setNewHolderName] = useState('');
 
   // UPI Form State
-  const [upiId, setUpiId] = useState('citizen@okaxis');
+  const [upiId, setUpiId] = useState('');
 
   // Amount State
-  const [withdrawAmount, setWithdrawAmount] = useState('200');
+  const [withdrawAmount, setWithdrawAmount] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [receipt, setReceipt] = useState(null);
+  const withdrawalDialogRef = useDialogA11y(isOpen, onClose);
 
   if (!isOpen) return null;
 
-  // IFSC Lookup Simulator
   const handleIfscChange = (val) => {
     setNewIfsc(val.toUpperCase());
-    if (val.length >= 11) {
-      if (val.toUpperCase().startsWith('SBIN')) {
-        setNewBankName('State Bank of India');
-        setNewBranch('Coimbatore Main Branch');
-      } else if (val.toUpperCase().startsWith('HDFC')) {
-        setNewBankName('HDFC Bank');
-        setNewBranch('Race Course Branch');
-      } else if (val.toUpperCase().startsWith('ICIC')) {
-        setNewBankName('ICICI Bank');
-        setNewBranch('Avinashi Road Branch');
-      } else {
-        setNewBankName('Nationalized Bank');
-        setNewBranch('Coimbatore Central Branch');
-      }
-    }
   };
 
   // Execute Withdrawal
@@ -98,11 +62,20 @@ const BankWithdrawalModal = ({
       return;
     }
 
-    if (mode === 'bank' && isAddingNewBank) {
+    if (mode === 'bank' && (isAddingNewBank || SAVED_BANKS.length === 0)) {
+      if (!newBankName.trim() || !newIfsc.trim() || !newHolderName.trim() || !newAccountNum.trim()) {
+        alert('Please enter the bank name, IFSC, account holder name and account number.');
+        return;
+      }
       if (newAccountNum !== newConfirmAccountNum) {
         alert('Bank account numbers do not match!');
         return;
       }
+    }
+
+    if (mode === 'upi' && !/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(upiId.trim())) {
+      alert('Please enter a valid UPI ID (e.g. name@bank).');
+      return;
     }
 
     setIsProcessing(true);
@@ -118,19 +91,20 @@ const BankWithdrawalModal = ({
 
     setTimeout(() => {
       const withdrawalReceipt = {
-        txnId: `TXN-WTH-${Date.now().toString().slice(-6)}`,
-        utr: `NPCI-${Math.floor(100000000000 + Math.random() * 900000000000)}`,
+        txnId: `WTH-${Date.now().toString().slice(-8)}`,
+        utr: null,
+        status: 'Pending review',
         amount: amt,
-        mode: mode === 'bank' ? `Direct Bank IMPS (24x7 Fast Credit)` : 'UPI Instant Fast Rail',
+        mode: mode === 'bank' ? 'Direct Bank IMPS (pending review)' : 'UPI payout (pending review)',
         destination: mode === 'bank' ? `${activeBank.bankName} (${activeBank.accountNumber})` : upiId,
-        holderName: mode === 'bank' ? activeBank.holderName : 'Palani (Citizen Account)',
+        holderName: mode === 'bank' ? activeBank.holderName : '',
         ifsc: mode === 'bank' ? activeBank.ifsc : 'NPCI UPI VPA',
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       };
 
       setReceipt(withdrawalReceipt);
       setIsProcessing(false);
-      triggerConfetti({ count: 120 });
+      triggerHaptic(20);
       soundFx?.playSuccessChime?.();
 
       if (onWithdrawalSuccess) {
@@ -139,7 +113,7 @@ const BankWithdrawalModal = ({
           receipt: withdrawalReceipt
         });
       }
-    }, 1200);
+    }, 600);
   };
 
   const handleDone = () => {
@@ -154,18 +128,25 @@ const BankWithdrawalModal = ({
         className="fixed inset-0 z-[130] flex items-center justify-center p-3 sm:p-5 bg-slate-950/75 backdrop-blur-md overflow-y-auto"
       >
         <motion.div
+          ref={withdrawalDialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Bank or UPI withdrawal request"
+          tabIndex={-1}
           onClick={(e) => e.stopPropagation()}
           initial={{ opacity: 0, scale: 0.95, y: 15 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 15 }}
-          className="relative w-full max-w-lg bg-white/98 backdrop-blur-xl border-2 border-slate-300 rounded-3xl p-5 sm:p-7 text-slate-800 shadow-2xl overflow-hidden max-h-[94vh] overflow-y-auto my-auto"
+          className="relative w-full max-w-lg bg-white/98 backdrop-blur-xl border-2 border-slate-300 rounded-3xl p-5 sm:p-7 text-slate-800 shadow-2xl overflow-hidden max-h-[94dvh] overflow-y-auto my-auto"
         >
           {/* Top Close Button */}
           <button
+            type="button"
             onClick={onClose}
-            className="absolute top-5 right-5 p-2 text-slate-400 hover:text-slate-700 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 transition cursor-pointer"
+            className="touch-target absolute top-3 right-3 p-2 text-slate-400 hover:text-slate-700 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 transition cursor-pointer"
+            aria-label="Close withdrawal"
           >
-            <FaTimes className="w-4 h-4" />
+            <FaTimes className="w-4 h-4" aria-hidden="true" />
           </button>
 
           {/* Header */}
@@ -178,12 +159,12 @@ const BankWithdrawalModal = ({
                 <h3 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
                   Withdraw to Bank / UPI
                 </h3>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300 uppercase">
-                  NPCI 24x7
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-800 border border-amber-300 uppercase">
+                  Finance review
                 </span>
               </div>
               <p className="text-xs text-slate-500 font-semibold mt-0.5">
-                Direct bank account transfer via IMPS or instant UPI credit
+                Submit a bank or UPI withdrawal request for finance verification
               </p>
             </div>
           </div>
@@ -191,27 +172,27 @@ const BankWithdrawalModal = ({
           {receipt ? (
             /* Digital Bank Transfer Receipt Screen */
             <div className="py-4 text-center space-y-4">
-              <div className="inline-flex p-4 bg-emerald-50 rounded-full text-emerald-600 border-2 border-emerald-200 shadow-sm">
-                <FaCheck className="w-10 h-10" />
+              <div className="inline-flex p-4 bg-amber-50 rounded-full text-amber-600 border-2 border-amber-200 shadow-sm">
+                <FaCheck className="w-10 h-10" aria-hidden="true" />
               </div>
 
               <div>
-                <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
-                  Direct Bank Credit Completed
+                <span className="text-[10px] font-black uppercase tracking-wider text-amber-800 bg-amber-50 px-3 py-1 rounded-full border border-amber-200">
+                  Withdrawal Request Submitted
                 </span>
                 <h4 className="text-2xl font-black text-slate-900 pt-1">₹{receipt.amount}.00</h4>
-                <p className="text-xs text-slate-600 font-semibold">Credited to {receipt.destination}</p>
+                <p className="text-xs text-slate-600 font-semibold">Pending finance review for {receipt.destination}</p>
               </div>
 
               {/* Receipt Box */}
               <div className="p-4 bg-slate-50 rounded-2xl border-2 border-slate-200 text-left text-xs space-y-2">
                 <div className="flex justify-between">
-                  <span className="text-slate-500 font-semibold">Bank UTR Reference:</span>
-                  <span className="font-mono font-bold text-slate-900">{receipt.utr}</span>
+                  <span className="text-slate-500 font-semibold">Request Reference:</span>
+                  <span className="font-mono font-bold text-slate-900">{receipt.txnId}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500 font-semibold">Account Holder:</span>
-                  <span className="font-bold text-slate-900">{receipt.holderName}</span>
+                  <span className="font-bold text-slate-900">{receipt.holderName || '—'}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500 font-semibold">Transfer Gateway:</span>
@@ -317,29 +298,37 @@ const BankWithdrawalModal = ({
                       </div>
 
                       <div className="space-y-2">
-                        {SAVED_BANKS.map((b) => (
-                          <div
-                            key={b.id}
-                            onClick={() => setSelectedBankId(b.id)}
-                            className={`p-3.5 rounded-2xl border-2 transition cursor-pointer flex items-center justify-between ${
-                              selectedBankId === b.id
-                                ? 'bg-emerald-50/80 border-emerald-500 shadow-xs'
-                                : 'bg-white border-slate-200 hover:bg-slate-50'
-                            }`}
-                          >
-                            <div className="flex items-center space-x-3">
-                              <span className="text-2xl p-2 bg-white rounded-xl border border-slate-200">🏦</span>
-                              <div>
-                                <h5 className="text-xs font-black text-slate-900">{b.bankName}</h5>
-                                <p className="text-[11px] font-mono font-bold text-slate-600">{b.accountNumber}</p>
-                                <span className="text-[10px] text-slate-400 font-semibold">{b.branch} • IFSC: {b.ifsc}</span>
+                        {SAVED_BANKS.length === 0 ? (
+                          <p className="p-3 rounded-2xl border-2 border-dashed border-slate-300 bg-white text-[11px] font-semibold text-slate-500">
+                            No saved bank account yet. Add your own account details below.
+                          </p>
+                        ) : (
+                          SAVED_BANKS.map((b) => (
+                            <button
+                              key={b.id}
+                              type="button"
+                              onClick={() => setSelectedBankId(b.id)}
+                              aria-pressed={selectedBankId === b.id}
+                              className={`w-full text-left p-3.5 rounded-2xl border-2 transition cursor-pointer flex items-center justify-between ${
+                                selectedBankId === b.id
+                                  ? 'bg-emerald-50/80 border-emerald-500 shadow-xs'
+                                  : 'bg-white border-slate-200 hover:bg-slate-50'
+                              }`}
+                            >
+                              <div className="flex items-center space-x-3">
+                                <span className="text-2xl p-2 bg-white rounded-xl border border-slate-200" aria-hidden="true">🏦</span>
+                                <div>
+                                  <h5 className="text-xs font-black text-slate-900">{b.bankName}</h5>
+                                  <p className="text-[11px] font-mono font-bold text-slate-600">{b.accountNumber}</p>
+                                  <span className="text-[10px] text-slate-400 font-semibold">{b.branch} • IFSC: {b.ifsc}</span>
+                                </div>
                               </div>
-                            </div>
-                            <span className="text-[10px] font-black text-emerald-700 bg-white px-2.5 py-1 rounded-lg border border-emerald-200">
-                              ✓ Verified
-                            </span>
-                          </div>
-                        ))}
+                              <span className="text-[10px] font-black text-emerald-700 bg-white px-2.5 py-1 rounded-lg border border-emerald-200">
+                                ✓ Verified
+                              </span>
+                            </button>
+                          ))
+                        )}
                       </div>
                     </div>
                   ) : (
@@ -357,8 +346,22 @@ const BankWithdrawalModal = ({
                       </div>
 
                       <div>
-                        <label className="text-[10px] font-black uppercase text-slate-500 block mb-0.5">IFSC Code:</label>
+                        <label htmlFor="withdraw-bank-name" className="text-[10px] font-black uppercase text-slate-500 block mb-0.5">Bank Name:</label>
                         <input
+                          id="withdraw-bank-name"
+                          type="text"
+                          value={newBankName}
+                          onChange={(e) => setNewBankName(e.target.value)}
+                          placeholder="e.g. State Bank of India"
+                          className="w-full px-3 py-2 bg-white border-2 border-slate-300 rounded-xl text-xs font-black focus:outline-none focus:border-emerald-500"
+                          required
+                        />
+                      </div>
+
+                      <div>
+                        <label htmlFor="withdraw-ifsc" className="text-[10px] font-black uppercase text-slate-500 block mb-0.5">IFSC Code:</label>
+                        <input
+                          id="withdraw-ifsc"
                           type="text"
                           value={newIfsc}
                           onChange={(e) => handleIfscChange(e.target.value)}
@@ -367,41 +370,57 @@ const BankWithdrawalModal = ({
                           className="w-full px-3 py-2 bg-white border-2 border-slate-300 rounded-xl text-xs font-mono font-black uppercase focus:outline-none focus:border-emerald-500"
                           required
                         />
-                        <span className="text-[10px] text-emerald-700 font-bold block mt-0.5">
-                          ✓ Branch: {newBankName} ({newBranch})
-                        </span>
                       </div>
 
                       <div>
-                        <label className="text-[10px] font-black uppercase text-slate-500 block mb-0.5">Account Number:</label>
+                        <label htmlFor="withdraw-branch" className="text-[10px] font-black uppercase text-slate-500 block mb-0.5">Branch (optional):</label>
                         <input
+                          id="withdraw-branch"
+                          type="text"
+                          value={newBranch}
+                          onChange={(e) => setNewBranch(e.target.value)}
+                          placeholder="e.g. Gandhipuram Branch"
+                          className="w-full px-3 py-2 bg-white border-2 border-slate-300 rounded-xl text-xs font-black focus:outline-none focus:border-emerald-500"
+                        />
+                      </div>
+
+                      <div>
+                        <label htmlFor="withdraw-account-number" className="text-[10px] font-black uppercase text-slate-500 block mb-0.5">Account Number:</label>
+                        <input
+                          id="withdraw-account-number"
                           type="password"
                           value={newAccountNum}
                           onChange={(e) => setNewAccountNum(e.target.value)}
                           placeholder="Enter account number"
+                          autoComplete="off"
                           className="w-full px-3 py-2 bg-white border-2 border-slate-300 rounded-xl text-xs font-mono font-black focus:outline-none focus:border-emerald-500"
                           required
                         />
                       </div>
 
                       <div>
-                        <label className="text-[10px] font-black uppercase text-slate-500 block mb-0.5">Confirm Account Number:</label>
+                        <label htmlFor="withdraw-confirm-account" className="text-[10px] font-black uppercase text-slate-500 block mb-0.5">Confirm Account Number:</label>
                         <input
+                          id="withdraw-confirm-account"
                           type="text"
                           value={newConfirmAccountNum}
                           onChange={(e) => setNewConfirmAccountNum(e.target.value)}
                           placeholder="Re-enter account number"
+                          autoComplete="off"
                           className="w-full px-3 py-2 bg-white border-2 border-slate-300 rounded-xl text-xs font-mono font-black focus:outline-none focus:border-emerald-500"
                           required
                         />
                       </div>
 
                       <div>
-                        <label className="text-[10px] font-black uppercase text-slate-500 block mb-0.5">Account Holder Name:</label>
+                        <label htmlFor="withdraw-holder-name" className="text-[10px] font-black uppercase text-slate-500 block mb-0.5">Account Holder Name:</label>
                         <input
+                          id="withdraw-holder-name"
                           type="text"
                           value={newHolderName}
                           onChange={(e) => setNewHolderName(e.target.value)}
+                          placeholder="Name as printed on the bank account"
+                          autoComplete="name"
                           className="w-full px-3 py-2 bg-white border-2 border-slate-300 rounded-xl text-xs font-black focus:outline-none focus:border-emerald-500"
                           required
                         />
@@ -414,22 +433,24 @@ const BankWithdrawalModal = ({
               {/* MODE 2: UPI ID */}
               {mode === 'upi' && (
                 <div>
-                  <label className="text-xs font-black text-slate-800 block mb-1">Enter UPI VPA:</label>
+                  <label htmlFor="withdraw-upi-id" className="text-xs font-black text-slate-800 block mb-1">Enter UPI VPA:</label>
                   <input
+                    id="withdraw-upi-id"
                     type="text"
                     value={upiId}
                     onChange={(e) => setUpiId(e.target.value)}
                     placeholder="e.g. 9876543210@paytm, name@okaxis"
+                    autoComplete="off"
                     className="w-full px-3.5 py-2.5 bg-slate-50 border-2 border-slate-300 focus:border-emerald-500 rounded-xl text-xs font-bold text-slate-900 focus:outline-none"
                     required
                   />
-                  <span className="text-[10px] text-emerald-700 font-bold block mt-1">✓ Instant NPCI Fast Rail</span>
+                  <span className="text-[10px] text-amber-700 font-bold block mt-1">Payout requests are reviewed before transfer.</span>
                 </div>
               )}
 
               {/* Amount to Withdraw */}
               <div>
-                <label className="text-xs font-black text-slate-800 block mb-1.5">
+                <label htmlFor="withdraw-amount" className="text-xs font-black text-slate-800 block mb-1.5">
                   Enter Amount to Withdraw (₹):
                 </label>
                 <div className="grid grid-cols-4 gap-2 mb-2">
@@ -450,10 +471,13 @@ const BankWithdrawalModal = ({
                 </div>
 
                 <input
+                  id="withdraw-amount"
                   type="number"
                   value={withdrawAmount}
                   onChange={(e) => setWithdrawAmount(e.target.value)}
                   max={walletCash}
+                  min="1"
+                  inputMode="numeric"
                   className="w-full px-3.5 py-2.5 bg-white border-2 border-slate-300 focus:border-emerald-500 rounded-xl text-sm font-black text-slate-900 focus:outline-none"
                   required
                 />
@@ -462,9 +486,9 @@ const BankWithdrawalModal = ({
               {/* Security Strip */}
               <div className="p-3 rounded-2xl bg-slate-50 border-2 border-slate-200 flex items-center justify-between text-xs text-slate-600 font-bold">
                 <span className="flex items-center gap-1.5">
-                  <FaShieldAlt className="text-emerald-600" /> NPCI IMPS Instant Rail
+                  <FaShieldAlt className="text-emerald-600" aria-hidden="true" /> Finance-verified payout
                 </span>
-                <span className="font-black text-slate-900">Credit Time: ~30 Seconds</span>
+                <span className="font-black text-slate-900">No instant credit is claimed</span>
               </div>
 
               {/* Actions */}
@@ -483,13 +507,13 @@ const BankWithdrawalModal = ({
                 >
                   {isProcessing ? (
                     <>
-                      <FaSpinner className="animate-spin text-xs" />
-                      <span>Transferring to Bank...</span>
+                      <FaSpinner className="animate-spin text-xs" aria-hidden="true" />
+                      <span>Submitting request...</span>
                     </>
                   ) : (
                     <>
-                      <FaLock className="text-xs" />
-                      <span>Transfer ₹{withdrawAmount} to Bank</span>
+                      <FaLock className="text-xs" aria-hidden="true" />
+                      <span>Submit ₹{withdrawAmount} request</span>
                     </>
                   )}
                 </button>

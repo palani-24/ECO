@@ -6,6 +6,7 @@ import {
 } from 'react-icons/fa';
 import { triggerHaptic } from '../utils/mobileNative';
 import { soundFx } from '../utils/audioFeedback';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 
 const MobileQRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
   const [isScanning, setIsScanning] = useState(true);
@@ -20,6 +21,7 @@ const MobileQRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
   const videoRef = useRef(null);
   const streamRef = useRef(null);
   const fileInputRef = useRef(null);
+  const scannerDialogRef = useDialogA11y(isOpen, onClose);
 
   // Start Camera Stream
   const startCamera = async (facing = facingMode) => {
@@ -176,24 +178,31 @@ const MobileQRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
         className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-slate-950/90 backdrop-blur-md overflow-y-auto"
       >
         <motion.div
+          ref={scannerDialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="qr-scanner-title"
+          tabIndex={-1}
           onClick={(e) => e.stopPropagation()}
           initial={{ opacity: 0, scale: 0.95, y: 15 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 15 }}
-          className="relative w-full max-w-sm bg-slate-900 border border-emerald-500/30 rounded-3xl p-5 text-white shadow-2xl overflow-hidden flex flex-col items-center max-h-[92vh] overflow-y-auto my-auto"
+          className="relative w-full max-w-sm bg-slate-900 border border-emerald-500/30 rounded-3xl p-5 text-white shadow-2xl overflow-hidden flex flex-col items-center max-h-[92dvh] overflow-y-auto my-auto"
         >
           {/* Close Button */}
           <button
+            type="button"
             onClick={() => { triggerHaptic(30); onClose(); }}
-            className="absolute top-4 right-4 p-2 text-slate-400 hover:text-white rounded-full bg-slate-800/80 hover:bg-slate-700 transition-colors z-30"
+            className="touch-target absolute top-3 right-3 p-2 text-slate-400 hover:text-white rounded-full bg-slate-800/80 hover:bg-slate-700 transition-colors z-30"
+            aria-label="Close QR scanner"
           >
-            <FaTimes className="w-4 h-4" />
+            <FaTimes className="w-4 h-4" aria-hidden="true" />
           </button>
 
           {/* Modal Header */}
           <div className="text-center space-y-1 mb-3">
-            <h3 className="text-base font-black flex items-center justify-center space-x-2 text-white">
-              <FaQrcode className="text-emerald-400 text-lg" />
+            <h3 id="qr-scanner-title" className="text-base font-black flex items-center justify-center space-x-2 text-white">
+              <FaQrcode className="text-emerald-400 text-lg" aria-hidden="true" />
               <span>Smart QR Scanner</span>
             </h3>
             <p className="text-xs text-slate-400 font-medium">Point camera at Kiosk, Driver Pass or Bin QR</p>

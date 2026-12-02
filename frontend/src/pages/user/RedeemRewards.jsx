@@ -394,7 +394,7 @@ const RedeemRewards = () => {
       points: amt * 4,
       isCredit: false,
       timestamp: 'Just now',
-      status: 'Completed',
+      status: 'Pending review',
       mode: withdrawData.receipt.mode,
       utr: withdrawData.receipt.utr
     };

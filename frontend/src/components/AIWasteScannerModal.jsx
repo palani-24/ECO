@@ -9,6 +9,7 @@ import api from '../utils/api';
 import { useToast } from '../context/ToastContext';
 import { triggerHaptic } from '../utils/mobileNative';
 import { soundFx } from '../utils/audioFeedback';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 
 export const SCRAP_CATEGORIES = {
   'Plastic Containers & Bottles': { 
@@ -126,6 +127,7 @@ const AIWasteScannerModal = ({ isOpen, onClose, onApplyScannedData }) => {
   const streamRef = useRef(null);
   const fileInputRef = useRef(null);
   const fileInputCameraRef = useRef(null);
+  const scannerDialogRef = useDialogA11y(isOpen, onClose);
 
   // Stop camera helper
   const stopCameraStream = () => {
@@ -381,24 +383,30 @@ const AIWasteScannerModal = ({ isOpen, onClose, onApplyScannedData }) => {
         className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 bg-slate-900/60 backdrop-blur-sm overflow-y-auto"
       >
         <motion.div
+          ref={scannerDialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="AI waste scanner"
+          tabIndex={-1}
           onClick={(e) => e.stopPropagation()}
           initial={{ opacity: 0, scale: 0.94, y: 15 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.94, y: 15 }}
           transition={{ duration: 0.22, ease: "easeOut" }}
-          className="relative w-full max-w-[510px] bg-white rounded-3xl p-6 sm:p-8 text-slate-800 shadow-2xl shadow-slate-900/20 border border-slate-100 flex flex-col max-h-[92vh] overflow-y-auto my-auto"
+          className="relative w-full max-w-[510px] bg-white rounded-3xl p-6 sm:p-8 text-slate-800 shadow-2xl shadow-slate-900/20 border border-slate-100 flex flex-col max-h-[92dvh] overflow-y-auto my-auto"
         >
           {/* Top-Right Close Button with Corner Accent Dotted Stitching */}
           <div className="absolute top-4 right-4 z-20 flex items-center justify-center">
             {/* Corner accent dashed corner */}
             <div className="absolute -top-1.5 -right-1.5 w-6 h-6 border-t border-r border-dashed border-[#ff6b6b]/40 pointer-events-none rounded-tr" />
             <button
+              type="button"
               onClick={handleClose}
-              className="w-7 h-7 bg-[#ff6b6b] hover:bg-[#fa5252] text-white rounded-full flex items-center justify-center shadow-sm cursor-pointer transition-transform active:scale-90"
+              className="touch-target min-h-[44px] min-w-[44px] bg-[#ff6b6b] hover:bg-[#fa5252] text-white rounded-full flex items-center justify-center shadow-sm cursor-pointer transition-transform active:scale-90"
               title="Close modal"
-              aria-label="Close"
+              aria-label="Close AI waste scanner"
             >
-              <FaTimes className="w-3 h-3" />
+              <FaTimes className="w-3 h-3" aria-hidden="true" />
             </button>
           </div>
 

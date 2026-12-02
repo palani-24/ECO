@@ -10,6 +10,7 @@ import api from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { triggerHaptic } from '../utils/mobileNative';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 
 const UPI_APPS = [
   { id: 'gpay', name: 'Google Pay', handle: '@okaxis', color: '#1a73e8', icon: '🟢' },
@@ -22,12 +23,13 @@ const UPIPayoutModal = ({ isOpen, onClose, userPoints = 0, onPayoutSuccess }) =>
   const { user } = useAuth();
   const { addToast } = useToast();
   
-  const [upiId, setUpiId] = useState('citizen@okaxis');
+  const [upiId, setUpiId] = useState('');
   const [pointsToRedeem, setPointsToRedeem] = useState(200);
   const [loading, setLoading] = useState(false);
   const [payoutResult, setPayoutResult] = useState(null);
   const [enable2FA, setEnable2FA] = useState(true);
   const [vpaFormatValid, setVpaFormatValid] = useState(true);
+  const payoutDialogRef = useDialogA11y(isOpen, onClose);
 
   const amountInRupees = Math.round(pointsToRedeem * 0.25);
   const maxPossiblePoints = Math.max(0, userPoints);
@@ -98,19 +100,25 @@ const UPIPayoutModal = ({ isOpen, onClose, userPoints = 0, onPayoutSuccess }) =>
         className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 bg-slate-900/60 backdrop-blur-sm overflow-y-auto"
       >
         <motion.div
+          ref={payoutDialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="UPI payout request"
+          tabIndex={-1}
           onClick={(e) => e.stopPropagation()}
           initial={{ opacity: 0, scale: 0.95, y: 15 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 15 }}
-          className="relative w-full max-w-lg bg-white/98 backdrop-blur-xl border-2 border-slate-300 rounded-3xl p-5 sm:p-7 text-slate-800 shadow-2xl overflow-hidden max-h-[94vh] overflow-y-auto my-auto"
+          className="relative w-full max-w-lg bg-white/98 backdrop-blur-xl border-2 border-slate-300 rounded-3xl p-5 sm:p-7 text-slate-800 shadow-2xl overflow-hidden max-h-[94dvh] overflow-y-auto my-auto"
         >
           {/* Top Close Button */}
           <button
+            type="button"
             onClick={onClose}
-            className="absolute top-5 right-5 p-2 text-slate-400 hover:text-slate-700 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-colors cursor-pointer"
-            aria-label="Close"
+            className="touch-target absolute top-3 right-3 p-2 text-slate-400 hover:text-slate-700 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-colors cursor-pointer"
+            aria-label="Close UPI payout"
           >
-            <FaTimes className="w-4 h-4" />
+            <FaTimes className="w-4 h-4" aria-hidden="true" />
           </button>
 
           {/* Modal Header: Clean White Theme with Bank-Grade Security Badges */}

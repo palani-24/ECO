@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FaMapMarkerAlt, FaTimes, FaSearch, FaCheck, FaBuilding, FaPhoneAlt, FaTruck } from 'react-icons/fa';
 import { triggerHaptic } from '../utils/mobileNative';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 
 // Official 38 Revenue Districts of Tamil Nadu with administrative local bodies and realistic wards
 export const TAMIL_NADU_DISTRICTS = [
@@ -799,6 +800,7 @@ export const DistrictProvider = ({ children }) => {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const districtDialogRef = useDialogA11y(isModalOpen, () => setIsModalOpen(false));
 
   const currentDistrict = TAMIL_NADU_DISTRICTS.find(d => d.id === selectedDistrictId) || TAMIL_NADU_DISTRICTS[1]; // default Coimbatore
 
@@ -837,12 +839,21 @@ export const DistrictProvider = ({ children }) => {
       {/* Global 38 Tamil Nadu Districts Selector Modal */}
       <AnimatePresence>
         {isModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-sm">
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-sm"
+            onClick={() => setIsModalOpen(false)}
+          >
             <motion.div
+              ref={districtDialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="district-modal-title"
+              tabIndex={-1}
+              onClick={(event) => event.stopPropagation()}
               initial={{ scale: 0.95, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.95, opacity: 0, y: 20 }}
-              className="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full max-h-[88vh] flex flex-col shadow-2xl border border-emerald-500/30 overflow-hidden"
+              className="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full max-h-[88dvh] flex flex-col shadow-2xl border border-emerald-500/30 overflow-hidden"
             >
               {/* Header */}
               <div className="p-4 sm:p-5 bg-gradient-to-r from-emerald-600 to-teal-700 text-white flex items-center justify-between">
@@ -851,7 +862,7 @@ export const DistrictProvider = ({ children }) => {
                     <FaMapMarkerAlt className="text-white text-lg" />
                   </div>
                   <div>
-                    <h3 className="text-base sm:text-lg font-black tracking-tight flex items-center gap-2">
+                    <h3 id="district-modal-title" className="text-base sm:text-lg font-black tracking-tight flex items-center gap-2">
                       Tamil Nadu Districts
                       <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-950/40 text-emerald-200 font-bold border border-emerald-400/30">
                         38 Districts
@@ -865,10 +876,10 @@ export const DistrictProvider = ({ children }) => {
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="p-2 text-white/80 hover:text-white rounded-xl hover:bg-white/10 transition cursor-pointer"
-                  aria-label="Close"
+                  className="touch-target p-2 text-white/80 hover:text-white rounded-xl hover:bg-white/10 transition cursor-pointer"
+                  aria-label="Close district selector"
                 >
-                  <FaTimes />
+                  <FaTimes aria-hidden="true" />
                 </button>
               </div>
 
@@ -881,15 +892,17 @@ export const DistrictProvider = ({ children }) => {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search any of 38 Districts (e.g. Madurai, Chennai, Salem)..."
+                    aria-label="Search districts"
                     className="w-full bg-transparent text-xs font-semibold text-slate-800 dark:text-slate-100 placeholder-slate-400 outline-none"
-                    autoFocus
                   />
                   {searchQuery && (
                     <button 
+                      type="button"
                       onClick={() => setSearchQuery('')}
-                      className="text-slate-400 hover:text-slate-600 p-1"
+                      className="touch-target text-slate-400 hover:text-slate-600 p-1"
+                      aria-label="Clear district search"
                     >
-                      <FaTimes className="text-xs" />
+                      <FaTimes className="text-xs" aria-hidden="true" />
                     </button>
                   )}
                 </div>
@@ -905,13 +918,15 @@ export const DistrictProvider = ({ children }) => {
                   filteredDistricts.map((d) => {
                     const isSelected = d.id === currentDistrict.id;
                     return (
-                      <div
+                      <button
                         key={d.id}
+                        type="button"
                         onClick={() => {
                           setDistrict(d.id);
                           setIsModalOpen(false);
                         }}
-                        className={`p-3 rounded-2xl border transition-all cursor-pointer flex items-center justify-between active:scale-98 ${
+                        aria-pressed={isSelected}
+                        className={`w-full text-left p-3 rounded-2xl border transition-all cursor-pointer flex items-center justify-between active:scale-98 ${
                           isSelected
                             ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 shadow-md ring-2 ring-emerald-500/20'
                             : 'bg-white dark:bg-slate-800/80 border-slate-200 dark:border-slate-700/80 hover:border-emerald-400/50 hover:bg-slate-50 dark:hover:bg-slate-800'
@@ -948,10 +963,10 @@ export const DistrictProvider = ({ children }) => {
 
                         {isSelected && (
                           <div className="w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-md">
-                            <FaCheck className="text-xs" />
+                            <FaCheck className="text-xs" aria-hidden="true" />
                           </div>
                         )}
-                      </div>
+                      </button>
                     );
                   })
                 )}

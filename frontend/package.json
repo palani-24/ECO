@@ -7,6 +7,9 @@
     "core-js": true,
     "esbuild": true
   },
+  "overrides": {
+    "ws": "8.23.1"
+  },
   "scripts": {
     "dev": "vite",
     "build": "node scripts/prepare-api.mjs && vite build",

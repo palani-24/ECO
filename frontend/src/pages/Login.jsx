@@ -104,9 +104,10 @@ const Login = () => {
                   key={role.id}
                   type="button"
                   onClick={() => handleRoleChange(role.id)}
+                  aria-pressed={selected}
                   className={`py-2.5 px-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${selected ? 'bg-white text-slate-900 shadow-md' : 'text-white/75 hover:text-white hover:bg-white/8'}`}
                 >
-                  <span>{role.icon}</span>
+                  <span aria-hidden="true">{role.icon}</span>
                   <span className="truncate">{role.name}</span>
                 </button>
               );
@@ -125,25 +126,33 @@ const Login = () => {
 
         <form onSubmit={handleLoginSubmit} autoComplete="off" className="space-y-4">
           <div>
-            <label className={labelClass}>Email or Mobile</label>
-            <input type="text" value={emailOrPhone} onChange={(e) => setEmailOrPhone(e.target.value)} placeholder="Enter email or mobile number" required className={inputClass} />
+            <label htmlFor="login-identifier" className={labelClass}>Email or Mobile</label>
+            <input id="login-identifier" name="username" type="text" value={emailOrPhone} onChange={(e) => setEmailOrPhone(e.target.value)} placeholder="Enter email or mobile number" autoComplete="username" required className={inputClass} />
           </div>
 
           <div>
-            <label className={labelClass}>Password</label>
+            <label htmlFor="login-password" className={labelClass}>Password</label>
             <div className="relative">
               <input
+                id="login-password"
+                name="password"
                 type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your password"
-                autoComplete="new-password"
+                autoComplete="current-password"
                 data-lpignore="true"
                 required
                 className={`${inputClass} pr-11`}
               />
-              <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/55 hover:text-white p-1">
-                {showPassword ? <FaEyeSlash /> : <FaEye />}
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="touch-target absolute right-2 top-1/2 -translate-y-1/2 text-white/55 hover:text-white p-1"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-pressed={showPassword}
+              >
+                {showPassword ? <FaEyeSlash aria-hidden="true" /> : <FaEye aria-hidden="true" />}
               </button>
             </div>
           </div>

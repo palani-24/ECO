@@ -6,6 +6,7 @@ import UPIPayoutModal from '../../components/UPIPayoutModal';
 import RealPaymentGatewayModal from '../../components/RealPaymentGatewayModal';
 import RealQRScannerModal from '../../components/RealQRScannerModal';
 import BankWithdrawalModal from '../../components/BankWithdrawalModal';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 import { triggerConfetti } from '../../utils/confetti';
 import { soundFx } from '../../utils/audioFeedback';
 import { triggerHaptic } from '../../utils/mobileNative';
@@ -112,71 +113,21 @@ const ECO_PRODUCTS = [
   }
 ];
 
-const INITIAL_TRANSACTIONS = [
-  {
-    id: 'TXN-90281',
-    type: 'credit_waste',
-    title: 'Doorstep Pickup Credited',
-    subtitle: 'Order #6AB7D28F - 8.5 kg Plastics & E-Waste verified',
-    amountRupees: 180,
-    points: 720,
-    isCredit: true,
-    timestamp: 'Today, 10:24 AM',
-    status: 'Completed',
-    mode: 'Doorstep Weighed & Credited',
-    utr: 'NPCI-984712093847'
-  },
-  {
-    id: 'TXN-90142',
-    type: 'debit_payout',
-    title: 'Instant Bank UPI Cashout',
-    subtitle: 'Sent to citizen@okaxis via NPCI IMPS Fast Rail',
-    amountRupees: 150,
-    points: 600,
-    isCredit: false,
-    timestamp: 'Yesterday, 04:15 PM',
-    status: 'Completed',
-    mode: 'Bank UPI Fast Payout',
-    utr: 'NPCI-847291039482'
-  },
-  {
-    id: 'TXN-89823',
-    type: 'debit_purchase',
-    title: 'Store Purchase: Cornstarch Trash Bags',
-    subtitle: 'Paid using Eco-Wallet Balance • Delivered to Avinashi Rd',
-    amountRupees: 129,
-    points: 516,
-    isCredit: false,
-    timestamp: '25 Sep 2026, 02:40 PM',
-    status: 'Delivered',
-    mode: 'Eco-Wallet Direct Pay',
-    utr: 'NPCI-748291049281'
-  },
-  {
-    id: 'TXN-89211',
-    type: 'credit_bonus',
-    title: 'Weekly Segregation Champion Reward',
-    subtitle: '100% Dry/Wet Segregation accuracy audit bonus',
-    amountRupees: 50,
-    points: 200,
-    isCredit: true,
-    timestamp: '22 Sep 2026, 09:00 AM',
-    status: 'Completed',
-    mode: 'Civic Bonus Incentive',
-    utr: 'NPCI-649201948271'
-  }
-];
+// No seeded passbook entries: transaction history must come from real user
+// activity. The local wallet cash balance is a demo convenience until a
+// payment provider is connected.
+const INITIAL_TRANSACTIONS = [];
 
 const RedeemRewards = () => {
   const { user, updateUserPoints } = useAuth();
   const { addToast } = useToast();
 
   // Active Points & Wallet Cash State
-  const initialPoints = user?.points || 1842;
+  const initialPoints = user?.points || 0;
   const [points, setPoints] = useState(initialPoints);
   const [walletCash, setWalletCash] = useState(() => {
     const saved = localStorage.getItem('eco_wallet_cash');
-    return saved ? Number(saved) : 511;
+    return saved ? Number(saved) : 0;
   });
 
   // Navigation Tabs: 'store' | 'passbook' | 'convert'
@@ -214,6 +165,10 @@ const RedeemRewards = () => {
     localStorage.setItem('eco_wallet_cash', walletCash.toString());
   }, [walletCash]);
 
+  // Accessible dialog behavior for the local modals on this page.
+  const topUpDialogRef = useDialogA11y(showTopUpModal, () => setShowTopUpModal(false));
+  const receiptDialogRef = useDialogA11y(!!selectedTxnReceipt, () => setSelectedTxnReceipt(null));
+
   // Sync user points
   useEffect(() => {
     if (user?.points) setPoints(user.points);
@@ -234,25 +189,26 @@ const RedeemRewards = () => {
     setWalletCash(newCash);
     if (updateUserPoints) updateUserPoints(newPoints);
 
-    // Add to transaction ledger
+    // Add to transaction ledger. This wallet is a local demo balance, so we
+    // record the movement honestly instead of inventing a bank reference.
     const newTxn = {
-      id: `TXN-${Math.floor(10000 + Math.random() * 90000)}`,
+      id: `LOCAL-${Math.floor(10000 + Math.random() * 90000)}`,
       type: 'credit_convert',
-      title: 'Converted Points to Wallet Cash',
-      subtitle: `Exchanged ${ptsToConvert} EcoPoints at 4:1 guaranteed rate`,
+      title: 'Converted Points to Demo Wallet Cash',
+      subtitle: `Exchanged ${ptsToConvert} EcoPoints at the 4:1 displayed rate`,
       amountRupees: addedCash,
       points: ptsToConvert,
       isCredit: true,
       timestamp: 'Just now',
-      status: 'Completed',
-      mode: 'Wallet Point Conversion',
-      utr: `NPCI-${Math.floor(100000000000 + Math.random() * 900000000000)}`
+      status: 'Recorded locally',
+      mode: 'Demo wallet conversion',
+      utr: null
     };
     setTransactions(prev => [newTxn, ...prev]);
 
     triggerConfetti({ count: 90 });
     soundFx?.playSuccessChime?.();
-    addToast(`+₹${addedCash}.00 credited to Wallet Cash!`, 'success', 'Points Converted');
+    addToast(`₹${addedCash}.00 added to your demo wallet balance`, 'success', 'Points Converted');
   };
 
   // Top Up Wallet Handler
@@ -270,17 +226,17 @@ const RedeemRewards = () => {
     setTimeout(() => {
       setWalletCash(prev => prev + amt);
       const topUpTxn = {
-        id: `TXN-${Math.floor(10000 + Math.random() * 90000)}`,
+        id: `LOCAL-${Math.floor(10000 + Math.random() * 90000)}`,
         type: 'credit_topup',
-        title: 'Wallet Cash Top-Up',
-        subtitle: `Added money via ${topUpMethod.toUpperCase()} Fast Rail`,
+        title: 'Demo Wallet Top-Up',
+        subtitle: `Added locally via the ${topUpMethod.toUpperCase()} demo option. No real payment was processed.`,
         amountRupees: amt,
         points: amt * 4,
         isCredit: true,
         timestamp: 'Just now',
-        status: 'Completed',
-        mode: `${topUpMethod.toUpperCase()} Direct Recharge`,
-        utr: `NPCI-${Math.floor(100000000000 + Math.random() * 900000000000)}`
+        status: 'Recorded locally',
+        mode: 'Demo top-up',
+        utr: null
       };
       setTransactions(prev => [topUpTxn, ...prev]);
 
@@ -288,7 +244,7 @@ const RedeemRewards = () => {
       setShowTopUpModal(false);
       triggerConfetti({ count: 80 });
       soundFx?.playSuccessChime?.();
-      addToast(`+₹${amt}.00 added to Wallet successfully!`, 'success', 'Wallet Recharged');
+      addToast(`₹${amt}.00 added to the demo wallet balance`, 'success', 'Demo Wallet Recharged');
     }, 900);
   };
 
@@ -302,19 +258,20 @@ const RedeemRewards = () => {
       if (updateUserPoints) updateUserPoints(newPts);
     }
 
-    // Add to ledger
+    // Add to demo ledger. The checkout flow is a walkthrough, so no bank
+    // reference or real fulfilment claim is recorded.
     const orderTxn = {
-      id: `TXN-${Math.floor(10000 + Math.random() * 90000)}`,
+      id: `LOCAL-${Math.floor(10000 + Math.random() * 90000)}`,
       type: 'debit_purchase',
-      title: `Store Purchase: ${paymentData.product.name} (x${paymentData.quantity})`,
-      subtitle: `Order #${paymentData.orderId} • Delivered to Coimbatore`,
+      title: `Demo Store Order: ${paymentData.product.name} (x${paymentData.quantity})`,
+      subtitle: `Order #${paymentData.orderId} • Recorded locally for this demo`,
       amountRupees: paymentData.totalRupees,
       points: paymentData.pointsPaid,
       isCredit: false,
       timestamp: 'Just now',
-      status: 'Confirmed',
-      mode: paymentData.receipt.paymentMethod,
-      utr: paymentData.receipt.bankRef
+      status: 'Recorded locally',
+      mode: `${paymentData.receipt.paymentMethod} (demo)`,
+      utr: null
     };
     setTransactions(prev => [orderTxn, ...prev]);
   };
@@ -360,22 +317,22 @@ const RedeemRewards = () => {
     }, 700);
   };
 
-  // Handle successful payout from modal
+  // Handle successful payout request from modal (queued for finance review)
   const handlePayoutSuccess = (newRemainingPoints) => {
     setPoints(newRemainingPoints);
     if (updateUserPoints) updateUserPoints(newRemainingPoints);
     const addedTxn = {
-      id: `TXN-${Math.floor(10000 + Math.random() * 90000)}`,
+      id: `PAYOUT-${Math.floor(10000 + Math.random() * 90000)}`,
       type: 'debit_payout',
-      title: 'Bank UPI Cashout',
-      subtitle: 'Funds credited to registered UPI account via IMPS',
+      title: 'Bank UPI Payout Request',
+      subtitle: 'Request queued for finance review. Payout is not yet settled.',
       amountRupees: Math.round((points - newRemainingPoints) * 0.25),
       points: points - newRemainingPoints,
       isCredit: false,
       timestamp: 'Just now',
-      status: 'Completed',
-      mode: 'Bank UPI Fast Payout',
-      utr: `NPCI-${Math.floor(100000000000 + Math.random() * 900000000000)}`
+      status: 'Pending review',
+      mode: 'UPI payout request',
+      utr: null
     };
     setTransactions(prev => [addedTxn, ...prev]);
   };
@@ -388,8 +345,8 @@ const RedeemRewards = () => {
     const wthTxn = {
       id: withdrawData.receipt.txnId || `TXN-${Math.floor(10000 + Math.random() * 90000)}`,
       type: 'debit_payout',
-      title: `Bank Withdrawal: ${withdrawData.receipt.destination}`,
-      subtitle: `Transferred via ${withdrawData.receipt.mode} • Beneficiary: ${withdrawData.receipt.holderName}`,
+      title: `Withdrawal Request: ${withdrawData.receipt.destination}`,
+      subtitle: `Submitted via ${withdrawData.receipt.mode} • Beneficiary: ${withdrawData.receipt.holderName}`,
       amountRupees: amt,
       points: amt * 4,
       isCredit: false,
@@ -399,7 +356,7 @@ const RedeemRewards = () => {
       utr: withdrawData.receipt.utr
     };
     setTransactions(prev => [wthTxn, ...prev]);
-    addToast(`₹${amt}.00 transferred to your bank account successfully!`, 'success', 'Bank Credit Completed');
+    addToast(`₹${amt}.00 withdrawal request submitted for finance review`, 'success', 'Request Submitted');
   };
 
   // Handle live camera QR merchant payment success
@@ -408,20 +365,20 @@ const RedeemRewards = () => {
     setWalletCash(prev => Math.max(0, prev - amt));
 
     const qrTxn = {
-      id: payData.receipt.txnId || `TXN-${Math.floor(10000 + Math.random() * 90000)}`,
+      id: `LOCAL-${Math.floor(10000 + Math.random() * 90000)}`,
       type: 'debit_merchant',
-      title: `QR Merchant Pay: ${payData.merchant.name}`,
-      subtitle: `Paid to ${payData.merchant.vpa} via Camera QR Scanner`,
+      title: `Demo QR Merchant Pay: ${payData.merchant.name}`,
+      subtitle: `Recorded locally for ${payData.merchant.vpa}. No live gateway settlement was made.`,
       amountRupees: amt,
       points: amt * 4,
       isCredit: false,
       timestamp: 'Just now',
-      status: 'Completed',
-      mode: 'Live Camera QR Pay',
-      utr: payData.receipt.utr
+      status: 'Recorded locally',
+      mode: 'Demo QR pay',
+      utr: null
     };
     setTransactions(prev => [qrTxn, ...prev]);
-    addToast(`₹${amt}.00 paid to ${payData.merchant.name}!`, 'success', 'QR Payment Sent');
+    addToast(`₹${amt}.00 demo QR payment recorded for ${payData.merchant.name}`, 'success', 'Demo Payment Recorded');
   };
 
   // Filtered Products
@@ -463,12 +420,15 @@ const RedeemRewards = () => {
                     <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
                       Eco-Wallet & Payments Hub
                     </h2>
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 uppercase tracking-wider">
-                      NPCI 24x7
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700 uppercase tracking-wider">
+                      Demo Wallet
                     </span>
                   </div>
                   <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">
-                    Convert scrap earnings to cash, buy eco-products, or pay merchants online
+                    Convert scrap earnings, preview eco-products, and submit payout requests for finance review
+                  </p>
+                  <p className="text-[11px] text-slate-400 dark:text-slate-500 font-medium mt-1">
+                    Balances and passbook entries on this page are stored locally for demonstration. Only withdrawal requests are sent to the finance queue.
                   </p>
                 </div>
               </div>
@@ -528,11 +488,11 @@ const RedeemRewards = () => {
             >
               <div className="flex items-center justify-between w-full">
                 <FaUniversity className="text-base" />
-                <span className="text-[9px] font-black bg-white/20 px-2 py-0.5 rounded-full">INSTANT</span>
+                <span className="text-[9px] font-black bg-white/20 px-2 py-0.5 rounded-full">REQUEST</span>
               </div>
               <div className="text-left mt-2">
-                <div className="text-xs font-black">Withdraw to Bank / UPI</div>
-                <div className="text-[10px] text-emerald-100 font-medium">To SBI, HDFC, GPay, PhonePe</div>
+                <div className="text-xs font-black">Request Bank / UPI Payout</div>
+                <div className="text-[10px] text-emerald-100 font-medium">Reviewed by finance before payout</div>
               </div>
             </button>
 
@@ -543,11 +503,11 @@ const RedeemRewards = () => {
             >
               <div className="flex items-center justify-between w-full">
                 <FaCamera className="text-base text-emerald-600 dark:text-emerald-400" />
-                <span className="text-[9px] font-black bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">LIVE CAMERA</span>
+                <span className="text-[9px] font-black bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">DEMO QR</span>
               </div>
               <div className="text-left mt-2">
                 <div className="text-xs font-black text-slate-900 dark:text-white">Scan & Pay QR</div>
-                <div className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold">Real optical camera scanner</div>
+                <div className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold">Camera scanner preview</div>
               </div>
             </button>
 
@@ -591,27 +551,21 @@ const RedeemRewards = () => {
 
           </div>
 
-          {/* Linked Bank Account Details Strip (Real Banking Integration) */}
+          {/* Linked Bank Account Details Strip */}
           <div className="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-emerald-50/90 via-slate-50 to-white dark:from-slate-850 dark:via-slate-850 dark:to-slate-900 border-2 border-emerald-200/90 dark:border-slate-700 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 shadow-xs">
             <div className="flex items-center space-x-3.5">
               <div className="h-11 w-11 rounded-2xl bg-white dark:bg-slate-800 border-2 border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-lg font-black shrink-0 shadow-xs">
                 <FaUniversity className="w-5 h-5" />
               </div>
               <div>
-                <div className="flex items-center space-x-2">
-                  <span className="text-xs font-black text-slate-900 dark:text-white">State Bank of India (SBI)</span>
-                  <span className="inline-flex items-center gap-1 text-[9px] font-black bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-300 dark:border-emerald-700">
-                    <FaCheckCircle className="text-[8px]" /> PRIMARY LINKED A/C
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-black text-slate-900 dark:text-white">No bank account linked yet</span>
+                  <span className="inline-flex items-center gap-1 text-[9px] font-black bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded-full border border-slate-300 dark:border-slate-600">
+                    NOT VERIFIED
                   </span>
                 </div>
-                <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
-                  <span>A/C: <strong className="font-mono text-slate-900 dark:text-white">•••• •••• 4921</strong></span>
-                  <span className="text-slate-300 dark:text-slate-600">|</span>
-                  <span>IFSC: <strong className="font-mono text-slate-800 dark:text-slate-200">SBIN0001234</strong></span>
-                  <span className="text-slate-300 dark:text-slate-600">|</span>
-                  <span>Branch: <strong>Coimbatore Main Branch, TN</strong></span>
-                  <span className="text-slate-300 dark:text-slate-600">|</span>
-                  <span>Beneficiary: <strong>PALANI</strong></span>
+                <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 mt-0.5">
+                  Add your bank or UPI details when you submit a withdrawal request. Finance reviews every request before payout.
                 </div>
               </div>
             </div>
@@ -623,33 +577,26 @@ const RedeemRewards = () => {
                 className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs rounded-xl shadow-sm border border-emerald-600 transition flex items-center space-x-1.5 cursor-pointer active:scale-98"
               >
                 <FaExchangeAlt className="text-xs" />
-                <span>Withdraw to this Bank</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowBankWithdrawModal(true)}
-                className="px-3 py-2 bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs rounded-xl border border-slate-300 dark:border-slate-700 transition cursor-pointer"
-              >
-                Manage Banks
+                <span>Add Withdrawal Details</span>
               </button>
             </div>
           </div>
 
-          {/* Security & Bank Grade Assurance Bar */}
+          {/* Security & Processing Assurance Bar */}
           <div className="px-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border-2 border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3 text-[11px] font-bold text-slate-600 dark:text-slate-300">
             <div className="flex items-center space-x-4">
               <span className="flex items-center gap-1.5 text-slate-800 dark:text-slate-200 font-black">
-                <FaLock className="text-emerald-600 dark:text-emerald-400" /> 256-Bit SSL Encrypted
+                <FaLock className="text-emerald-600 dark:text-emerald-400" /> Secure session
               </span>
               <span className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
-                <FaCheckCircle className="text-emerald-500" /> Direct NPCI IMPS Rail
+                <FaCheckCircle className="text-emerald-500" /> Finance-reviewed payout requests
               </span>
               <span className="hidden sm:flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
-                <FaCheckCircle className="text-emerald-500" /> 0% Transaction Surcharge
+                <FaCheckCircle className="text-emerald-500" /> Local demo wallet
               </span>
             </div>
             <div className="text-[10px] font-black text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-0.5 rounded-lg border border-emerald-200 dark:border-emerald-800">
-              Guaranteed Value: 4 EcoPoints = ₹1.00 Cash
+              Conversion rate: 4 EcoPoints = ₹1.00
             </div>
           </div>
 
@@ -783,7 +730,7 @@ const RedeemRewards = () => {
                     <span>Online Transactions Passbook</span>
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">
-                    Click any transaction to view and print official bank payment receipts
+                    Local demo ledger. Click an entry to view or print its transaction record.
                   </p>
                 </div>
 
@@ -860,6 +807,14 @@ const RedeemRewards = () => {
                     </div>
                   </div>
                 ))}
+                {filteredTransactions.length === 0 && (
+                  <div className="p-8 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border-2 border-dashed border-slate-300 dark:border-slate-700 text-center space-y-1">
+                    <p className="text-sm font-black text-slate-700 dark:text-slate-200">No transactions yet</p>
+                    <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                      Payout requests, conversions, and demo wallet activity will appear here.
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -974,13 +929,26 @@ const RedeemRewards = () => {
 
         {/* Top-Up Wallet Modal */}
         {showTopUpModal && (
-          <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-slate-900/60 dark:bg-slate-950/80 backdrop-blur-sm overflow-y-auto">
-            <div className="relative w-full max-w-md bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-800 rounded-3xl p-6 sm:p-7 text-slate-800 dark:text-slate-100 shadow-2xl">
+          <div
+            className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-slate-900/60 dark:bg-slate-950/80 backdrop-blur-sm overflow-y-auto"
+            onClick={() => setShowTopUpModal(false)}
+          >
+            <div
+              ref={topUpDialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="topup-title"
+              tabIndex={-1}
+              onClick={(event) => event.stopPropagation()}
+              className="relative w-full max-w-md bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-800 rounded-3xl p-6 sm:p-7 text-slate-800 dark:text-slate-100 shadow-2xl max-h-[90dvh] overflow-y-auto"
+            >
               <button
+                type="button"
                 onClick={() => setShowTopUpModal(false)}
-                className="absolute top-5 right-5 p-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition cursor-pointer"
+                className="touch-target absolute top-5 right-5 p-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition cursor-pointer"
+                aria-label="Close top-up dialog"
               >
-                <FaTimes className="w-4 h-4" />
+                <FaTimes className="w-4 h-4" aria-hidden="true" />
               </button>
 
               <div className="flex items-center space-x-3 pb-3 border-b-2 border-slate-100 dark:border-slate-800">
@@ -988,8 +956,8 @@ const RedeemRewards = () => {
                   <FaWallet />
                 </div>
                 <div>
-                  <h4 className="text-base font-black text-slate-900 dark:text-white">Top Up Eco-Wallet Cash</h4>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold">Add money to your wallet balance instantly via UPI or Card</p>
+                  <h4 id="topup-title" className="text-base font-black text-slate-900 dark:text-white">Top Up Demo Wallet Cash</h4>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold">Adds a local balance for walkthroughs only. No real payment is processed.</p>
                 </div>
               </div>
 
@@ -1066,7 +1034,7 @@ const RedeemRewards = () => {
                     className="flex-2 py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs rounded-2xl shadow-lg border-2 border-emerald-600 transition flex items-center justify-center space-x-2 cursor-pointer active:scale-98"
                   >
                     <FaLock className="text-xs" />
-                    <span>{isToppingUp ? 'Adding Money...' : `Add ₹${topUpAmount} to Wallet`}</span>
+                    <span>{isToppingUp ? 'Adding Demo Balance...' : `Add ₹${topUpAmount} to Demo Wallet`}</span>
                   </button>
                 </div>
               </form>
@@ -1076,13 +1044,26 @@ const RedeemRewards = () => {
 
         {/* Detailed Transaction Invoice Receipt Modal */}
         {selectedTxnReceipt && (
-          <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-slate-900/60 dark:bg-slate-950/80 backdrop-blur-sm overflow-y-auto">
-            <div className="relative w-full max-w-md bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-800 rounded-3xl p-6 sm:p-7 text-slate-800 dark:text-slate-100 shadow-2xl">
+          <div
+            className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-slate-900/60 dark:bg-slate-950/80 backdrop-blur-sm overflow-y-auto"
+            onClick={() => setSelectedTxnReceipt(null)}
+          >
+            <div
+              ref={receiptDialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="txn-receipt-title"
+              tabIndex={-1}
+              onClick={(event) => event.stopPropagation()}
+              className="relative w-full max-w-md bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-800 rounded-3xl p-6 sm:p-7 text-slate-800 dark:text-slate-100 shadow-2xl max-h-[90dvh] overflow-y-auto"
+            >
               <button
+                type="button"
                 onClick={() => setSelectedTxnReceipt(null)}
-                className="absolute top-5 right-5 p-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition cursor-pointer"
+                className="touch-target absolute top-5 right-5 p-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition cursor-pointer"
+                aria-label="Close transaction record"
               >
-                <FaTimes className="w-4 h-4" />
+                <FaTimes className="w-4 h-4" aria-hidden="true" />
               </button>
 
               <div className="text-center space-y-2 pb-4 border-b-2 border-slate-100 dark:border-slate-800">

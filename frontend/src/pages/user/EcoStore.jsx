@@ -3,6 +3,7 @@ import UserLayout from '../../components/UserLayout';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import API from '../../utils/api';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 import { 
   FaStore, FaLeaf, FaCoins, FaSearch, FaFilter, FaBoxOpen, 
   FaShippingFast, FaCheckCircle, FaTree, FaShoppingBag, 
@@ -28,14 +29,15 @@ const EcoStore = () => {
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [quantity, setQuantity] = useState(1);
   const [deliveryAddress, setDeliveryAddress] = useState({
-    street: user?.addresses?.[0]?.street || '12 Green Park Avenue',
-    city: user?.addresses?.[0]?.city || 'Chennai',
+    street: user?.addresses?.[0]?.street || '',
+    city: user?.addresses?.[0]?.city || '',
     state: user?.addresses?.[0]?.state || 'Tamil Nadu',
-    zipCode: user?.addresses?.[0]?.zipCode || '600001',
-    phone: user?.phone || '9876543210'
+    zipCode: user?.addresses?.[0]?.zipCode || '',
+    phone: user?.phone || ''
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [orderSuccess, setOrderSuccess] = useState(null);
+  const redeemDialogRef = useDialogA11y(Boolean(selectedProduct), () => setSelectedProduct(null));
 
   const categories = ['All', 'Recycled Gear', 'Eco Stationery', 'Upcycled Home', 'Tree Planting', 'Vouchers'];
 
@@ -457,20 +459,33 @@ const EcoStore = () => {
 
       {/* REDEEM CONFIRMATION MODAL */}
       {selectedProduct && (
-        <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-6 shadow-2xl space-y-5 animate-in fade-in zoom-in duration-200">
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setSelectedProduct(null)}
+        >
+          <div
+            ref={redeemDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="ecostore-redeem-title"
+            tabIndex={-1}
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-6 shadow-2xl space-y-5 max-h-[90dvh] overflow-y-auto"
+          >
             
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-              <h3 className="font-black text-base text-slate-900 dark:text-white flex items-center space-x-2">
-                <FaShoppingBag className="text-emerald-500 h-4 w-4" />
+              <h3 id="ecostore-redeem-title" className="font-black text-base text-slate-900 dark:text-white flex items-center space-x-2">
+                <FaShoppingBag className="text-emerald-500 h-4 w-4" aria-hidden="true" />
                 <span>Confirm Store Order</span>
               </h3>
               <button
+                type="button"
                 onClick={() => setSelectedProduct(null)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                aria-label="Close store order modal"
+                className="touch-target p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
               >
-                <FaTimes className="h-4 w-4" />
+                <FaTimes className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 

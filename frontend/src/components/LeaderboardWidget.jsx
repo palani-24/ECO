@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { FaTrophy, FaCrown, FaSyncAlt } from 'react-icons/fa';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { Link } from 'react-router-dom';
+import { FaTrophy, FaCrown, FaSyncAlt, FaRecycle } from 'react-icons/fa';
 import { useAuth } from '../context/AuthContext';
 import { useSocket } from '../context/SocketContext';
 import api from '../utils/api';
@@ -7,47 +8,53 @@ import { getAvatarUrl, handleAvatarError } from '../utils/avatar';
 
 const LeaderboardWidget = () => {
   const { user } = useAuth();
-  const { realtimeData } = useSocket() || {};
-  const [filter, setFilter] = useState('monthly'); // 'monthly' | 'allTime'
+  const { realtimeData, isConnected } = useSocket() || {};
+  const [sortBy, setSortBy] = useState('points'); // 'points' | 'weight'
   const [leaderboardData, setLeaderboardData] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const fetchLeaderboard = async () => {
+  const fetchLeaderboard = useCallback(async () => {
     try {
       setLoading(true);
       const res = await api.get('/user/leaderboard');
-      if (res.data.success && res.data.data.length > 0) {
+      if (res.data?.success && Array.isArray(res.data.data)) {
         setLeaderboardData(res.data.data);
       } else {
-        // Fallback default list
-        setLeaderboardData([
-          { rank: 1, name: 'Ananya Sharma', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150', points: 2850, recycledKg: 142.5, tier: 'Recycling Champion', badge: '🏆 Gold Recycler' },
-          { rank: 2, name: 'Vikram Singh', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150', points: 2140, recycledKg: 107.0, tier: 'Eco Hero', badge: '🥇 Silver Recycler' },
-          { rank: 3, name: 'Priya Patel', avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150', points: 1780, recycledKg: 89.0, tier: 'Planet Saver', badge: '🥈 Bronze Recycler' },
-          { rank: 4, name: user?.name || 'Arjun Sharma', avatar: user?.profileImage || `https://ui-avatars.com/api/?name=${encodeURIComponent(user?.name || 'Arjun')}&background=10b981&color=fff`, points: user?.points || 470, recycledKg: 28.5, tier: 'Green Warrior', badge: '🎖️ Rising Star', isCurrentUser: true },
-          { rank: 5, name: 'Suresh Kumar', avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150', points: 420, recycledKg: 21.0, tier: 'Eco Scout', badge: '🌱 Green Scout' }
-        ]);
+        setLeaderboardData([]);
       }
     } catch (err) {
       console.error('Failed to load real-time leaderboard:', err);
+      setLeaderboardData([]);
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchLeaderboard();
-  }, [user]);
+  }, [fetchLeaderboard, user?._id]);
 
   // Real-Time Socket Updates (refreshes leaderboard dynamically when points/pickups arrive)
   useEffect(() => {
     if (realtimeData?.latestPickup || realtimeData?.lastPointsAwarded) {
       fetchLeaderboard();
     }
-  }, [realtimeData?.latestPickup, realtimeData?.lastPointsAwarded]);
+  }, [realtimeData?.latestPickup, realtimeData?.lastPointsAwarded, fetchLeaderboard]);
 
-  const top3 = leaderboardData.slice(0, 3);
-  const remaining = leaderboardData.slice(3);
+  const sortedData = useMemo(() => {
+    const list = [...leaderboardData];
+    if (sortBy === 'weight') {
+      list.sort((a, b) => (Number(b.recycledKg) || 0) - (Number(a.recycledKg) || 0));
+    } else {
+      list.sort((a, b) => (Number(b.points) || 0) - (Number(a.points) || 0));
+    }
+    return list.map((item, idx) => ({
+      ...item,
+      displayRank: sortBy === 'weight' ? idx + 1 : (item.rank || idx + 1)
+    }));
+  }, [leaderboardData, sortBy]);
+
+  const top3 = sortedData.slice(0, 3);
 
   return (
     <div className="bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800 p-6 rounded-3xl shadow-sm space-y-6">
@@ -56,41 +63,47 @@ const LeaderboardWidget = () => {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
         <div className="flex items-center space-x-3">
           <div className="h-10 w-10 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center text-xl border border-amber-500/20">
-            <FaTrophy className="animate-bounce" />
+            <FaTrophy aria-hidden="true" />
           </div>
           <div>
-            <h3 className="font-black text-slate-900 dark:text-white text-base flex items-center space-x-2">
+            <h3 className="font-black text-slate-900 dark:text-white text-base flex items-center flex-wrap gap-2">
               <span>Real-Time Eco Leaderboard</span>
-              <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 text-[9px] uppercase tracking-wider font-extrabold border border-emerald-500/20 flex items-center space-x-1">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-ping"></span>
-                <span>LIVE SOCKET STREAM</span>
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[9px] uppercase tracking-wider font-extrabold border border-emerald-500/20 inline-flex items-center space-x-1">
+                <span className={`h-1.5 w-1.5 rounded-full ${isConnected ? 'bg-emerald-500 animate-ping' : 'bg-amber-400'}`}></span>
+                <span>{isConnected ? 'LIVE STREAM' : 'VERIFIED'}</span>
               </span>
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Updated live as citizens recycle waste & earn points</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Updated live as citizens recycle waste &amp; earn points</p>
           </div>
         </div>
 
-        {/* Filter Switcher & Manual Refresh */}
+        {/* Sort Switcher & Manual Refresh */}
         <div className="flex items-center space-x-2">
-          <button 
+          <button
+            type="button"
             onClick={fetchLeaderboard}
-            className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-emerald-500 transition-colors text-xs"
+            className="touch-target p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-emerald-500 transition-colors text-xs flex items-center justify-center"
             title="Refresh Live Data"
+            aria-label="Refresh leaderboard"
           >
-            <FaSyncAlt className={loading ? 'animate-spin' : ''} />
+            <FaSyncAlt className={loading ? 'animate-spin' : ''} aria-hidden="true" />
           </button>
           <div className="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl text-xs font-extrabold">
             <button
-              onClick={() => setFilter('monthly')}
-              className={`px-3 py-1.5 rounded-xl transition-all ${filter === 'monthly' ? 'bg-emerald-600 text-white shadow' : 'text-slate-500 dark:text-slate-400'}`}
+              type="button"
+              aria-pressed={sortBy === 'points'}
+              onClick={() => setSortBy('points')}
+              className={`px-3 py-1.5 rounded-xl transition-all ${sortBy === 'points' ? 'bg-emerald-600 text-white shadow' : 'text-slate-500 dark:text-slate-400'}`}
             >
-              This Month
+              By Points
             </button>
             <button
-              onClick={() => setFilter('allTime')}
-              className={`px-3 py-1.5 rounded-xl transition-all ${filter === 'allTime' ? 'bg-emerald-600 text-white shadow' : 'text-slate-500 dark:text-slate-400'}`}
+              type="button"
+              aria-pressed={sortBy === 'weight'}
+              onClick={() => setSortBy('weight')}
+              className={`px-3 py-1.5 rounded-xl transition-all ${sortBy === 'weight' ? 'bg-emerald-600 text-white shadow' : 'text-slate-500 dark:text-slate-400'}`}
             >
-              All Time
+              By Weight
             </button>
           </div>
         </div>
@@ -155,8 +168,17 @@ const LeaderboardWidget = () => {
 
       {/* Real-Time Leaderboard Table List */}
       <div className="space-y-2 pt-2">
-        {leaderboardData.map((item, idx) => {
-          const isMe = item.isCurrentUser || item._id === user?._id;
+        {!loading && sortedData.length === 0 ? (
+          <div className="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 text-center space-y-2">
+            <p className="text-xs font-bold text-slate-600 dark:text-slate-300">No verified citizen rankings recorded yet.</p>
+            <Link to="/schedule-pickup" className="inline-flex items-center gap-1.5 text-xs font-black text-emerald-600 dark:text-emerald-400 hover:underline">
+              <FaRecycle aria-hidden="true" />
+              <span>Schedule a pickup to enter the rankings</span>
+            </Link>
+          </div>
+        ) : sortedData.map((item, idx) => {
+          const isMe = item.isCurrentUser || (user?._id && item._id === user._id);
+          const rank = item.displayRank;
           return (
             <div 
               key={item._id || idx}
@@ -168,12 +190,12 @@ const LeaderboardWidget = () => {
             >
               <div className="flex items-center space-x-3">
                 <span className={`h-7 w-7 rounded-xl font-black text-xs flex items-center justify-center ${
-                  item.rank === 1 ? 'bg-amber-400 text-slate-950' :
-                  item.rank === 2 ? 'bg-slate-300 text-slate-900' :
-                  item.rank === 3 ? 'bg-amber-700 text-white' :
+                  rank === 1 ? 'bg-amber-400 text-slate-950' :
+                  rank === 2 ? 'bg-slate-300 text-slate-900' :
+                  rank === 3 ? 'bg-amber-700 text-white' :
                   'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
                 }`}>
-                  {item.rank}
+                  {rank}
                 </span>
 
                 <img 
@@ -190,12 +212,12 @@ const LeaderboardWidget = () => {
                       <span className="px-2 py-0.2 rounded-full bg-emerald-500 text-white text-[9px] font-black">YOU</span>
                     )}
                   </h4>
-                  <span className="text-[10px] text-slate-400 font-bold block">{item.badge} • {item.recycledKg || (item.points * 0.15).toFixed(1)} kg Recycled</span>
+                  <span className="text-[10px] text-slate-400 font-bold block">{item.badge} • {Number(item.recycledKg || 0).toFixed(1)} kg Recycled</span>
                 </div>
               </div>
 
               <div className="text-right">
-                <span className="text-sm font-black text-emerald-500 block">+{item.points}</span>
+                <span className="text-sm font-black text-emerald-500 block">+{(item.points || 0).toLocaleString()}</span>
                 <span className="text-[9px] text-slate-400 font-bold uppercase tracking-wider">{item.tier}</span>
               </div>
             </div>

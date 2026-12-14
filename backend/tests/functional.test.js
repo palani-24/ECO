@@ -258,7 +258,6 @@ describe('driver pickup ownership', () => {
       stranger: await createDriver()
     }));
     const owner = await createUser({ points: 0 });
-    const { default: PickupRequest } = await import('../models/PickupRequest.js');
     const pickup = await createPickup({ user: owner, status: 'pending', actualWeight: undefined, completedAt: undefined });
     pickup.status = 'assigned';
     pickup.driver = assigned.driver._id;

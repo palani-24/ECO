@@ -464,7 +464,7 @@ export const resetPassword = async (req, res) => {
     await user.save();
 
     res.json({ success: true, message: 'Password reset successful' });
-  } catch (error) {
+  } catch {
     res.status(400).json({ success: false, message: 'Invalid or expired reset token' });
   }
 };

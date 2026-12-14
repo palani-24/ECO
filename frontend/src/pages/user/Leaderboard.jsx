@@ -2,11 +2,11 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { Link } from 'react-router-dom';
 import UserLayout from '../../components/UserLayout';
 import {
-  FaTrophy, FaCrown, FaUsers, FaLeaf, FaSearch, FaSyncAlt,
-  FaRecycle, FaTree, FaMapMarkerAlt, FaArrowRight, FaCheckCircle,
-  FaMedal, FaTimes, FaBolt, FaSeedling
+  FaTrophy, FaCrown, FaUsers, FaSearch, FaSyncAlt,
+  FaRecycle, FaMapMarkerAlt, FaArrowRight, FaCheckCircle,
+  FaTimes
 } from 'react-icons/fa';
-import { Award, Sparkles, TrendingUp } from 'lucide-react';
+import { Award, TrendingUp } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { useSocket } from '../../context/SocketContext';

@@ -10,6 +10,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 
 import ErrorBoundary from './components/ErrorBoundary';
 import PWAInstallBanner from './components/PWAInstallBanner';
+import OfflineSyncBanner from './components/OfflineSyncBanner';
 
 // Resilient chunk loader with automatic cache busting on Vercel deployments
 const lazyWithRetry = (componentImport) =>
@@ -121,6 +122,7 @@ function App() {
               <DistrictProvider>
                 <SocketProvider>
                 <PWAInstallBanner />
+                <OfflineSyncBanner />
                 <React.Suspense fallback={
                   <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center space-y-3">
                     <div className="h-10 w-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>

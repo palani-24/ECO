@@ -5,7 +5,7 @@ import WasteRecord from '../models/WasteRecord.js';
 import Transaction from '../models/Transaction.js';
 import { analyzeWasteImage } from '../services/aiService.js';
 import { sendNotification } from '../services/notificationService.js';
-import { emitToUser, emitToRole, broadcastEvent } from '../config/socket.js';
+import { emitToUser, emitToRole } from '../config/socket.js';
 
 // Get Driver Profile & Status
 export const getDriverProfile = async (req, res) => {

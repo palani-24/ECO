@@ -1,99 +1,138 @@
-const CACHE_NAME = 'ecoreward-v7-morning-reminder';
-const ASSETS_TO_CACHE = [
+const CACHE_NAME = 'ecoreward-v8-offline';
+const APP_SHELL = [
   '/',
   '/index.html',
   '/manifest.json',
-  '/favicon.svg'
+  '/favicon.svg',
+  '/favicon.png',
+  '/app-logo.png'
 ];
 
 // Install Service Worker immediately
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS_TO_CACHE).catch((err) => {
-        console.warn('PWA Pre-cache partial fail:', err);
-      });
-    })
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL).catch((err) => {
+      console.warn('PWA Pre-cache partial fail:', err);
+    }))
   );
 });
 
-// Activate Service Worker and purge all old caches (v1, v2, etc.)
+// Activate Service Worker and purge all old caches
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys.map((key) => {
-          if (key !== CACHE_NAME) {
-            console.log('[SW] Purging old cache:', key);
-            return caches.delete(key);
-          }
-        })
-      );
-    }).then(() => self.clients.claim())
+    caches.keys().then((keys) => Promise.all(
+      keys.map((key) => (key !== CACHE_NAME ? caches.delete(key) : Promise.resolve()))
+    )).then(() => self.clients.claim())
   );
 });
 
-// Fetch Strategy: Network-first with no-cache for navigations
-self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  
-  // Skip API requests and socket traffic
-  if (event.request.url.includes('/api/') || event.request.url.includes('/socket.io/')) {
-    return;
-  }
+const isApiGet = (request) => {
+  if (request.method !== 'GET') return false;
+  const url = new URL(request.url);
+  return url.origin === self.location.origin && url.pathname.startsWith('/api/');
+};
 
-  // HTML page navigation: always fetch newest HTML from network
-  if (event.request.mode === 'navigate') {
+const isStaticAsset = (request) => {
+  if (request.method !== 'GET') return false;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return false;
+  return /\.(?:js|css|png|jpg|jpeg|svg|webp|ico|woff2?|ttf|json|map)$/i.test(url.pathname);
+};
+
+// Fetch Strategy
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET') return;
+
+  // Skip socket traffic
+  if (request.url.includes('/socket.io/')) return;
+
+  // HTML navigation: network-first, fallback to cached shell
+  if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(event.request, { cache: 'no-cache' })
+      fetch(request, { cache: 'no-cache' })
         .then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200) {
             const clone = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+            caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', networkResponse.clone())).catch(() => {});
           }
           return networkResponse;
         })
         .catch(async () => {
-          return (await caches.match(event.request)) || (await caches.match('/index.html')) || (await caches.match('/'));
+          return (await caches.match(request)) || (await caches.match('/index.html')) || (await caches.match('/'));
         })
     );
     return;
   }
 
-  // Other assets (JS, CSS, images)
+  // API GET: network-first, cache successful JSON responses for offline reads
+  if (isApiGet(request)) {
+    event.respondWith(
+      fetch(request)
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200) {
+            const clone = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone)).catch(() => {});
+          }
+          return networkResponse;
+        })
+        .catch(async () => {
+          const cached = await caches.match(request);
+          if (cached) return cached;
+          return new Response(JSON.stringify({ success: false, message: 'Offline: no cached data available yet.' }), {
+            status: 503,
+            headers: { 'Content-Type': 'application/json' }
+          });
+        })
+    );
+    return;
+  }
+
+  // Static assets: stale-while-revalidate
+  if (isStaticAsset(request)) {
+    event.respondWith(
+      caches.match(request).then((cached) => {
+        const networkFetch = fetch(request)
+          .then((networkResponse) => {
+            if (networkResponse && networkResponse.status === 200) {
+              const clone = networkResponse.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(request, clone)).catch(() => {});
+            }
+            return networkResponse;
+          })
+          .catch(() => cached);
+        return cached || networkFetch;
+      })
+    );
+    return;
+  }
+
+  // Default: network-first then cache
   event.respondWith(
-    fetch(event.request)
+    fetch(request)
       .then((networkResponse) => {
         if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
           const clone = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, clone);
-          });
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone)).catch(() => {});
         }
         return networkResponse;
       })
-      .catch(() => {
-        return caches.match(event.request);
-      })
+      .catch(() => caches.match(request))
   );
 });
 
-
 // ==========================================
-// 🌅 MORNING 6:00 AM WASTE NOTIFICATION HANDLERS
+// MORNING 6:00 AM WASTE NOTIFICATION HANDLERS
 // ==========================================
-// Listen for real-time Web Push events from backend (even when app/tab is closed)
 self.addEventListener('push', (event) => {
   let data = {
-    title: '🌅 காலை 6:00 AM குப்பை நினைவூட்டல்!',
-    body: 'காலை வணக்கம்! இன்று உங்கள் மக்கும் & மறுசுழற்சி குப்பைகளை தரம் பிரித்து வெளியே வைக்கவும். எங்களின் தூய்மை வாகனம் விரைவில் உங்கள் பகுதிக்கு வரும்! ♻️',
+    title: 'EcoReward Morning Reminder',
+    body: 'Time to schedule your waste pickup and keep your city clean.',
     icon: '/favicon.svg',
     badge: '/favicon.svg',
-    data: {
-      url: '/schedule-pickup',
-      action: 'pickup'
-    }
+    data: { url: '/schedule-pickup', action: 'pickup' }
   };
 
   if (event.data) {
@@ -114,7 +153,7 @@ self.addEventListener('push', (event) => {
     renotify: true,
     data: data.data || { url: '/schedule-pickup' },
     actions: [
-      { action: 'book', title: 'Doorstep Pickup புக் செய்' },
+      { action: 'book', title: 'Book Pickup' },
       { action: 'open', title: 'Open App' }
     ]
   };
@@ -129,15 +168,11 @@ self.addEventListener('notificationclick', (event) => {
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
       for (let client of windowClients) {
         if (client.url.includes(self.location.origin) && 'focus' in client) {
-          if ('navigate' in client) {
-            client.navigate(urlToOpen);
-          }
+          if ('navigate' in client) client.navigate(urlToOpen);
           return client.focus();
         }
       }
-      if (clients.openWindow) {
-        return clients.openWindow(urlToOpen);
-      }
+      if (clients.openWindow) return clients.openWindow(urlToOpen);
     })
   );
 });

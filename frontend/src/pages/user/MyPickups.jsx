@@ -5,14 +5,15 @@ import DriverLiveTrackingModal from '../../components/DriverLiveTrackingModal';
 import LiveUberPickupTracker from '../../components/LiveUberPickupTracker';
 import CarbonCertificateModal from '../../components/CarbonCertificateModal';
 import api from '../../utils/api';
+import { getOfflineQueue, syncOfflineQueue, getOfflineQueueCount } from '../../utils/offlineSync';
 import { useAuth } from '../../context/AuthContext';
 import { useSocket } from '../../context/SocketContext';
 import { useToast } from '../../context/ToastContext';
 import { TableSkeleton } from '../../components/LoadingSkeleton';
-import { FaRecycle, FaClock, FaCheckCircle, FaExclamationTriangle, FaTimes, FaFileInvoice, FaEye, FaTruck, FaMedal, FaCertificate, FaStar, FaLeaf, FaCoins, FaCamera } from 'react-icons/fa';
+import { FaRecycle, FaClock, FaExclamationTriangle, FaTimes, FaFileInvoice, FaTruck, FaCertificate, FaStar, FaCoins, FaCamera } from 'react-icons/fa';
 
 const MyPickups = () => {
-  const { user } = useAuth() || {};
+  useAuth();
   const { addToast } = useToast();
   const { realtimeData } = useSocket() || {};
   const [pickups, setPickups] = useState([]);
@@ -56,21 +57,47 @@ const MyPickups = () => {
     setChatInput('');
   };
 
+  const [offlineQueue, setOfflineQueue] = useState([]);
+  const [isOnline, setIsOnline] = useState(typeof navigator === 'undefined' ? true : navigator.onLine);
+
+  useEffect(() => {
+    const refreshOffline = () => setOfflineQueue(getOfflineQueue());
+    const onOnline = () => { setIsOnline(true); refreshOffline(); };
+    const onOffline = () => { setIsOnline(false); refreshOffline(); };
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    window.addEventListener('ecoreward:offline-queue-changed', refreshOffline);
+    refreshOffline();
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+      window.removeEventListener('ecoreward:offline-queue-changed', refreshOffline);
+    };
+  }, []);
+
   useEffect(() => {
     const fetchPickups = async () => {
       try {
+        if (typeof navigator !== 'undefined' && navigator.onLine !== false && getOfflineQueueCount() > 0) {
+          await syncOfflineQueue(api, addToast, { silent: true });
+          setOfflineQueue(getOfflineQueue());
+        }
         const res = await api.get('/user/pickups');
         if (res.data.success) {
           setPickups(res.data.data);
         }
-      } catch (err) {
-        setError('Failed to fetch pickup records.');
+      } catch {
+        if (getOfflineQueueCount() > 0 || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+          setError('');
+        } else {
+          setError('Failed to fetch pickup records.');
+        }
       } finally {
         setLoading(false);
       }
     };
     fetchPickups();
-  }, []);
+  }, [addToast]);
 
   const getStatusBadge = (status) => {
     const colors = {
@@ -97,6 +124,17 @@ const MyPickups = () => {
       {/* 💻 DESKTOP WORKSPACE VIEW */}
       <div className="hidden md:block">
         <UserLayout>
+          {offlineQueue.length > 0 && (
+            <div className="mb-4 rounded-2xl border border-amber-200 dark:border-amber-800/50 bg-amber-50 dark:bg-amber-950/40 px-4 py-3 flex items-center justify-between gap-3">
+              <div>
+                <p className="text-sm font-bold text-amber-900 dark:text-amber-200">{offlineQueue.length} offline pickup request(s) waiting to sync</p>
+                <p className="text-xs text-amber-700 dark:text-amber-300">{isOnline ? 'Internet is back. You can sync them now.' : 'You are offline. They will auto-sync when internet returns.'}</p>
+              </div>
+              {isOnline && (
+                <button type="button" onClick={async () => { await syncOfflineQueue(api, addToast); setOfflineQueue(getOfflineQueue()); }} className="px-3 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-500">Sync now</button>
+              )}
+            </div>
+          )}
           <div className="flex justify-between items-center flex-wrap gap-4">
             <div className="space-y-1">
               <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white flex items-center space-x-2">

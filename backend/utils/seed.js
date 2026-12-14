@@ -1,6 +1,5 @@
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
-import connectDB from '../config/db.js';
 
 // Models
 import User from '../models/User.js';
@@ -181,7 +180,7 @@ const seedDatabase = async () => {
     console.log('Creating Users...');
     const demoPassword = process.env.SEED_DEMO_PASSWORD || 'eco@1234';
     // 1. Admin
-    const adminUser = await User.create({
+    await User.create({
       name: 'System Admin',
       email: 'admin@ecoreward.com',
       password: demoPassword,

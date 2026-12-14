@@ -40,7 +40,7 @@ export const initSocket = (server) => {
         socket.userName = user.name;
       }
       next();
-    } catch (err) {
+    } catch {
       console.log('[Socket Auth Note]: Token unverified or expired for socket', socket.id);
       socket.userId = null;
       socket.userRole = 'guest';

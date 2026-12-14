@@ -1,10 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { 
-  FaCalendarAlt, FaClock, FaMapMarkerAlt, FaCheck, 
-  FaCamera, FaLeaf, FaCoins, FaTrash, FaCheckCircle,
-  FaWeightHanging, FaArrowRight, FaCrosshairs, FaPlus, FaMinus, FaSpinner
+import {
+  FaMapMarkerAlt, FaCamera, FaLeaf, FaCoins,
+  FaCrosshairs, FaPlus, FaMinus, FaSpinner
 } from 'react-icons/fa';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -14,6 +12,7 @@ import api from '../utils/api';
 import { triggerConfetti } from '../utils/confetti';
 import { triggerHaptic } from '../utils/mobileNative';
 import { soundFx } from '../utils/audioFeedback';
+import { saveOfflinePickup, getOfflineQueueCount, isOfflineError } from '../utils/offlineSync';
 
 // Expanded Categories with illustrations and scrap rates
 const CATEGORIES = [
@@ -397,6 +396,19 @@ const MobileSchedulePickup = () => {
       isDemo
     };
 
+    // Offline-first: queue pickup locally when there is no connection.
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      const queued = saveOfflinePickup(payload);
+      setIsSubmitting(false);
+      if (queued) {
+        addToast(`📡 Offline mode: pickup saved locally (${getOfflineQueueCount()} pending). It will auto-sync when internet returns.`, 'info', 'Saved Offline');
+        setTimeout(() => navigate('/my-pickups'), 800);
+      } else {
+        addToast('Could not save pickup offline. Please try again.', 'error');
+      }
+      return;
+    }
+
     try {
       const res = await api.post('/user/pickups', payload);
       setIsSubmitting(false);
@@ -411,6 +423,15 @@ const MobileSchedulePickup = () => {
         addToast(res.data?.message || 'Failed to submit pickup request', 'error');
       }
     } catch (err) {
+      if (isOfflineError(err)) {
+        const queued = saveOfflinePickup(payload);
+        setIsSubmitting(false);
+        if (queued) {
+          addToast(`📡 Network unavailable. Pickup saved offline (${getOfflineQueueCount()} pending) and will auto-sync.`, 'info', 'Saved Offline');
+          setTimeout(() => navigate('/my-pickups'), 800);
+          return;
+        }
+      }
       setIsSubmitting(false);
       const msg = err.response?.data?.message || 'Could not schedule pickup. Please try again.';
       addToast(msg, 'error');

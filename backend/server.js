@@ -137,12 +137,12 @@ app.get('/', (req, res) => {
 });
 
 // Custom 404 Route
-app.use((req, res, next) => {
+app.use((req, res) => {
   res.status(404).json({ success: false, message: `Route not found - ${req.originalUrl}` });
 });
 
-// Global Error Handler
-app.use((err, req, res, next) => {
+// Global Error Handler (4 parameters required by Express error middleware signature)
+app.use((err, req, res, _next) => {
   console.error('[Global Error Handler]', err.stack);
   res.status(err.status || 500).json({
     success: false,

@@ -3,6 +3,8 @@ import { io } from 'socket.io-client';
 import { useAuth } from './AuthContext';
 import { useToast } from './ToastContext';
 import { triggerMorningWasteNotification, subscribeDeviceToPushNotifications } from '../utils/morningWasteReminder';
+import api from '../utils/api';
+import { initOfflineAutoSync } from '../utils/offlineSync';
 
 const SocketContext = createContext(null);
 
@@ -17,6 +19,13 @@ export const SocketProvider = ({ children }) => {
 
   const { user, updateUserPoints } = useAuth();
   const { addToast } = useToast();
+
+  useEffect(() => {
+    const cleanupOfflineSync = initOfflineAutoSync(api, addToast);
+    return () => {
+      if (typeof cleanupOfflineSync === 'function') cleanupOfflineSync();
+    };
+  }, [addToast]);
 
   useEffect(() => {
     const token = localStorage.getItem('token');

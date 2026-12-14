@@ -7,9 +7,8 @@ import Coupon from '../models/Coupon.js';
 import Transaction from '../models/Transaction.js';
 import Notification from '../models/Notification.js';
 import Challenge from '../models/Challenge.js';
-import WasteRecord from '../models/WasteRecord.js';
 import { sendNotification } from '../services/notificationService.js';
-import { emitToUser, emitToRole, broadcastEvent } from '../config/socket.js';
+import { emitToUser, emitToRole } from '../config/socket.js';
 
 // Update User Profile
 export const editProfile = async (req, res) => {

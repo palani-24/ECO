@@ -1,6 +1,5 @@
 
 import fs from 'fs';
-import path from 'path';
 
 /**
  * EcoReward AI Waste Detection & Vision Engine

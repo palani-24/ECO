@@ -5,6 +5,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import path from 'path';
+import os from 'os';
 import { fileURLToPath } from 'url';
 import connectDB, { getDBStatus } from './config/db.js';
 import { initSocket } from './config/socket.js';
@@ -33,6 +34,7 @@ connectDB().catch((err) => {
 });
 
 const app = express();
+app.set('trust proxy', 1);
 const server = http.createServer(app);
 
 // HTTP Keep-Alive & Sockets Configuration for high concurrent throughput
@@ -57,7 +59,10 @@ app.use(cors({
 app.use(compressionMiddleware({ threshold: 1024, level: 6 }));
 
 // Serve uploads folder for user DP / profile images with client-side caching
-app.use('/uploads', express.static(path.join(__dirname, 'uploads'), {
+const uploadsStaticDir = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'ecoreward-uploads')
+  : path.join(__dirname, 'uploads');
+app.use('/uploads', express.static(uploadsStaticDir, {
   maxAge: '7d',
   etag: true
 }));

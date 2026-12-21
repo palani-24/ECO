@@ -1,16 +1,34 @@
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
+import os from 'os';
 
-// Ensure uploads directory exists
-const uploadDir = 'uploads/profiles';
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true });
-}
+const getUploadDir = () => (
+  process.env.VERCEL
+    ? path.join(os.tmpdir(), 'ecoreward-uploads', 'profiles')
+    : path.join('uploads', 'profiles')
+);
+
+const ensureUploadDir = (dir) => {
+  try {
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
+    return true;
+  } catch (err) {
+    console.warn('[Upload Middleware] Upload directory unavailable:', err.message);
+    return false;
+  }
+};
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, uploadDir);
+    const uploadDir = getUploadDir();
+    if (ensureUploadDir(uploadDir)) {
+      cb(null, uploadDir);
+    } else {
+      cb(new Error('File upload storage unavailable in this environment'));
+    }
   },
   filename: (req, file, cb) => {
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);

@@ -2,11 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { 
-  FaCalendarAlt, FaHistory, FaGift, FaUser, FaBell, FaSignOutAlt, 
+  FaCalendarAlt, FaHistory, FaUser, FaSignOutAlt, 
   FaClipboardList, FaChartLine, FaTruck, FaUsers, FaCogs, FaTicketAlt,
-  FaCoins, FaTrophy, FaQuestionCircle, FaLeaf, FaClock, FaLock, FaComments, 
-  FaStore, FaBars, FaTimes, FaRecycle, FaEllipsisH, FaBuilding,
-  FaMapPin, FaExclamationTriangle, FaCamera, FaGraduationCap
+  FaCoins, FaTrophy, FaComments, 
+  FaStore, FaBars, FaTimes, FaEllipsisH, FaBuilding,
+  FaMapPin, FaExclamationTriangle, FaCamera, FaGraduationCap, FaLeaf
 } from 'react-icons/fa';
 import { getAvatarUrl, handleAvatarError } from '../utils/avatar';
 
@@ -144,18 +144,23 @@ const Sidebar = () => {
   const isDriver = user.role === 'driver';
   const isAdmin = user.role === 'admin';
   const isMunicipality = user.role === 'municipality';
-  const isCustomer = !isDriver && !isAdmin && !isMunicipality;
+  const displayName = user?.name?.replace(/\s*\([^)]*\)/g, '') || (isDriver ? 'Palani Driver' : 'Palani');
+  const roleLabel = isDriver ? 'EV Fleet Pilot' : isAdmin ? 'System Admin' : isMunicipality ? 'Ward Officer' : 'Eco Guardian';
+  const tierLabel = isDriver ? 'Tier 1 EV Pilot' : isAdmin ? 'Clearance Level 5' : isMunicipality ? 'Zone Commander' : 'Level 6 Citizen';
+  const tierMeta = isDriver ? '98% On-Time' : isAdmin ? 'Online' : isMunicipality ? 'Ward 12' : '777 to Level 7';
+  const pointsLabel = isDriver ? '★ 4.9' : isAdmin ? 'ROOT' : isMunicipality ? 'GOV' : `${user?.points ?? 2634} pts`;
 
   return (
     <>
-      {/* Desktop Sidebar (Clean Dual-Theme High-Contrast Navigation Panel) */}
-      <aside className="w-full h-[calc(100vh-6rem)] rounded-[28px] bg-white/80 dark:bg-[#0b1726]/85 backdrop-blur-xl border border-slate-200/70 dark:border-slate-800/80 shadow-[0_20px_50px_-30px_rgba(15,23,42,0.35)] flex flex-col justify-between p-3.5 text-slate-900 dark:text-slate-100 transition-all select-none">
+      {/* Desktop Sidebar — refreshed EcoReward shell */}
+      <aside className="flex h-[calc(100vh-6.25rem)] w-full select-none flex-col justify-between rounded-[28px] border border-[#DDE7DD] bg-white/90 p-3.5 text-[#10231B] shadow-[0_24px_60px_-40px_rgba(11,42,30,0.45)] backdrop-blur-xl transition-colors dark:border-[#1A3227] dark:bg-[#0C1F17]/90 dark:text-[#F3F8F2]">
         
-        {/* User Profile Quick Card */}
-        <div className="shrink-0 p-3.5 bg-gradient-to-br from-slate-50/90 to-emerald-50/40 dark:from-slate-900/70 dark:to-emerald-950/20 border border-slate-200/70 dark:border-slate-800/80 rounded-2xl flex flex-col gap-2.5 shadow-sm relative overflow-hidden group">
-          <div className="flex items-center space-x-2.5 relative z-10">
+        {/* Profile Brand Card */}
+        <div className="relative shrink-0 overflow-hidden rounded-[22px] bg-[#0B2A1E] p-3.5 text-[#F3F8F2]">
+          <div className="brand-grid" aria-hidden="true" />
+          <div className="relative z-10 flex items-center gap-2.5">
             <div className="relative shrink-0">
-              <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-black flex items-center justify-center text-sm shadow-sm ring-2 ring-emerald-500/25 overflow-hidden">
+              <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-[14px] bg-[#D7F27C] text-sm font-bold text-[#0B2A1E]">
                 {user?.profileImage && !user.profileImage.includes('dicebear') ? (
                   <img 
                     src={getAvatarUrl(user, user?.name)} 
@@ -167,53 +172,49 @@ const Sidebar = () => {
                   <span>{(user?.name || (isDriver ? 'Driver' : 'User')).charAt(0).toUpperCase()}</span>
                 )}
               </div>
-              <span className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900 flex items-center justify-center">
-                <span className="h-1.5 w-1.5 rounded-full bg-white"></span>
+              <span className="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#D7F27C] ring-2 ring-[#0B2A1E]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#0B2A1E]" />
               </span>
             </div>
             
-            <div className="flex-1 min-w-0">
-              <h4 className="font-black text-slate-900 dark:text-white text-xs truncate leading-tight" title={user?.name}>
-                {user?.name?.replace(/\s*\([^)]*\)/g, '') || (isDriver ? 'Palani Driver' : 'Palani')}
+            <div className="min-w-0 flex-1">
+              <h4 className="truncate text-xs font-semibold leading-tight text-[#F3F8F2]" title={user?.name}>
+                {displayName}
               </h4>
-              <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-extrabold flex items-center space-x-1 pt-0.5">
+              <span className="flex items-center gap-1 pt-1 text-[10px] font-medium text-[#D7F27C]">
                 {isDriver ? <FaTruck className="h-2.5 w-2.5 shrink-0" /> : <FaLeaf className="h-2.5 w-2.5 shrink-0" />}
-                <span className="capitalize">
-                  {isDriver ? 'EV Fleet Pilot' : isAdmin ? 'System Admin' : isMunicipality ? 'Ward Officer' : 'Eco Guardian'}
-                </span>
+                <span>{roleLabel}</span>
               </span>
             </div>
 
-            <div className="text-right shrink-0">
-              <span className="px-2.5 py-0.5 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-black rounded-lg block border border-emerald-500/20 shadow-2xs">
-                {isDriver ? '★ 4.9' : isAdmin ? 'ROOT' : isMunicipality ? 'GOV' : '2634 pts'}
-              </span>
-            </div>
+            <span className="shrink-0 rounded-full border border-white/15 bg-white/[0.08] px-2.5 py-0.5 text-[10px] font-semibold text-[#D7F27C]">
+              {pointsLabel}
+            </span>
           </div>
 
-          {/* Mini Eco Level Tier Strip */}
-          <div className="pt-1.5 border-t border-slate-200/80 dark:border-slate-800 space-y-1">
-            <div className="flex items-center justify-between text-[10px] font-bold">
-              <span className="text-emerald-600 dark:text-emerald-400 font-black flex items-center gap-1">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                {isDriver ? 'Tier 1 EV Pilot' : isAdmin ? 'Clearance Level 5' : isMunicipality ? 'Zone Commander' : 'Level 6 Citizen'}
+          {/* Tier Progress Strip */}
+          <div className="relative z-10 mt-3 space-y-1.5 border-t border-white/10 pt-2.5">
+            <div className="flex items-center justify-between gap-2 text-[10px]">
+              <span className="flex items-center gap-1.5 font-medium text-[#C6D9CD]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#D7F27C]" />
+                {tierLabel}
               </span>
-              <span className="text-slate-600 dark:text-slate-400 font-extrabold text-[9px] bg-white dark:bg-slate-800 px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700">
-                {isDriver ? '98% On-Time' : isAdmin ? 'Online' : isMunicipality ? 'Ward 12' : '777 to Level 7'}
+              <span className="rounded-full bg-white/[0.08] px-2 py-0.5 text-[9px] font-semibold text-[#AFC8B9]">
+                {tierMeta}
               </span>
             </div>
-            <div className="w-full bg-slate-200/80 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
+            <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
               <div 
-                className="bg-gradient-to-r from-emerald-500 to-teal-400 h-full rounded-full transition-all duration-500" 
+                className="h-full rounded-full bg-[#D7F27C] transition-all duration-500" 
                 style={{ width: isDriver ? '92%' : '78%' }}
-              ></div>
+              />
             </div>
           </div>
         </div>
 
         {/* Middle Scrollable Section */}
-        <div className="flex-1 min-h-0 overflow-y-auto pr-1 my-2 space-y-1 scrollbar-thin scrollbar-thumb-slate-200">
-          <span className="text-[10px] uppercase font-extrabold tracking-[0.18em] text-slate-400 dark:text-slate-500 px-2 block mb-2">
+        <div className="my-2 min-h-0 flex-1 space-y-1 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-[#DDE7DD]">
+          <span className="mb-2 block px-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#8A9A90]">
             Navigation
           </span>
           {links.map((link, idx) => {
@@ -225,26 +226,30 @@ const Sidebar = () => {
                 to={link.path}
                 end={link.path.indexOf('?') === -1}
                 className={
-                  `group flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] transition-all duration-200 cursor-pointer ${
+                  `group flex cursor-pointer items-center justify-between rounded-[14px] px-3 py-2 text-[13px] transition-colors duration-200 ${
                     active
-                      ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md shadow-emerald-500/20 font-bold'
-                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-emerald-500/8 dark:hover:bg-slate-800/70 font-medium'
+                      ? 'bg-[#0B2A1E] font-semibold text-[#F3F8F2] dark:bg-[#D7F27C] dark:text-[#0B2A1E]'
+                      : 'font-medium text-[#5B6B62] hover:bg-[#0B2A1E]/[0.05] hover:text-[#0B2A1E] dark:text-[#AFC8B9] dark:hover:bg-white/[0.06] dark:hover:text-[#F3F8F2]'
                   }`
                 }
               >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${active ? 'bg-white/15 text-white' : 'bg-slate-100/80 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 group-hover:bg-emerald-500/12 group-hover:text-emerald-600 dark:group-hover:text-emerald-300'}`}>
-                    <Icon className="h-4 w-4" />
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-colors ${
+                    active 
+                      ? 'bg-[#D7F27C] text-[#0B2A1E] dark:bg-[#0B2A1E] dark:text-[#D7F27C]' 
+                      : 'bg-[#F1F5EE] text-[#5B6B62] group-hover:bg-[#DDE7DD] group-hover:text-[#0B2A1E] dark:bg-white/[0.06] dark:text-[#AFC8B9]'
+                  }`}>
+                    <Icon className="h-3.5 w-3.5" />
                   </div>
                   <span className="truncate tracking-tight">{link.label}</span>
                 </div>
                 {link.badge && (
-                  <span className={`px-1.5 py-0.5 rounded-md text-[9px] font-bold shrink-0 uppercase tracking-wider ${
+                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-[9px] font-semibold ${
                     active 
-                      ? 'bg-white/15 text-white' 
+                      ? 'bg-[#0B2A1E] text-[#D7F27C] dark:bg-[#0B2A1E]' 
                       : link.badge === 'LIVE' || link.badge === 'ALERT'
-                      ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/15'
-                      : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/15'
+                      ? 'border border-rose-500/20 bg-rose-500/10 text-rose-600 dark:text-rose-300'
+                      : 'border border-[#0D7A52]/15 bg-[#0D7A52]/10 text-[#0D7A52] dark:border-[#D7F27C]/20 dark:bg-[#D7F27C]/10 dark:text-[#D7F27C]'
                   }`}>
                     {link.badge}
                   </span>
@@ -253,105 +258,103 @@ const Sidebar = () => {
             );
           })}
 
-          {/* Role-specific Mini Stats Card (Inside scrollable body, so it never pushes the logout button off!) */}
+          {/* Role-aware mini summary card */}
           {isDriver ? (
-            <div className="mt-2 p-2.5 bg-gradient-to-br from-emerald-50/80 via-white/80 to-teal-50/50 dark:from-slate-800/60 dark:to-slate-800/30 border border-emerald-500/20 rounded-2xl shadow-2xs space-y-1.5">
+            <div className="mt-3 space-y-2 rounded-[18px] border border-[#DDE7DD] bg-[#F7F9F4] p-3 dark:border-[#1A3227] dark:bg-white/[0.04]">
               <div className="flex items-center justify-between text-[10px]">
-                <div className="flex items-center gap-1.5 font-black text-emerald-900 dark:text-emerald-300">
-                  <FaTruck className="h-3 w-3 text-emerald-600" />
+                <div className="flex items-center gap-1.5 font-semibold text-[#0B2A1E] dark:text-[#F3F8F2]">
+                  <FaTruck className="h-3 w-3 text-[#0D7A52] dark:text-[#D7F27C]" />
                   <span>Fleet Telematics</span>
                 </div>
-                <span className="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300 text-[9px] font-black uppercase tracking-wider">
-                  ONLINE
+                <span className="rounded-full bg-[#0D7A52]/10 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-[#0D7A52] dark:bg-[#D7F27C]/10 dark:text-[#D7F27C]">
+                  Online
                 </span>
               </div>
-              <div className="grid grid-cols-2 gap-1.5 text-center pt-0.5">
-                <div className="bg-white/80 dark:bg-slate-800/80 p-1.5 rounded-xl border border-slate-200/50 dark:border-slate-700/50 shadow-2xs">
-                  <div className="text-xs font-black text-slate-900 dark:text-white">18 Done</div>
-                  <div className="text-[9px] font-bold text-slate-500 dark:text-slate-400">Pickups Today</div>
+              <div className="grid grid-cols-2 gap-1.5 text-center">
+                <div className="rounded-xl border border-[#DDE7DD] bg-white p-2 dark:border-[#1A3227] dark:bg-[#0C1F17]">
+                  <div className="text-xs font-bold text-[#0B2A1E] dark:text-[#F3F8F2]">18 Done</div>
+                  <div className="text-[9px] font-medium text-[#5B6B62] dark:text-[#9FB3A6]">Pickups Today</div>
                 </div>
-                <div className="bg-white/80 dark:bg-slate-800/80 p-1.5 rounded-xl border border-slate-200/50 dark:border-slate-700/50 shadow-2xs">
-                  <div className="text-xs font-black text-emerald-600 dark:text-emerald-400">88% Batt</div>
-                  <div className="text-[9px] font-bold text-slate-500 dark:text-slate-400">EV Range 48km</div>
+                <div className="rounded-xl border border-[#DDE7DD] bg-white p-2 dark:border-[#1A3227] dark:bg-[#0C1F17]">
+                  <div className="text-xs font-bold text-[#0D7A52] dark:text-[#D7F27C]">88% Batt</div>
+                  <div className="text-[9px] font-medium text-[#5B6B62] dark:text-[#9FB3A6]">EV Range 48km</div>
                 </div>
               </div>
             </div>
           ) : (
-            <div className="mt-2 p-2.5 bg-white/70 dark:bg-slate-800/50 backdrop-blur-md border border-white/80 dark:border-white/10 rounded-2xl shadow-xs space-y-1.5">
+            <div className="mt-3 space-y-2 rounded-[18px] border border-[#DDE7DD] bg-[#F7F9F4] p-3 dark:border-[#1A3227] dark:bg-white/[0.04]">
               <div className="flex items-center justify-between text-[10px]">
-                <div className="flex items-center gap-1.5 font-black text-emerald-900 dark:text-emerald-300">
-                  <FaLeaf className="h-3 w-3 text-emerald-600" />
+                <div className="flex items-center gap-1.5 font-semibold text-[#0B2A1E] dark:text-[#F3F8F2]">
+                  <FaLeaf className="h-3 w-3 text-[#0D7A52] dark:text-[#D7F27C]" />
                   <span>Eco Impact</span>
                 </div>
-                <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[9px] font-black uppercase tracking-wider">
+                <span className="rounded-full bg-[#0D7A52]/10 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-[#0D7A52] dark:bg-[#D7F27C]/10 dark:text-[#D7F27C]">
                   Verified
                 </span>
               </div>
-              <div className="grid grid-cols-2 gap-1.5 text-center pt-0.5">
-                <div className="bg-slate-50/80 dark:bg-slate-800/80 p-1.5 rounded-xl border border-slate-200/50 dark:border-slate-700/50 shadow-2xs">
-                  <div className="text-xs font-black text-slate-900 dark:text-white">333.6 kg</div>
-                  <div className="text-[9px] font-bold text-slate-500 dark:text-slate-400">Recycled</div>
+              <div className="grid grid-cols-2 gap-1.5 text-center">
+                <div className="rounded-xl border border-[#DDE7DD] bg-white p-2 dark:border-[#1A3227] dark:bg-[#0C1F17]">
+                  <div className="text-xs font-bold text-[#0B2A1E] dark:text-[#F3F8F2]">333.6 kg</div>
+                  <div className="text-[9px] font-medium text-[#5B6B62] dark:text-[#9FB3A6]">Recycled</div>
                 </div>
-                <div className="bg-slate-50/80 dark:bg-slate-800/80 p-1.5 rounded-xl border border-slate-200/50 dark:border-slate-700/50 shadow-2xs">
-                  <div className="text-xs font-black text-emerald-600 dark:text-emerald-400">500.4 kg</div>
-                  <div className="text-[9px] font-bold text-slate-500 dark:text-slate-400">CO₂ Saved</div>
+                <div className="rounded-xl border border-[#DDE7DD] bg-white p-2 dark:border-[#1A3227] dark:bg-[#0C1F17]">
+                  <div className="text-xs font-bold text-[#0D7A52] dark:text-[#D7F27C]">500.4 kg</div>
+                  <div className="text-[9px] font-medium text-[#5B6B62] dark:text-[#9FB3A6]">CO₂ Saved</div>
                 </div>
               </div>
             </div>
           )}
         </div>
 
-        {/* Bottom District AQI & Logout Button (ALWAYS pinned & visible at the bottom) */}
-        <div className="shrink-0 pt-2 border-t border-slate-200/50 dark:border-slate-700/50 space-y-1.5">
-          <div className="flex items-center justify-between px-2 text-[10px] text-slate-500 dark:text-slate-400 font-bold">
-            <span className="flex items-center space-x-1.5">
-              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span className="text-emerald-600 dark:text-emerald-400 font-black">Live Eco Grid</span>
+        {/* Bottom status & logout */}
+        <div className="shrink-0 space-y-2 border-t border-[#DDE7DD] pt-2.5 dark:border-[#1A3227]">
+          <div className="flex items-center justify-between px-1 text-[10px] font-medium text-[#5B6B62] dark:text-[#9FB3A6]">
+            <span className="flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-[#0D7A52] dark:bg-[#D7F27C]" />
+              <span className="font-semibold text-[#0B2A1E] dark:text-[#F3F8F2]">Live Eco Grid</span>
             </span>
-            <span className="text-slate-400 dark:text-slate-500 font-medium">Net Positive</span>
+            <span>Net positive</span>
           </div>
 
           <button
             onClick={handleLogout}
-            className="w-full flex items-center justify-center space-x-2 px-3 py-2 rounded-xl bg-rose-50/80 hover:bg-rose-100/90 dark:bg-rose-950/30 dark:hover:bg-rose-900/40 text-rose-600 dark:text-rose-400 text-xs font-bold transition-all border border-rose-200/80 dark:border-rose-900/40 cursor-pointer active:scale-98 shadow-xs"
+            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[#DDE7DD] bg-white px-3 py-2 text-xs font-semibold text-[#5B6B62] transition-colors hover:border-[#0D7A52]/30 hover:text-[#0B2A1E] active:scale-[0.98] dark:border-[#1A3227] dark:bg-white/[0.04] dark:text-[#AFC8B9] dark:hover:text-[#F3F8F2]"
           >
             <FaSignOutAlt className="h-3.5 w-3.5" />
-            <span>Logout Account</span>
+            <span>Log out</span>
           </button>
         </div>
       </aside>
 
-      {/* Mobile Slide-Out Drawer Side Menu (Opens on Mobile with z-[100] and click-outside dismissal) */}
+      {/* Mobile Slide-Out Drawer */}
       {isMobileDrawerOpen && (
         <div 
           onClick={() => setIsMobileDrawerOpen(false)}
-          className="md:hidden fixed inset-0 z-[100] bg-slate-950/60 backdrop-blur-sm transition-opacity animate-in fade-in duration-200"
+          className="md:hidden fixed inset-0 z-[100] bg-[#06130D]/60 backdrop-blur-sm transition-opacity animate-in fade-in duration-200"
         >
           <div 
             onClick={(e) => e.stopPropagation()}
-            className="fixed inset-y-0 left-0 w-[85%] max-w-xs bg-white border-r border-slate-200 p-5 space-y-4 flex flex-col justify-between shadow-2xl animate-in slide-in-from-left duration-300 h-full text-slate-900"
+            className="fixed inset-y-0 left-0 flex h-full w-[85%] max-w-xs flex-col justify-between space-y-4 border-r border-[#DDE7DD] bg-[#F5F7F1] p-5 text-[#10231B] shadow-2xl animate-in slide-in-from-left duration-300 dark:border-[#1A3227] dark:bg-[#0A1F16] dark:text-[#F3F8F2]"
           >
             
             {/* Drawer Header */}
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div className="flex items-center justify-between border-b border-[#DDE7DD] pb-3 dark:border-[#1A3227]">
               <div className="flex items-center space-x-2.5">
-                <img 
-                  src="/app-logo.png" 
-                  alt="EcoReward Logo" 
-                  className="h-8 w-8 rounded-xl object-contain ring-1 ring-emerald-500/30 shadow-sm" 
-                />
+                <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#0B2A1E] text-[#D7F27C]">
+                  <FaLeaf className="h-4 w-4" aria-hidden="true" />
+                </span>
                 <div>
-                  <span className="font-black text-slate-900 text-sm block leading-tight">
+                  <span className="block font-display text-sm font-bold leading-tight text-[#0B2A1E] dark:text-[#F3F8F2]">
                     EcoReward
                   </span>
-                  <span className="text-[10px] text-emerald-600 font-bold capitalize">
-                    {user.role} Navigation
+                  <span className="text-[10px] font-medium capitalize text-[#0D7A52] dark:text-[#D7F27C]">
+                    {user.role} navigation
                   </span>
                 </div>
               </div>
               <button
                 onClick={() => setIsMobileDrawerOpen(false)}
-                className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+                className="rounded-xl bg-white p-2.5 text-[#5B6B62] border border-[#DDE7DD] transition-colors hover:text-[#0B2A1E] dark:border-[#1A3227] dark:bg-white/[0.06] dark:text-[#AFC8B9]"
                 aria-label="Close navigation menu"
               >
                 <FaTimes className="h-4 w-4" />
@@ -359,23 +362,23 @@ const Sidebar = () => {
             </div>
 
             {/* Mobile User Profile Quick Card */}
-            <div className="p-3.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl flex items-center space-x-3 shadow-xs">
+            <div className="flex items-center space-x-3 rounded-[18px] border border-[#DDE7DD] bg-white p-3.5 dark:border-[#1A3227] dark:bg-[#0C1F17]">
               <img 
                 src={getAvatarUrl(user, user?.name)} 
                 onError={(e) => handleAvatarError(e, user?.name)}
                 alt={user?.name || 'User'} 
-                className="h-11 w-11 rounded-full object-cover ring-2 ring-emerald-500/40 shadow-sm bg-white"
+                className="h-11 w-11 rounded-[14px] object-cover bg-[#EEF3EA]"
               />
-              <div className="flex-1 min-w-0">
-                <h4 className="font-black text-slate-900 text-xs truncate">
+              <div className="min-w-0 flex-1">
+                <h4 className="truncate text-xs font-semibold text-[#0B2A1E] dark:text-[#F3F8F2]">
                   {user?.name || 'User Profile'}
                 </h4>
-                <span className="text-[10px] text-emerald-600 font-extrabold flex items-center space-x-1 pt-0.5">
-                  <FaLeaf className="h-2.5 w-2.5" />
-                  <span className="capitalize">{user.role} Member</span>
+                <span className="flex items-center gap-1 pt-0.5 text-[10px] font-medium capitalize text-[#5B6B62] dark:text-[#AFC8B9]">
+                  <FaLeaf className="h-2.5 w-2.5 text-[#0D7A52] dark:text-[#D7F27C]" />
+                  <span>{user.role} member</span>
                 </span>
               </div>
-              <span className="px-2.5 py-1 bg-emerald-50 text-emerald-700 text-[10px] font-black rounded-lg border border-emerald-500/25 shrink-0">
+              <span className="shrink-0 rounded-full bg-[#D7F27C] px-2.5 py-1 text-[10px] font-bold text-[#0B2A1E]">
                 {user.points || 0} pts
               </span>
             </div>
@@ -386,25 +389,25 @@ const Sidebar = () => {
                 <NavLink
                   to="/schedule-pickup"
                   onClick={() => setIsMobileDrawerOpen(false)}
-                  className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-500/30 text-emerald-700 flex items-center space-x-2 text-xs font-black hover:bg-emerald-100 transition"
+                  className="flex items-center space-x-2 rounded-xl bg-[#0B2A1E] px-2.5 py-2.5 text-xs font-semibold text-[#F3F8F2] transition-colors hover:bg-[#143B2C]"
                 >
-                  <FaCalendarAlt className="text-xs shrink-0" />
+                  <FaCalendarAlt className="shrink-0 text-xs text-[#D7F27C]" />
                   <span className="truncate">Book Pickup</span>
                 </NavLink>
                 <NavLink
                   to="/redeem"
                   onClick={() => setIsMobileDrawerOpen(false)}
-                  className="p-2.5 rounded-xl bg-teal-50 border border-teal-500/30 text-teal-700 flex items-center space-x-2 text-xs font-black hover:bg-teal-100 transition"
+                  className="flex items-center space-x-2 rounded-xl border border-[#DDE7DD] bg-white px-2.5 py-2.5 text-xs font-semibold text-[#0B2A1E] transition-colors hover:border-[#0D7A52]/30 dark:border-[#1A3227] dark:bg-white/[0.06] dark:text-[#F3F8F2]"
                 >
-                  <FaCoins className="text-xs shrink-0" />
+                  <FaCoins className="shrink-0 text-xs text-[#0D7A52] dark:text-[#D7F27C]" />
                   <span className="truncate">Redeem Cash</span>
                 </NavLink>
               </div>
             )}
 
             {/* Full Scrollable Navigation Links List for Mobile */}
-            <div className="flex-1 overflow-y-auto pr-1 space-y-1.5 scrollbar-thin">
-              <span className="text-[9px] uppercase font-black tracking-widest text-slate-400 px-3 block mb-1">
+            <div className="flex-1 space-y-1.5 overflow-y-auto pr-1 scrollbar-thin">
+              <span className="mb-1 block px-3 text-[9px] font-semibold uppercase tracking-[0.2em] text-[#8A9A90]">
                 Portal Options
               </span>
               {links.map((link, idx) => {
@@ -417,22 +420,22 @@ const Sidebar = () => {
                     onClick={() => setIsMobileDrawerOpen(false)}
                     end={link.path.indexOf('?') === -1}
                     className={
-                      `flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-black transition-all duration-200 ${
+                      `flex items-center justify-between rounded-[14px] px-3.5 py-2.5 text-xs transition-colors ${
                         active
-                          ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/25'
-                          : 'text-slate-700 hover:text-emerald-700 hover:bg-slate-100'
+                          ? 'bg-[#0B2A1E] font-semibold text-[#F3F8F2]'
+                          : 'font-medium text-[#42554A] hover:bg-[#0B2A1E]/[0.05] dark:text-[#C6D9CD] dark:hover:bg-white/[0.06]'
                       }`
                     }
                   >
                     <div className="flex items-center space-x-3">
-                      <div className={`p-1.5 rounded-xl ${active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}`}>
-                        <Icon className="h-4 w-4 shrink-0" />
+                      <div className={`rounded-xl p-1.5 ${active ? 'bg-[#D7F27C] text-[#0B2A1E]' : 'bg-white text-[#5B6B62] border border-[#DDE7DD] dark:border-[#1A3227] dark:bg-white/[0.06] dark:text-[#AFC8B9]'}`}>
+                        <Icon className="h-3.5 w-3.5 shrink-0" />
                       </div>
                       <span>{link.label}</span>
                     </div>
                     {link.badge && (
-                      <span className={`px-2 py-0.5 rounded-full text-[9px] font-black ${
-                        active ? 'bg-white/25 text-white' : 'bg-emerald-50 text-emerald-700 border border-emerald-500/25'
+                      <span className={`rounded-full px-2 py-0.5 text-[9px] font-semibold ${
+                        active ? 'bg-white/15 text-[#D7F27C]' : 'bg-[#0D7A52]/10 text-[#0D7A52] dark:bg-[#D7F27C]/10 dark:text-[#D7F27C]'
                       }`}>
                         {link.badge}
                       </span>
@@ -443,13 +446,13 @@ const Sidebar = () => {
             </div>
 
             {/* Mobile Footer Logout */}
-            <div className="pt-3 border-t border-slate-100">
+            <div className="border-t border-[#DDE7DD] pt-3 dark:border-[#1A3227]">
               <button
                 onClick={handleLogout}
-                className="w-full flex items-center justify-center space-x-2 px-4 py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-black text-xs border border-rose-200 cursor-pointer active:scale-98 transition"
+                className="flex w-full items-center justify-center gap-2 rounded-full border border-[#DDE7DD] bg-white px-4 py-2.5 text-xs font-semibold text-[#5B6B62] transition-colors hover:text-[#0B2A1E] active:scale-[0.98] dark:border-[#1A3227] dark:bg-white/[0.06] dark:text-[#AFC8B9]"
               >
                 <FaSignOutAlt className="h-4 w-4" />
-                <span>Logout Account</span>
+                <span>Log out</span>
               </button>
             </div>
 
@@ -460,7 +463,7 @@ const Sidebar = () => {
       {/* Mobile Bottom Bar with Menu Toggle */}
       <nav 
         aria-label="Mobile Navigation Bar"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 px-1.5 py-1.5 flex justify-around items-center shadow-lg pb-[calc(0.375rem+env(safe-area-inset-bottom,0px))]"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 flex items-center justify-around border-t border-[#DDE7DD] bg-[#F5F7F1]/95 px-1.5 py-1.5 shadow-[0_-12px_30px_-24px_rgba(11,42,30,0.4)] backdrop-blur-md pb-[calc(0.375rem+env(safe-area-inset-bottom,0px))] dark:border-[#1A3227] dark:bg-[#0A1F16]/95"
       >
         {mobileBottomItems.map((link, idx) => {
           const Icon = link.icon;
@@ -471,17 +474,17 @@ const Sidebar = () => {
               to={link.path}
               end={link.path.indexOf('?') === -1}
               className={
-                `flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-all active:scale-95 ${
+                `flex flex-col items-center justify-center rounded-xl px-2.5 py-1 transition-colors active:scale-95 ${
                   active 
-                    ? 'text-emerald-600 dark:text-emerald-400 font-black' 
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 font-bold'
+                    ? 'font-semibold text-[#0D7A52] dark:text-[#D7F27C]' 
+                    : 'font-medium text-[#5B6B62] hover:text-[#0B2A1E] dark:text-[#9FB3A6] dark:hover:text-[#F3F8F2]'
                 }`
               }
             >
-              <div className={`p-1 rounded-lg ${active ? 'bg-emerald-500/15' : ''}`}>
-                <Icon className="h-4.5 w-4.5" />
+              <div className={`rounded-lg p-1 ${active ? 'bg-[#0D7A52]/10 dark:bg-[#D7F27C]/10' : ''}`}>
+                <Icon className="h-4 w-4" />
               </div>
-              <span className="text-[10px] tracking-tight mt-0.5">{link.label}</span>
+              <span className="mt-0.5 text-[10px] tracking-tight">{link.label}</span>
             </NavLink>
           );
         })}
@@ -489,17 +492,17 @@ const Sidebar = () => {
         {/* 5th Button: Open Full Slide-Out Drawer with All Options */}
         <button
           onClick={() => setIsMobileDrawerOpen(true)}
-          className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-all active:scale-95 ${
+          className={`flex flex-col items-center justify-center rounded-xl px-2.5 py-1 transition-colors active:scale-95 ${
             isMobileDrawerOpen
-              ? 'text-emerald-600 dark:text-emerald-400 font-black'
-              : 'text-slate-600 dark:text-slate-300 font-black'
+              ? 'font-semibold text-[#0D7A52] dark:text-[#D7F27C]'
+              : 'font-medium text-[#5B6B62] dark:text-[#9FB3A6]'
           }`}
           aria-label="Open Full Navigation Drawer"
         >
-          <div className="p-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-            <FaBars className="h-4.5 w-4.5" />
+          <div className="rounded-lg bg-[#0B2A1E] p-1 text-[#D7F27C]">
+            <FaBars className="h-4 w-4" />
           </div>
-          <span className="text-[10px] tracking-tight mt-0.5">All Menu</span>
+          <span className="mt-0.5 text-[10px] tracking-tight">All Menu</span>
         </button>
       </nav>
     </>

@@ -115,35 +115,38 @@ const MunicipalityDashboard = () => {
       <div className="space-y-6 w-full pb-8">
         
         {/* Municipality Command Hero */}
-        <div className="page-hero p-6 sm:p-7">
-          <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-5">
+        <div className="brand-panel p-6 sm:p-7">
+          <div className="brand-grid" aria-hidden="true" />
+          <div className="relative z-10 flex flex-col justify-between gap-5 xl:flex-row xl:items-center">
             <div className="flex items-start gap-4">
               <div className="relative flex-shrink-0">
-                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-2xl shadow-lg shadow-emerald-500/20">🏛️</div>
-                <span className="absolute -bottom-1 -right-1 bg-emerald-500 text-white text-[9px] font-black px-1.5 py-0.5 rounded-md shadow uppercase">Live</span>
+                <div className="flex h-14 w-14 items-center justify-center rounded-[18px] bg-[#D7F27C] text-2xl text-[#0B2A1E]">🏛️</div>
+                <span className="absolute -bottom-1 -right-1 rounded-full bg-[#D7F27C] px-2 py-0.5 text-[9px] font-bold uppercase text-[#0B2A1E]">Live</span>
               </div>
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="section-kicker">Municipal Command Center</span>
-                  <span className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-bold border border-slate-200/70 dark:border-slate-700/70">{currentDistrict.corporation.toUpperCase()}</span>
+                  <span className="brand-kicker">Municipal command center</span>
+                  <span className="brand-chip">{currentDistrict.corporation.toUpperCase()}</span>
                 </div>
-                <h1 className="page-title">Welcome, {user?.name || `${currentDistrict.name} Officer`}</h1>
-                <p className="page-subtitle max-w-2xl">Monitor waste diversion, fleet operations, grievances, and ESG impact for {currentDistrict.name} from one command view.</p>
+                <h1 className="font-display text-[26px] font-bold leading-[1.08] tracking-[-0.03em] text-[#F3F8F2] sm:text-[32px]">
+                  Welcome, {user?.name || `${currentDistrict.name} Officer`}
+                </h1>
+                <p className="max-w-2xl text-sm leading-relaxed text-[#C6D9CD]">Monitor waste diversion, fleet operations, grievances, and ESG impact for {currentDistrict.name} from one command view.</p>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              <button onClick={openDistrictModal} className="px-3.5 py-2.5 rounded-xl bg-white/80 dark:bg-slate-800/70 hover:bg-white dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs border border-slate-200/80 dark:border-slate-700/80 transition flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-emerald-500" /><span>{currentDistrict.name}</span>
+              <button onClick={openDistrictModal} className="btn-brand-ghost px-3.5 py-2.5 text-xs">
+                <MapPin className="h-4 w-4 text-[#D7F27C]" aria-hidden="true" /><span>{currentDistrict.name}</span>
               </button>
-              <button onClick={() => setShowDispatchModal(true)} className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs shadow-md shadow-emerald-500/20 transition flex items-center gap-2">
-                <Truck className="w-4 h-4" /><span>Dispatch Fleet</span>
+              <button onClick={() => setShowDispatchModal(true)} className="btn-brand px-4 py-2.5 text-xs">
+                <Truck className="h-4 w-4" aria-hidden="true" /><span>Dispatch fleet</span>
               </button>
-              <button onClick={() => setShowAiScanner(true)} className="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-slate-900 font-bold text-xs transition flex items-center gap-2">
-                <Camera className="w-4 h-4" /><span>AI Audit</span>
+              <button onClick={() => setShowAiScanner(true)} className="btn-brand-ghost px-4 py-2.5 text-xs">
+                <Camera className="h-4 w-4 text-[#D7F27C]" aria-hidden="true" /><span>AI audit</span>
               </button>
-              <button onClick={fetchStats} title="Refresh Live Data" className="p-2.5 rounded-xl bg-white/80 dark:bg-slate-800/70 hover:bg-white dark:hover:bg-slate-800 text-slate-500 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80 transition">
-                <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+              <button onClick={fetchStats} title="Refresh live data" aria-label="Refresh live data" className="btn-brand-ghost p-2.5">
+                <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -158,20 +161,16 @@ const MunicipalityDashboard = () => {
             { label: 'Landfill Saved', value: `₹${(summary.landfillTippingSaved || 42500).toLocaleString()}`, unit: '', meta: 'Tipping cost avoided', icon: FaRupeeSign, tone: 'teal', onClick: () => setShowSavingsModal(true) },
           ].map((card) => {
             const Icon = card.icon;
-            const tones = {
-              emerald: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
-              sky: 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20',
-              rose: 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20',
-              teal: 'bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/20',
-            };
-            const cls = "stat-card h-full flex items-center gap-4 hover:border-emerald-500/30 transition-colors cursor-pointer";
+            const cls = "stat-card h-full flex items-center gap-4 hover:border-[#0D7A52]/30 transition-colors cursor-pointer";
             const body = (
               <div role="button" tabIndex={0} onClick={card.onClick} onKeyDown={(e) => e.key === 'Enter' && card.onClick?.()} className={card.onClick ? cls : cls.replace('cursor-pointer', '')}>
-                <div className={`h-12 w-12 rounded-2xl flex items-center justify-center text-xl border shrink-0 ${tones[card.tone]}`}><Icon /></div>
+                <div className="icon-tile h-12 w-12 text-xl"><Icon aria-hidden="true" /></div>
                 <div className="min-w-0">
-                  <div className="text-2xl font-black text-slate-900 dark:text-white leading-tight">{card.value} {card.unit && <span className="text-xs font-bold text-slate-500 uppercase">{card.unit}</span>}</div>
-                  <p className="text-sm font-semibold text-slate-700 dark:text-slate-200 mt-0.5">{card.label}</p>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">{card.meta}</p>
+                  <div className="font-display text-2xl font-bold leading-tight tracking-tight text-[#0B2A1E] dark:text-[#F3F8F2]">
+                    {card.value} {card.unit && <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#5B6B62] dark:text-[#AFC8B9]">{card.unit}</span>}
+                  </div>
+                  <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#5B6B62] dark:text-[#AFC8B9]">{card.label}</p>
+                  <p className="mt-0.5 block text-[11px] font-medium text-[#8A9A90] truncate">{card.meta}</p>
                 </div>
               </div>
             );
@@ -185,7 +184,7 @@ const MunicipalityDashboard = () => {
         <div id="live-fleet-section" className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           
           {/* Left Column: Live Fleet Tracking (7 Cols) */}
-          <div className="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+          <div className="lg:col-span-7 rounded-[26px] border border-[#DDE7DD] bg-white p-5 shadow-[0_20px_48px_-32px_rgba(11,42,30,0.38)] dark:border-[#1A3227] dark:bg-[#0C1F17] sm:p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center border border-emerald-500/20">
@@ -201,7 +200,7 @@ const MunicipalityDashboard = () => {
 
               <Link
                 to="/municipality/heatmap"
-                className="text-xs font-black text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1"
+                className="text-xs font-black text-[#0D7A52] dark:text-[#D7F27C] hover:underline flex items-center gap-1"
               >
                 <span>Full GIS Map</span>
                 <ChevronRight className="w-3.5 h-3.5" />
@@ -212,7 +211,7 @@ const MunicipalityDashboard = () => {
               {activeFleets.map((fleet) => (
                 <div 
                   key={fleet.id}
-                  className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-800 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  className="p-3.5 rounded-2xl bg-[#F7FAF5] dark:bg-white/[0.04] border border-slate-200/60 dark:border-slate-800 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-slate-950 text-white flex items-center justify-center font-black text-sm shadow-sm flex-shrink-0">
@@ -220,14 +219,14 @@ const MunicipalityDashboard = () => {
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <h4 className="font-black text-slate-900 dark:text-white text-xs sm:text-sm">{fleet.driver}</h4>
+                        <h4 className="font-display font-bold text-[#0B2A1E] dark:text-[#F3F8F2] text-xs sm:text-sm">{fleet.driver}</h4>
                         <span className="text-[10px] bg-amber-500/10 text-amber-600 dark:text-amber-400 font-black px-1.5 py-0.5 rounded">
                           ★ {fleet.rating}
                         </span>
                       </div>
                       <p className="text-xs text-slate-400 font-medium">{fleet.vehicle}</p>
                       <div className="flex items-center gap-2 text-[11px] text-slate-400 mt-0.5">
-                        <span className="text-emerald-600 dark:text-emerald-400 font-bold">{fleet.ward}</span>
+                        <span className="text-[#0D7A52] dark:text-[#D7F27C] font-bold">{fleet.ward}</span>
                         <span>•</span>
                         <span>Load: <strong className="text-slate-700 dark:text-slate-300">{fleet.load}</strong></span>
                       </div>
@@ -235,7 +234,7 @@ const MunicipalityDashboard = () => {
                   </div>
 
                   <div className="flex items-center justify-between sm:justify-end gap-2 border-t sm:border-t-0 pt-2 sm:pt-0 border-slate-200 dark:border-slate-700">
-                    <span className="px-2.5 py-1 text-xs font-black bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-xl border border-emerald-500/20 flex items-center gap-1.5">
+                    <span className="px-2.5 py-1 text-xs font-black bg-emerald-500/10 text-[#0D7A52] dark:text-[#D7F27C] rounded-xl border border-emerald-500/20 flex items-center gap-1.5">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                       <span>{fleet.status}</span>
                     </span>
@@ -253,7 +252,7 @@ const MunicipalityDashboard = () => {
           </div>
 
           {/* Right Column: Recent Activity & ISO Audit (5 Cols) */}
-          <div className="lg:col-span-5 bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4 flex flex-col justify-between">
+          <div className="lg:col-span-5 rounded-[26px] border border-[#DDE7DD] bg-white p-5 shadow-[0_20px_48px_-32px_rgba(11,42,30,0.38)] dark:border-[#1A3227] dark:bg-[#0C1F17] sm:p-6 space-y-4 flex flex-col justify-between">
             <div className="space-y-4">
               <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
                 <div className="flex items-center gap-2">
@@ -262,7 +261,7 @@ const MunicipalityDashboard = () => {
                 </div>
                 <button
                   onClick={fetchStats}
-                  className="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+                  className="text-xs font-bold text-[#0D7A52] dark:text-[#D7F27C] hover:underline cursor-pointer"
                 >
                   Refresh
                 </button>
@@ -270,8 +269,8 @@ const MunicipalityDashboard = () => {
 
               <div className="space-y-2.5">
                 {recentActivities.map((act) => (
-                  <div key={act.id} className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 flex items-start gap-3 text-xs">
-                    <div className="p-1.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5">
+                  <div key={act.id} className="p-3 rounded-2xl bg-[#F7FAF5] dark:bg-white/[0.04] border border-slate-100 dark:border-slate-800 flex items-start gap-3 text-xs">
+                    <div className="p-1.5 rounded-xl bg-emerald-500/10 text-[#0D7A52] dark:text-[#D7F27C] shrink-0 mt-0.5">
                       <CheckCircle2 className="w-3.5 h-3.5" />
                     </div>
                     <div className="flex-1 min-w-0">
@@ -288,11 +287,11 @@ const MunicipalityDashboard = () => {
             <div className="p-3.5 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="w-5 h-5 text-emerald-500 flex-shrink-0" />
-                <span className="text-xs font-black text-slate-900 dark:text-white">ISO 14001 Audit Ready</span>
+                <span className="text-xs font-display font-bold text-[#0B2A1E] dark:text-[#F3F8F2]">ISO 14001 Audit Ready</span>
               </div>
               <button
                 onClick={() => setShowEsgCert(true)}
-                className="text-xs font-black text-emerald-600 dark:text-emerald-400 bg-white dark:bg-slate-800 px-3 py-1 rounded-xl shadow-xs hover:bg-slate-100 transition cursor-pointer"
+                className="text-xs font-black text-[#0D7A52] dark:text-[#D7F27C] bg-white dark:bg-slate-800 px-3 py-1 rounded-xl shadow-xs hover:bg-slate-100 transition cursor-pointer"
               >
                 Certificate
               </button>
@@ -348,7 +347,7 @@ const MunicipalityDashboard = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           
           {/* Stream Breakdown (5 Cols) */}
-          <div className="lg:col-span-5 bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+          <div className="lg:col-span-5 rounded-[26px] border border-[#DDE7DD] bg-white p-5 shadow-[0_20px_48px_-32px_rgba(11,42,30,0.38)] dark:border-[#1A3227] dark:bg-[#0C1F17] sm:p-6 space-y-4">
             <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
               <div className="p-1.5 rounded-xl bg-orange-500/10 text-orange-500">
                 <Flame className="w-4 h-4" />
@@ -392,7 +391,7 @@ const MunicipalityDashboard = () => {
           </div>
 
           {/* Ward Cleanliness Table (7 Cols) */}
-          <div className="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+          <div className="lg:col-span-7 rounded-[26px] border border-[#DDE7DD] bg-white p-5 shadow-[0_20px_48px_-32px_rgba(11,42,30,0.38)] dark:border-[#1A3227] dark:bg-[#0C1F17] sm:p-6 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
               <div>
                 <h3 className="font-black text-sm sm:text-base text-slate-900 dark:text-white flex items-center gap-2">
@@ -449,11 +448,11 @@ const MunicipalityDashboard = () => {
                         {w.ward}
                       </td>
                       <td className="py-2.5 font-mono font-bold">{w.totalWeightKg} kg</td>
-                      <td className="py-2.5 font-bold text-emerald-600 dark:text-emerald-400">{w.divertedPct}%</td>
+                      <td className="py-2.5 font-bold text-[#0D7A52] dark:text-[#D7F27C]">{w.divertedPct}%</td>
                       <td className="py-2.5 font-bold">{w.cleanlinessScore}%</td>
                       <td className="py-2.5 text-right">
                         <span className={`px-2 py-0.5 text-[10px] rounded-lg font-black ${
-                          w.status === 'Excellent' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' :
+                          w.status === 'Excellent' ? 'bg-emerald-500/10 text-[#0D7A52] dark:text-[#D7F27C] border border-emerald-500/20' :
                           w.status === 'Good' ? 'bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20' :
                           'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20'
                         }`}>
@@ -508,7 +507,7 @@ const MunicipalityDashboard = () => {
                 <div className="p-2.5 bg-emerald-500/10 text-emerald-600 rounded-2xl">
                   <Truck className="w-5 h-5" />
                 </div>
-                <h3 className="text-base font-black text-slate-900 dark:text-white">Dispatch Fleet Unit</h3>
+                <h3 className="text-base font-display font-bold text-[#0B2A1E] dark:text-[#F3F8F2]">Dispatch Fleet Unit</h3>
               </div>
               <button 
                 onClick={() => setShowDispatchModal(false)}
@@ -572,7 +571,7 @@ const MunicipalityDashboard = () => {
                 <div className="p-2 bg-teal-500/10 text-teal-600 rounded-2xl">
                   <IndianRupee className="w-5 h-5" />
                 </div>
-                <h3 className="text-base font-black text-slate-900 dark:text-white">Municipal Cost Savings</h3>
+                <h3 className="text-base font-display font-bold text-[#0B2A1E] dark:text-[#F3F8F2]">Municipal Cost Savings</h3>
               </div>
               <button 
                 onClick={() => setShowSavingsModal(false)}
@@ -585,15 +584,15 @@ const MunicipalityDashboard = () => {
             <div className="p-4 bg-emerald-500/10 rounded-2xl border border-emerald-500/20 space-y-2">
               <div className="flex justify-between items-center text-xs font-bold text-slate-800 dark:text-slate-200">
                 <span>Landfill Tipping Fee Saved</span>
-                <span className="text-emerald-600 dark:text-emerald-400 text-base font-black">₹32,500</span>
+                <span className="text-[#0D7A52] dark:text-[#D7F27C] text-base font-black">₹32,500</span>
               </div>
               <div className="flex justify-between items-center text-xs font-bold text-slate-800 dark:text-slate-200">
                 <span>Recyclables Resale Value</span>
-                <span className="text-emerald-600 dark:text-emerald-400 text-base font-black">₹10,000</span>
+                <span className="text-[#0D7A52] dark:text-[#D7F27C] text-base font-black">₹10,000</span>
               </div>
               <div className="border-t border-emerald-500/30 pt-2 flex justify-between items-center text-xs font-extrabold text-slate-900 dark:text-white">
                 <span>Total Municipal Dividends</span>
-                <span className="text-emerald-600 dark:text-emerald-400 text-lg font-black">₹42,500</span>
+                <span className="text-[#0D7A52] dark:text-[#D7F27C] text-lg font-black">₹42,500</span>
               </div>
             </div>
 

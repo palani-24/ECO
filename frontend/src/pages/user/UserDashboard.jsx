@@ -380,40 +380,43 @@ const UserDashboard = () => {
           <div className="space-y-6 w-full pb-8">
         
         {/* Citizen Dashboard Hero */}
-        <div className="page-hero p-6 sm:p-7">
-          <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-6">
-            <div className="flex items-start gap-4 sm:gap-5 max-w-3xl">
+        <div className="brand-panel p-6 sm:p-7">
+          <div className="brand-grid" aria-hidden="true" />
+          <div className="relative z-10 flex flex-col gap-6 xl:flex-row xl:items-center xl:justify-between">
+            <div className="flex max-w-3xl items-start gap-4 sm:gap-5">
               <div className="relative shrink-0">
-                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border border-slate-200/70 dark:border-slate-700/70 bg-white/80 dark:bg-slate-800/70 shadow-sm">
-                  <img src="/images/hand_holding_sprout.jpg" alt="Eco Level" className="w-full h-full object-cover" />
+                <div className="h-16 w-16 overflow-hidden rounded-[20px] border border-white/15 bg-white/10 sm:h-20 sm:w-20">
+                  <img src="/images/hand_holding_sprout.jpg" alt="Eco level" className="h-full w-full object-cover" />
                 </div>
-                <span className="absolute -bottom-1.5 -right-1.5 bg-amber-400 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-full border-2 border-white dark:border-slate-900 shadow-sm">LVL 4</span>
+                <span className="absolute -bottom-1.5 -right-1.5 rounded-full bg-[#D7F27C] px-2 py-0.5 text-[10px] font-bold text-[#0B2A1E]">LVL 4</span>
               </div>
-              <div className="space-y-2 min-w-0">
+              <div className="min-w-0 space-y-2.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="section-kicker">Citizen Dashboard</span>
-                  <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold border border-emerald-500/20">🌿 Eco Guardian</span>
+                  <span className="brand-kicker">Citizen dashboard</span>
+                  <span className="brand-chip"><FaLeaf className="h-2.5 w-2.5 text-[#D7F27C]" aria-hidden="true" /> Eco Guardian</span>
                 </div>
-                <h1 className="page-title">Welcome back, <span className="text-emerald-600 dark:text-emerald-400">{user?.name ? user.name.split(' ')[0] : 'Citizen'}</span></h1>
-                <p className="page-subtitle max-w-2xl">Turn household scrap into verified environmental impact, rewards, and a cleaner {currentDistrict?.name || 'local'} community.</p>
+                <h1 className="font-display text-[26px] font-bold leading-[1.08] tracking-[-0.03em] text-[#F3F8F2] sm:text-[32px]">
+                  Welcome back, <span className="text-[#D7F27C]">{user?.name ? user.name.split(' ')[0] : 'Citizen'}</span>
+                </h1>
+                <p className="max-w-2xl text-sm leading-relaxed text-[#C6D9CD]">Turn household scrap into verified environmental impact, rewards, and a cleaner {currentDistrict?.name || 'local'} community.</p>
                 <div className="flex flex-wrap items-center gap-2 pt-1">
-                  <span className="px-2.5 py-1 rounded-lg bg-white/70 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 text-[11px] font-semibold border border-slate-200/70 dark:border-slate-700/70">🍃 {currentDistrict?.name || 'Coimbatore'} AQI 54</span>
-                  <span className="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold border border-emerald-500/20">Good &amp; Clean Air</span>
-                  <span className="px-2.5 py-1 rounded-lg bg-white/70 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 text-[11px] font-semibold border border-slate-200/70 dark:border-slate-700/70">☀️ 29°C Pleasant</span>
+                  <span className="brand-chip">{currentDistrict?.name || 'Coimbatore'} • AQI 54</span>
+                  <span className="brand-chip">Good &amp; clean air</span>
+                  <span className="brand-chip">29°C pleasant</span>
                 </div>
               </div>
             </div>
-            <div className="flex items-center gap-3 sm:gap-4 w-full xl:w-auto justify-between xl:justify-end">
+            <div className="flex w-full items-center justify-between gap-3 sm:gap-4 xl:w-auto xl:justify-end">
               <div className="flex flex-wrap items-center gap-2.5">
-                <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={() => navigate('/schedule-pickup')} className="px-5 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold rounded-xl text-xs shadow-md shadow-emerald-500/20 transition flex items-center gap-2">
-                  <FaCalendarPlus className="h-3.5 w-3.5" /><span>Schedule Pickup</span>
+                <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={() => navigate('/schedule-pickup')} className="btn-brand px-5 py-2.5 text-xs">
+                  <FaCalendarPlus className="h-3.5 w-3.5" aria-hidden="true" /><span>Schedule pickup</span>
                 </motion.button>
-                <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={() => setShowAiScanner(true)} className="px-5 py-2.5 bg-white/80 dark:bg-slate-800/70 hover:bg-white dark:hover:bg-slate-800 text-slate-800 dark:text-white font-bold rounded-xl text-xs border border-slate-200/80 dark:border-slate-700/80 transition flex items-center gap-2">
-                  <FaCamera className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" /><span>Scan Waste</span>
+                <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={() => setShowAiScanner(true)} className="btn-brand-ghost px-5 py-2.5 text-xs">
+                  <FaCamera className="h-3.5 w-3.5 text-[#D7F27C]" aria-hidden="true" /><span>Scan waste</span>
                 </motion.button>
               </div>
-              <div className="hidden lg:block shrink-0">
-                <img src="/images/green_truck.png" alt="EcoReward Green Collection Truck" className="w-40 xl:w-48 h-auto object-contain drop-shadow-lg" />
+              <div className="hidden shrink-0 lg:block">
+                <img src="/images/green_truck.png" alt="EcoReward green collection truck" className="w-40 h-auto object-contain xl:w-48" />
               </div>
             </div>
           </div>
@@ -422,23 +425,23 @@ const UserDashboard = () => {
         {/* ⚡ 1-CLICK FAST REBOOK & DAILY STREAK HUB (Mobile Consistent Design) */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
           {/* 1-Click Rebook */}
-          <div className="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center justify-between">
-            <div className="flex items-center space-x-3.5 flex-1 pr-2">
-              <div className="relative w-12 h-12 rounded-2xl overflow-hidden shadow-xs border border-slate-200 dark:border-slate-700 shrink-0 bg-slate-100 dark:bg-slate-800">
+          <div className="flex items-center justify-between rounded-[22px] border border-[#DDE7DD] bg-white p-4 shadow-[0_14px_34px_-24px_rgba(11,42,30,0.35)] dark:border-[#1A3227] dark:bg-[#0C1F17]">
+            <div className="flex flex-1 items-center gap-3.5 pr-2">
+              <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-[16px] border border-[#DDE7DD] bg-[#EEF3EA] dark:border-[#1A3227] dark:bg-white/5">
                 <img 
                   src="/images/citizen/rebook_pickup_card.jpg" 
-                  alt="Rebook Pickup" 
-                  className="w-full h-full object-cover"
+                  alt="" 
+                  className="h-full w-full object-cover"
                 />
               </div>
-              <div>
-                <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">
-                  1-Click Instant Rebook
+              <div className="min-w-0">
+                <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#8A9A90]">
+                  1-click instant rebook
                 </span>
-                <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
+                <h4 className="truncate text-xs font-semibold text-[#0B2A1E] dark:text-[#F3F8F2] sm:text-sm">
                   Repeat {lastCompletedPickup?.weight || 8.5} kg {lastCompletedPickup?.wasteCategory || 'Plastics & Paper'}
                 </h4>
-                <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold">
+                <span className="text-[11px] font-medium text-[#0D7A52] dark:text-[#D7F27C]">
                   Quick booking to saved home address
                 </span>
               </div>
@@ -449,205 +452,206 @@ const UserDashboard = () => {
                 triggerHaptic(20);
                 navigate(`/schedule-pickup?category=${encodeURIComponent(lastCompletedPickup?.wasteCategory || 'Plastic')}&weight=${lastCompletedPickup?.weight || 8.5}`);
               }}
-              className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-black text-xs shadow-sm transition shrink-0 cursor-pointer active:scale-95"
+              className="shrink-0 cursor-pointer rounded-full bg-[#0B2A1E] px-4 py-2 text-xs font-semibold text-[#F3F8F2] transition-colors hover:bg-[#143B2C] active:scale-95 dark:bg-[#D7F27C] dark:text-[#0B2A1E]"
             >
               Reorder
             </button>
           </div>
 
-          {/* 5-Day Streak & Daily Wheel */}
-          <div className="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center justify-between">
-            <div className="flex items-center space-x-3.5 flex-1 pr-2">
-              <div className="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center text-xl border border-amber-500/20 shrink-0">
-                🔥
+          {/* Daily Streak & Wheel */}
+          <div className="flex items-center justify-between rounded-[22px] border border-[#DDE7DD] bg-white p-4 shadow-[0_14px_34px_-24px_rgba(11,42,30,0.35)] dark:border-[#1A3227] dark:bg-[#0C1F17]">
+            <div className="flex flex-1 items-center gap-3.5 pr-2">
+              <div className="icon-tile h-12 w-12 rounded-[16px] text-lg">
+                <FaFire aria-hidden="true" />
               </div>
-              <div>
-                <div className="flex items-center space-x-1.5">
-                  <span className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
-                    {streakDays}-Day Eco Streak!
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-xs font-semibold text-[#0B2A1E] dark:text-[#F3F8F2] sm:text-sm">
+                    {streakDays}-day eco streak
                   </span>
-                  <span className="px-2 py-0.5 bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[10px] font-black rounded-full">
+                  <span className="rounded-full border border-[#0D7A52]/15 bg-[#0D7A52]/10 px-2 py-0.5 text-[10px] font-semibold text-[#0D7A52] dark:border-[#D7F27C]/20 dark:bg-[#D7F27C]/10 dark:text-[#D7F27C]">
                     +50 pts daily
                   </span>
                 </div>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium block">
-                  Keep daily streak active to earn bonus multiplier
+                <span className="block text-[11px] font-medium text-[#5B6B62] dark:text-[#AFC8B9]">
+                  Keep your daily streak active to earn a bonus multiplier
                 </span>
               </div>
             </div>
-            <div className="flex items-center space-x-2 shrink-0">
+            <div className="flex shrink-0 items-center gap-2">
               <button
                 type="button"
                 onClick={() => {
                   triggerHaptic(20);
                   setShowSpinWheel(true);
                 }}
-                className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-black text-xs shadow-sm transition cursor-pointer active:scale-95 flex items-center space-x-1"
+                className="flex cursor-pointer items-center gap-1.5 rounded-full bg-[#D7F27C] px-3.5 py-2 text-xs font-semibold text-[#0B2A1E] transition-colors hover:bg-[#E4F898] active:scale-95"
               >
-                <span>🎡 Spin Wheel</span>
+                <FaAward className="h-3 w-3" aria-hidden="true" />
+                <span>Spin wheel</span>
               </button>
             </div>
           </div>
         </div>
 
-        {/* Dynamic 4-Metric Glass Bento Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+        {/* 4-Metric Bento Grid */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
           
           {/* Card 1: Wallet Balance & EcoPoints */}
-          <div className="p-5 rounded-3xl glass-card flex flex-col justify-between space-y-4 hover:border-emerald-400/80 hover:-translate-y-1 hover:shadow-2xl transition-all duration-300 group">
+          <div className="glass-card flex flex-col justify-between gap-4 rounded-[26px] p-5">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-emerald-400/80">
-                EcoPoints Balance
+              <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#8A9A90]">
+                EcoPoints balance
               </span>
-              <div className="h-10 w-10 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-base border border-emerald-500/25 group-hover:scale-110 transition-transform shadow-xs">
-                <FaCoins />
+              <div className="icon-tile h-11 w-11 text-base">
+                <FaCoins aria-hidden="true" />
               </div>
             </div>
             <div>
-              <div className="flex items-baseline space-x-2">
-                <span className="text-3xl font-black text-slate-900 dark:text-white">
+              <div className="flex items-baseline gap-1.5">
+                <span className="font-display text-3xl font-bold tracking-tight text-[#0B2A1E] dark:text-[#F3F8F2]">
                   {currentPoints}
                 </span>
-                <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">pts</span>
+                <span className="text-xs font-semibold text-[#0D7A52] dark:text-[#D7F27C]">pts</span>
               </div>
-              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium block mt-0.5">
+              <span className="mt-1 block text-xs leading-relaxed text-[#5B6B62] dark:text-[#AFC8B9]">
                 ≈ ₹{inrEquivalent} direct bank / UPI cash value
               </span>
             </div>
             <button
               onClick={() => setShowUpiPayout(true)}
-              className="w-full py-2 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-black text-xs rounded-xl border border-emerald-500/30 transition flex items-center justify-center space-x-1.5 cursor-pointer shadow-2xs"
+              className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#0B2A1E] py-2.5 text-xs font-semibold text-[#F3F8F2] transition-colors hover:bg-[#143B2C] dark:bg-[#D7F27C] dark:text-[#0B2A1E]"
             >
-              <FaWallet className="text-xs" />
-              <span>Redeem UPI Cash</span>
+              <FaWallet className="text-xs" aria-hidden="true" />
+              <span>Redeem UPI cash</span>
             </button>
           </div>
 
           {/* Card 2: Active Pickup & Status */}
-          <div className="p-5 rounded-3xl glass-card flex flex-col justify-between space-y-4 hover:border-sky-400/80 hover:-translate-y-1 hover:shadow-2xl transition-all duration-300 group">
+          <div className="glass-card flex flex-col justify-between gap-4 rounded-[26px] p-5">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-sky-400/80">
-                Active Doorstep Pickup
+              <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#8A9A90]">
+                Active doorstep pickup
               </span>
-              <div className="h-10 w-10 rounded-2xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center text-base border border-sky-500/25 group-hover:scale-110 transition-transform shadow-xs">
-                <FaTruck />
+              <div className="icon-tile h-11 w-11 text-base">
+                <FaTruck aria-hidden="true" />
               </div>
             </div>
             {activePickup ? (
               <>
                 <div>
-                  <div className="flex items-center space-x-2">
-                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span className="text-base font-black text-slate-900 dark:text-white truncate">
-                      {activePickup.driver?.user?.name || 'Driver Assigned'}
+                  <div className="flex items-center gap-2">
+                    <span className="h-2 w-2 rounded-full bg-[#0D7A52] dark:bg-[#D7F27C]" />
+                    <span className="truncate text-sm font-semibold text-[#0B2A1E] dark:text-[#F3F8F2]">
+                      {activePickup.driver?.user?.name || 'Driver assigned'}
                     </span>
                   </div>
-                  <span className="text-xs text-slate-500 dark:text-slate-400 font-medium block mt-0.5">
-                    {activePickup.driver?.vehicleNumber || 'Vehicle Assigned'} • Status: {activePickup.status}
+                  <span className="mt-1 block text-xs text-[#5B6B62] dark:text-[#AFC8B9]">
+                    {activePickup.driver?.vehicleNumber || 'Vehicle assigned'} • Status: {activePickup.status}
                   </span>
                 </div>
                 <Link
                   to="/my-pickups"
-                  className="flex items-center justify-between py-2 px-3 bg-sky-500/10 hover:bg-sky-500/20 text-sky-700 dark:text-sky-300 font-extrabold text-xs rounded-xl border border-sky-500/20 transition cursor-pointer"
+                  className="flex cursor-pointer items-center justify-between rounded-full border border-[#0D7A52]/15 bg-[#0D7A52]/10 px-3.5 py-2 text-xs font-semibold text-[#0D7A52] transition-colors hover:bg-[#0D7A52]/15 dark:border-[#D7F27C]/20 dark:bg-[#D7F27C]/10 dark:text-[#D7F27C]"
                 >
-                  <span className="flex items-center space-x-1.5">
-                    <span className="h-2 w-2 rounded-full bg-emerald-500 animate-ping"></span>
-                    <span className="capitalize">{activePickup.status} • Track Live →</span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                    <span className="capitalize">{activePickup.status} • Track live</span>
                   </span>
                   {activePickup.otpCode && (
-                    <span className="text-[11px] font-mono font-black text-emerald-600 dark:text-emerald-400">OTP: {activePickup.otpCode}</span>
+                    <span className="font-mono text-[11px] font-semibold">OTP: {activePickup.otpCode}</span>
                   )}
                 </Link>
               </>
             ) : (
               <>
                 <div>
-                  <div className="flex items-center space-x-2">
-                    <span className="h-2.5 w-2.5 rounded-full bg-slate-400"></span>
-                    <span className="text-sm font-bold text-slate-600 dark:text-slate-300">
-                      No Active Pickup
+                  <div className="flex items-center gap-2">
+                    <span className="h-2 w-2 rounded-full bg-[#8A9A90]" />
+                    <span className="text-sm font-semibold text-[#0B2A1E] dark:text-[#F3F8F2]">
+                      No active pickup
                     </span>
                   </div>
-                  <span className="text-xs text-slate-500 dark:text-slate-400 font-medium block mt-0.5">
-                    Ready to recycle scrap & earn rewards?
+                  <span className="mt-1 block text-xs leading-relaxed text-[#5B6B62] dark:text-[#AFC8B9]">
+                    Ready to recycle scrap &amp; earn rewards?
                   </span>
                 </div>
                 <Link
                   to="/schedule-pickup"
-                  className="w-full py-2 bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-400 font-black text-xs rounded-xl border border-sky-500/25 transition flex items-center justify-center space-x-1.5 cursor-pointer shadow-2xs"
+                  className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#DDE7DD] bg-white py-2.5 text-xs font-semibold text-[#0B2A1E] transition-colors hover:border-[#0D7A52]/30 dark:border-[#1A3227] dark:bg-white/5 dark:text-[#F3F8F2]"
                 >
-                  <FaCalendarPlus className="text-xs" />
-                  <span>Schedule Pickup</span>
+                  <FaCalendarPlus className="text-xs" aria-hidden="true" />
+                  <span>Schedule pickup</span>
                 </Link>
               </>
             )}
           </div>
 
           {/* Card 3: Carbon Diverted & Monthly Target */}
-          <div className="p-5 rounded-3xl glass-card flex flex-col justify-between space-y-4 hover:border-teal-400/80 hover:-translate-y-1 hover:shadow-2xl transition-all duration-300 group">
+          <div className="glass-card flex flex-col justify-between gap-4 rounded-[26px] p-5">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-teal-400/80">
-                Carbon Diverted
+              <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#8A9A90]">
+                Carbon diverted
               </span>
-              <div className="h-10 w-10 rounded-2xl bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center text-base border border-teal-500/25 group-hover:scale-110 transition-transform shadow-xs">
-                <FaLeaf />
+              <div className="icon-tile h-11 w-11 text-base">
+                <FaLeaf aria-hidden="true" />
               </div>
             </div>
             <div>
-              <div className="flex items-baseline space-x-2">
-                <span className="text-3xl font-black text-slate-900 dark:text-white">
+              <div className="flex items-baseline gap-1.5">
+                <span className="font-display text-3xl font-bold tracking-tight text-[#0B2A1E] dark:text-[#F3F8F2]">
                   {analytics?.co2Reduced || '35.3'}
                 </span>
-                <span className="text-xs font-bold text-teal-600 dark:text-teal-400">kg CO₂</span>
+                <span className="text-xs font-semibold text-[#0D7A52] dark:text-[#D7F27C]">kg CO₂</span>
               </div>
-              <div className="mt-2 space-y-1">
-                <div className="flex justify-between text-[10px] font-extrabold text-slate-500 dark:text-slate-400">
+              <div className="mt-2.5 space-y-1.5">
+                <div className="flex justify-between text-[10px] font-medium text-[#5B6B62] dark:text-[#AFC8B9]">
                   <span>Goal: 40 kg</span>
-                  <span className="text-emerald-500 font-black">71% Reached</span>
+                  <span className="font-semibold text-[#0D7A52] dark:text-[#D7F27C]">71% reached</span>
                 </div>
-                <div className="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                  <div className="bg-gradient-to-r from-emerald-500 to-teal-400 h-full rounded-full" style={{ width: '71%' }}></div>
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EEF3EA] dark:bg-white/10">
+                  <div className="h-full rounded-full bg-[#0D7A52] dark:bg-[#D7F27C]" style={{ width: '71%' }}></div>
                 </div>
               </div>
             </div>
             <Link 
               to="/redeem"
-              className="flex items-center justify-between py-2 px-3 bg-teal-500/10 hover:bg-teal-500/20 text-teal-700 dark:text-teal-300 font-extrabold text-xs rounded-xl border border-teal-500/20 transition cursor-pointer"
+              className="flex cursor-pointer items-center justify-between gap-2 rounded-full border border-[#DDE7DD] bg-white px-3.5 py-2 text-xs font-medium text-[#0B2A1E] transition-colors hover:border-[#0D7A52]/30 dark:border-[#1A3227] dark:bg-white/5 dark:text-[#F3F8F2]"
             >
-              <span className="truncate">Reward Goal</span>
-              <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-600 dark:text-teal-300">
-                11.5 kg to ₹250 Voucher →
+              <span className="truncate font-semibold">Reward goal</span>
+              <span className="truncate text-[10px] font-medium text-[#5B6B62] dark:text-[#AFC8B9]">
+                11.5 kg to ₹250 voucher
               </span>
             </Link>
           </div>
 
           {/* Card 4: Total Waste Recycled & Certificate */}
-          <div className="p-5 rounded-3xl glass-card flex flex-col justify-between space-y-4 hover:border-amber-400/80 hover:-translate-y-1 hover:shadow-2xl transition-all duration-300 group">
+          <div className="glass-card flex flex-col justify-between gap-4 rounded-[26px] p-5">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-amber-400/80">
-                Total Recycled
+              <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#8A9A90]">
+                Total recycled
               </span>
-              <div className="h-10 w-10 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center text-base border border-amber-500/25 group-hover:scale-110 transition-transform shadow-xs">
-                <FaAward />
+              <div className="icon-tile h-11 w-11 text-base">
+                <FaAward aria-hidden="true" />
               </div>
             </div>
             <div>
-              <div className="flex items-baseline space-x-2">
-                <span className="text-3xl font-black text-slate-900 dark:text-white">
+              <div className="flex items-baseline gap-1.5">
+                <span className="font-display text-3xl font-bold tracking-tight text-[#0B2A1E] dark:text-[#F3F8F2]">
                   {analytics?.totalRecycledKg || 0}
                 </span>
-                <span className="text-xs font-bold text-amber-600 dark:text-amber-400">kg diverted</span>
+                <span className="text-xs font-semibold text-[#0D7A52] dark:text-[#D7F27C]">kg diverted</span>
               </div>
-              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium block mt-0.5">
+              <span className="mt-1 block text-xs leading-relaxed text-[#5B6B62] dark:text-[#AFC8B9]">
                 Across {analytics?.completedCount || 0} verified door collections
               </span>
             </div>
             <button
               onClick={() => setShowGreenCert(true)}
-              className="w-full py-2 bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 font-black text-xs rounded-xl border border-amber-500/30 transition flex items-center justify-center space-x-1.5 cursor-pointer shadow-2xs"
+              className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#DDE7DD] bg-white py-2.5 text-xs font-semibold text-[#0B2A1E] transition-colors hover:border-[#0D7A52]/30 dark:border-[#1A3227] dark:bg-white/5 dark:text-[#F3F8F2]"
             >
-              <FaAward className="text-xs" />
-              <span>Official Green Certificate</span>
+              <FaAward className="text-xs" aria-hidden="true" />
+              <span>Official green certificate</span>
             </button>
           </div>
 
@@ -664,7 +668,7 @@ const UserDashboard = () => {
               
               <div className="flex items-center justify-between border-b border-slate-200/50 dark:border-slate-800/50 pb-4">
                 <div className="flex items-center space-x-3">
-                  <div className="h-10 w-10 rounded-2xl bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center text-lg border border-teal-500/25">
+                  <div className="h-10 w-10 rounded-2xl bg-[#0D7A52]/10 text-[#0D7A52] dark:text-[#D7F27C] flex items-center justify-center text-lg border border-[#0D7A52]/15">
                     <FaCalculator />
                   </div>
                   <div>
@@ -676,7 +680,7 @@ const UserDashboard = () => {
                     </p>
                   </div>
                 </div>
-                <span className="text-[10px] font-black px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                <span className="text-[10px] font-black px-2.5 py-1 rounded-full bg-[#0D7A52]/10 text-[#0D7A52] dark:text-[#D7F27C] border border-[#0D7A52]/15">
                   Live Rates
                 </span>
               </div>
@@ -691,8 +695,8 @@ const UserDashboard = () => {
                       onClick={() => setCalcCategory(key)}
                       className={`p-2.5 rounded-2xl border text-left transition-all relative cursor-pointer ${
                         isSelected
-                          ? 'bg-emerald-500/15 border-emerald-500/50 ring-2 ring-emerald-500/30 shadow-xs'
-                          : 'bg-white/60 dark:bg-slate-800/40 border-slate-200/70 dark:border-slate-800 hover:border-emerald-500/30'
+                          ? 'bg-[#0D7A52]/10 border-[#0D7A52]/40 ring-2 ring-[#0D7A52]/20 shadow-xs'
+                          : 'bg-white/60 dark:bg-slate-800/40 border-slate-200/70 dark:border-slate-800 hover:border-[#0D7A52]/20'
                       }`}
                     >
                       <div className="flex items-center justify-between mb-1">
@@ -704,7 +708,7 @@ const UserDashboard = () => {
                       <span className="text-xs font-bold text-slate-900 dark:text-slate-100 block truncate">
                         {item.name}
                       </span>
-                      <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-extrabold block mt-0.5">
+                      <span className="text-[10px] text-[#0D7A52] dark:text-[#D7F27C] font-extrabold block mt-0.5">
                         +{item.ptsPerKg} Pts/kg
                       </span>
                     </button>
@@ -719,7 +723,7 @@ const UserDashboard = () => {
                     <span className="text-xs font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider">
                       Estimated Weight:
                     </span>
-                    <span className="text-xs font-black px-2.5 py-0.5 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 rounded-lg border border-emerald-500/25">
+                    <span className="text-xs font-black px-2.5 py-0.5 bg-[#0D7A52]/10 text-[#0D7A52] dark:text-[#D7F27C] rounded-lg border border-[#0D7A52]/15">
                       {calcWeight} kg
                     </span>
                   </div>
@@ -730,7 +734,7 @@ const UserDashboard = () => {
                     step="1"
                     value={calcWeight}
                     onChange={(e) => setCalcWeight(Number(e.target.value))}
-                    className="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-emerald-500"
+                    className="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-[#0D7A52]"
                   />
                   <div className="flex justify-between text-[9px] font-bold text-slate-400">
                     <span>2 kg (Min)</span>
@@ -740,16 +744,16 @@ const UserDashboard = () => {
                   </div>
                 </div>
 
-                <div className="w-full sm:w-1/2 flex items-center justify-between gap-3 p-3 bg-white/80 dark:bg-slate-900/80 rounded-2xl border border-emerald-500/25 shadow-xs">
+                <div className="w-full sm:w-1/2 flex items-center justify-between gap-3 p-3 bg-white/80 dark:bg-slate-900/80 rounded-2xl border border-[#0D7A52]/15 shadow-xs">
                   <div>
                     <span className="text-[9px] font-black uppercase text-slate-400 tracking-wider block">
                       Estimated Payout
                     </span>
                     <div className="flex items-baseline space-x-1.5">
-                      <span className="text-xl font-black text-emerald-600 dark:text-emerald-400">
+                      <span className="text-xl font-black text-[#0D7A52] dark:text-[#D7F27C]">
                         ₹{calcWeight * SCRAP_RATES[calcCategory].ratePerKg}
                       </span>
-                      <span className="text-xs font-bold text-teal-600 dark:text-teal-400">
+                      <span className="text-xs font-bold text-[#0D7A52] dark:text-[#D7F27C]">
                         +{(calcWeight * SCRAP_RATES[calcCategory].ptsPerKg)} Pts
                       </span>
                     </div>
@@ -759,7 +763,7 @@ const UserDashboard = () => {
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                     onClick={() => navigate(`/schedule-pickup?category=${calcCategory}&weight=${calcWeight}`)}
-                    className="px-3.5 py-2 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-black text-xs rounded-xl shadow-xs transition flex items-center space-x-1.5 shrink-0 cursor-pointer"
+                    className="px-3.5 py-2 bg-[#0B2A1E] hover:bg-[#143B2C] text-[#F3F8F2] font-semibold text-xs rounded-xl shadow-xs transition flex items-center space-x-1.5 shrink-0 cursor-pointer"
                   >
                     <span>Sell Scrap</span>
                     <FaArrowRight className="text-[10px]" />
@@ -773,7 +777,7 @@ const UserDashboard = () => {
             <div className="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
               <div className="flex items-center justify-between border-b border-slate-200/50 dark:border-slate-800/50 pb-3">
                 <div className="flex items-center space-x-3">
-                  <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg border border-emerald-500/25">
+                  <div className="w-10 h-10 rounded-2xl bg-[#0D7A52]/10 text-[#0D7A52] dark:text-[#D7F27C] flex items-center justify-center text-lg border border-[#0D7A52]/15">
                     <FaTrashAlt />
                   </div>
                   <div>
@@ -785,7 +789,7 @@ const UserDashboard = () => {
                     </p>
                   </div>
                 </div>
-                <span className="text-[10px] font-black px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                <span className="text-[10px] font-black px-2.5 py-1 rounded-full bg-[#0D7A52]/10 text-[#0D7A52] dark:text-[#D7F27C] border border-[#0D7A52]/15">
                   Standard Protocol
                 </span>
               </div>
@@ -797,8 +801,8 @@ const UserDashboard = () => {
                     onClick={() => setSelectedSegKey(item.id)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center space-x-1.5 border cursor-pointer ${
                       selectedSegKey === item.id
-                        ? 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white border-transparent shadow-xs'
-                        : 'bg-white/60 dark:bg-slate-800/50 border-slate-200/70 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-emerald-500/30'
+                        ? 'bg-[#0B2A1E] text-[#F3F8F2] border-transparent shadow-xs'
+                        : 'bg-white/60 dark:bg-slate-800/50 border-slate-200/70 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-[#0D7A52]/20'
                     }`}
                   >
                     <span>{item.icon}</span>
@@ -813,7 +817,7 @@ const UserDashboard = () => {
                     <span className="font-extrabold text-slate-900 dark:text-white text-xs">
                       {SEGREGATION_ITEMS[selectedSegKey].binName}
                     </span>
-                    <span className="text-xs font-black text-emerald-600 dark:text-emerald-400">
+                    <span className="text-xs font-black text-[#0D7A52] dark:text-[#D7F27C]">
                       {SEGREGATION_ITEMS[selectedSegKey].reward}
                     </span>
                   </div>
@@ -828,7 +832,7 @@ const UserDashboard = () => {
             <div className="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-slate-200/50 dark:border-slate-800/50">
                 <div className="flex items-center space-x-3">
-                  <div className="w-10 h-10 rounded-2xl bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center text-lg border border-teal-500/25">
+                  <div className="w-10 h-10 rounded-2xl bg-[#0D7A52]/10 text-[#0D7A52] dark:text-[#D7F27C] flex items-center justify-center text-lg border border-[#0D7A52]/15">
                     <FaClock />
                   </div>
                   <div>
@@ -840,7 +844,7 @@ const UserDashboard = () => {
                     </p>
                   </div>
                 </div>
-                <Link to="/my-pickups" className="text-xs font-black text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 flex items-center space-x-1">
+                <Link to="/my-pickups" className="text-xs font-black text-[#0D7A52] hover:text-[#0B2A1E] dark:text-[#D7F27C] flex items-center space-x-1">
                   <span>View All Pickups</span>
                   <FaArrowRight className="text-[10px]" />
                 </Link>
@@ -852,10 +856,10 @@ const UserDashboard = () => {
                     <Link
                       key={p._id || idx}
                       to="/my-pickups"
-                      className="flex items-center justify-between p-3.5 bg-white/60 dark:bg-slate-800/40 hover:bg-emerald-500/10 dark:hover:bg-slate-800/80 rounded-2xl border border-slate-100 dark:border-slate-800 transition group cursor-pointer"
+                      className="flex items-center justify-between p-3.5 bg-white/60 dark:bg-slate-800/40 hover:bg-[#0D7A52]/10 dark:hover:bg-slate-800/80 rounded-2xl border border-slate-100 dark:border-slate-800 transition group cursor-pointer"
                     >
                       <div className="flex items-center space-x-3">
-                        <div className="h-9 w-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-sm group-hover:scale-110 transition-transform">
+                        <div className="h-9 w-9 rounded-xl bg-[#0D7A52]/10 text-[#0D7A52] dark:text-[#D7F27C] flex items-center justify-center text-sm group-hover:scale-110 transition-transform">
                           <FaTruck />
                         </div>
                         <div>
@@ -869,12 +873,12 @@ const UserDashboard = () => {
                       </div>
                       <div className="text-right">
                         <span className={`text-[10px] font-black px-2.5 py-1 rounded-full capitalize ${
-                          p.status === 'completed' ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-sky-500/15 text-sky-600 dark:text-sky-400'
+                          p.status === 'completed' ? 'bg-[#0D7A52]/10 text-[#0D7A52] dark:text-[#D7F27C]' : 'bg-[#0D7A52]/10 text-[#0D7A52] dark:text-[#D7F27C]'
                         }`}>
                           {p.status}
                         </span>
                         {p.status === 'completed' && (
-                          <span className="block text-[11px] font-black text-emerald-600 dark:text-emerald-400 mt-0.5">
+                          <span className="block text-[11px] font-black text-[#0D7A52] dark:text-[#D7F27C] mt-0.5">
                             +{p.pointsAwarded || 50} pts
                           </span>
                         )}
@@ -885,10 +889,10 @@ const UserDashboard = () => {
                   <>
                     <Link
                       to="/my-pickups"
-                      className="flex items-center justify-between p-3.5 bg-white/60 dark:bg-slate-800/40 hover:bg-emerald-500/10 dark:hover:bg-slate-800/80 rounded-2xl border border-slate-100 dark:border-slate-800 transition cursor-pointer"
+                      className="flex items-center justify-between p-3.5 bg-white/60 dark:bg-slate-800/40 hover:bg-[#0D7A52]/10 dark:hover:bg-slate-800/80 rounded-2xl border border-slate-100 dark:border-slate-800 transition cursor-pointer"
                     >
                       <div className="flex items-center space-x-3">
-                        <div className="h-9 w-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-sm">
+                        <div className="h-9 w-9 rounded-xl bg-[#0D7A52]/10 text-[#0D7A52] dark:text-[#D7F27C] flex items-center justify-center text-sm">
                           <FaCheckCircle />
                         </div>
                         <div>
@@ -896,15 +900,15 @@ const UserDashboard = () => {
                           <span className="text-[11px] text-slate-400">12.5 kg Dry Waste • Verified</span>
                         </div>
                       </div>
-                      <span className="font-black text-emerald-600 dark:text-emerald-400 text-xs">+45 pts</span>
+                      <span className="font-black text-[#0D7A52] dark:text-[#D7F27C] text-xs">+45 pts</span>
                     </Link>
 
                     <Link
                       to="/schedule-pickup"
-                      className="flex items-center justify-between p-3.5 bg-white/60 dark:bg-slate-800/40 hover:bg-sky-500/10 dark:hover:bg-slate-800/80 rounded-2xl border border-slate-100 dark:border-slate-800 transition cursor-pointer"
+                      className="flex items-center justify-between p-3.5 bg-white/60 dark:bg-slate-800/40 hover:bg-[#0D7A52]/10 dark:hover:bg-slate-800/80 rounded-2xl border border-slate-100 dark:border-slate-800 transition cursor-pointer"
                     >
                       <div className="flex items-center space-x-3">
-                        <div className="h-9 w-9 rounded-xl bg-sky-500/10 text-sky-600 flex items-center justify-center text-sm">
+                        <div className="h-9 w-9 rounded-xl bg-[#0D7A52]/10 text-[#0D7A52] flex items-center justify-center text-sm">
                           <FaTruck />
                         </div>
                         <div>
@@ -912,7 +916,7 @@ const UserDashboard = () => {
                           <span className="text-[11px] text-slate-400">EV fleet available in your ward</span>
                         </div>
                       </div>
-                      <span className="font-black text-sky-600 dark:text-sky-400 text-xs">Book Now →</span>
+                      <span className="font-black text-[#0D7A52] dark:text-[#D7F27C] text-xs">Book Now →</span>
                     </Link>
                   </>
                 )}
@@ -927,13 +931,9 @@ const UserDashboard = () => {
             {/* Dynamic Virtual Tree Growth & Impact Progression Widget */}
             <div className="glass-card rounded-3xl p-5 sm:p-6 relative overflow-hidden text-slate-900 dark:text-slate-100">
               
-              {/* Background ambient lighting */}
-              <div className="absolute -top-12 -right-12 w-36 h-36 bg-emerald-500/15 rounded-full blur-2xl pointer-events-none" />
-              <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-teal-500/15 rounded-full blur-2xl pointer-events-none" />
-
               <div className="relative z-10 flex items-center justify-between pb-3 border-b border-slate-200/50 dark:border-slate-800/50">
                 <div className="flex items-center space-x-2.5">
-                  <div className="w-9 h-9 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg shadow-xs">
+                  <div className="w-9 h-9 rounded-2xl bg-[#0D7A52]/10 border border-[#0D7A52]/15 text-[#0D7A52] dark:text-[#D7F27C] flex items-center justify-center text-lg shadow-xs">
                     <FaSeedling className="animate-bounce" />
                   </div>
                   <div>
@@ -941,7 +941,7 @@ const UserDashboard = () => {
                       <h3 className="font-black text-slate-900 dark:text-white text-sm sm:text-base">
                         {t('plantTree') || 'Virtual Tree Growth'}
                       </h3>
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[9px] font-black uppercase tracking-wider border border-emerald-500/20">
+                      <span className="px-2 py-0.5 rounded-full bg-[#0D7A52]/10 text-[#0D7A52] dark:text-[#D7F27C] text-[9px] font-black uppercase tracking-wider border border-[#0D7A52]/15">
                         {treeStage.stageTag}
                       </span>
                     </div>
@@ -958,7 +958,7 @@ const UserDashboard = () => {
                   }}
                   className="px-2.5 py-1 bg-white/80 dark:bg-slate-800 hover:bg-white text-slate-700 dark:text-slate-200 rounded-xl text-[11px] font-black border border-white/90 dark:border-slate-700 transition flex items-center gap-1 shadow-xs cursor-pointer"
                 >
-                  <FaShareAlt className="text-[10px] text-emerald-600 dark:text-emerald-400" />
+                  <FaShareAlt className="text-[10px] text-[#0D7A52] dark:text-[#D7F27C]" />
                   <span>Story</span>
                 </button>
               </div>
@@ -1026,11 +1026,11 @@ const UserDashboard = () => {
                   <div className="space-y-1">
                     <div className="flex justify-between text-[10px] font-bold text-slate-600 dark:text-slate-400">
                       <span>Maturity Progress</span>
-                      <span className="text-emerald-600 dark:text-emerald-400 font-black">{treeStage.pct}%</span>
+                      <span className="text-[#0D7A52] dark:text-[#D7F27C] font-black">{treeStage.pct}%</span>
                     </div>
                     <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2 overflow-hidden">
                       <div 
-                        className="bg-gradient-to-r from-emerald-500 to-teal-500 h-full rounded-full transition-all duration-500 shadow-xs" 
+                        className="bg-[#0D7A52] dark:bg-[#D7F27C] h-full rounded-full transition-all duration-500" 
                         style={{ width: `${treeStage.pct}%` }}
                       />
                     </div>
@@ -1044,7 +1044,7 @@ const UserDashboard = () => {
                 <span>Total Diverted: <strong className="text-slate-900 dark:text-white font-black">{totalKgNumber} kg</strong></span>
                 <button
                   onClick={() => navigate('/schedule-pickup')}
-                  className="font-black text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 flex items-center gap-1 transition-colors cursor-pointer"
+                  className="font-black text-[#0D7A52] dark:text-[#D7F27C] hover:text-[#0B2A1E] dark:hover:text-[#F3F8F2] flex items-center gap-1 transition-colors cursor-pointer"
                 >
                   <span>Water Tree with Scrap</span>
                   <FaChevronRight className="text-[9px]" />
@@ -1058,7 +1058,7 @@ const UserDashboard = () => {
               
               <div className="flex items-center justify-between pb-3.5 border-b border-slate-200/50 dark:border-slate-800/50">
                 <div className="flex items-center space-x-3">
-                  <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-500/20 to-orange-500/20 text-orange-500 flex items-center justify-center text-lg border border-orange-500/30 shadow-inner">
+                  <div className="icon-tile h-10 w-10 rounded-[14px] text-lg">
                     <FaFire className="animate-pulse" />
                   </div>
                   <div>
@@ -1066,12 +1066,12 @@ const UserDashboard = () => {
                       <h3 className="font-black text-slate-900 dark:text-slate-100 text-sm sm:text-base">
                         {streakDays}-Day Green Streak
                       </h3>
-                      <span className="px-2 py-0.5 rounded-md bg-orange-500/15 text-orange-600 dark:text-orange-400 text-[10px] font-black uppercase tracking-wider">
+                      <span className="rounded-full border border-[#0D7A52]/15 bg-[#0D7A52]/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#0D7A52] dark:border-[#D7F27C]/20 dark:bg-[#D7F27C]/10 dark:text-[#D7F27C]">
                         {todayFormattedName} 🔥
                       </span>
                     </div>
                     <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                      Today: <strong className="text-emerald-600 dark:text-emerald-400">{todayFormattedName}, {todayFormattedDate}</strong>
+                      Today: <strong className="text-[#0D7A52] dark:text-[#D7F27C]">{todayFormattedName}, {todayFormattedDate}</strong>
                     </p>
                   </div>
                 </div>
@@ -1084,7 +1084,7 @@ const UserDashboard = () => {
                   className={`px-3.5 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer ${
                     streakClaimed 
                       ? 'bg-slate-100 dark:bg-slate-800 text-slate-400 cursor-default border border-slate-200 dark:border-slate-700' 
-                      : 'bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 shadow-md shadow-orange-500/20'
+                      : 'bg-[#0B2A1E] hover:bg-[#143B2C] text-[#F3F8F2] dark:bg-[#D7F27C] dark:text-[#0B2A1E]'
                   }`}
                 >
                   {streakClaimed ? 'Claimed ✓' : 'Claim +10 Pts'}
@@ -1095,8 +1095,8 @@ const UserDashboard = () => {
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 dark:text-slate-400 px-1">
                   <span>Week of {weekDays[0]?.dateNum} – {weekDays[6]?.dateNum} {todayFormattedDate.split(' ')[1]}</span>
-                  <span className="text-emerald-600 dark:text-emerald-400 font-extrabold flex items-center space-x-1">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-ping"></span>
+                  <span className="text-[#0D7A52] dark:text-[#D7F27C] font-extrabold flex items-center space-x-1">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#0D7A52] animate-ping"></span>
                     <span>Today is {todayFormattedName}</span>
                   </span>
                 </div>
@@ -1107,9 +1107,9 @@ const UserDashboard = () => {
                       key={idx} 
                       className={`flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-center border transition-all ${
                         day.isToday
-                          ? 'ring-2 ring-emerald-500 ring-offset-2 dark:ring-offset-slate-900 font-black bg-emerald-500/10 border-emerald-500/40 shadow-sm'
+                          ? 'ring-2 ring-[#0D7A52] ring-offset-2 dark:ring-offset-[#0C1F17] font-semibold bg-[#0D7A52]/10 border-[#0D7A52]/40 shadow-sm'
                           : day.isDone
-                          ? 'bg-gradient-to-b from-emerald-500/15 to-teal-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400 shadow-xs' 
+                          ? 'bg-[#0D7A52]/10 border-[#0D7A52]/20 text-[#0D7A52] dark:text-[#D7F27C]' 
                           : 'bg-white/60 dark:bg-slate-800/40 border-slate-200/80 dark:border-slate-800 text-slate-400'
                       }`}
                     >
@@ -1128,7 +1128,7 @@ const UserDashboard = () => {
                 <div className="flex items-center justify-between text-xs font-extrabold text-slate-600 dark:text-slate-400">
                   <div className="flex items-center space-x-2">
                     <span>Daily Missions</span>
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-black">
+                    <span className="px-2 py-0.5 rounded-full bg-[#0D7A52]/10 text-[#0D7A52] dark:text-[#D7F27C] text-[10px] font-black">
                       {Math.round((quests.filter(q => q.completed).length / quests.length) * 100)}% Complete
                     </span>
                   </div>
@@ -1143,8 +1143,8 @@ const UserDashboard = () => {
                       key={q.id}
                       className={`flex items-center justify-between p-3 rounded-2xl border transition-all ${
                         q.completed
-                          ? 'bg-emerald-500/5 border-emerald-500/25'
-                          : 'bg-white/60 dark:bg-slate-800/40 border-slate-200/80 dark:border-slate-800 hover:border-emerald-500/30'
+                          ? 'bg-[#0D7A52]/5 border-[#0D7A52]/15'
+                          : 'bg-white/60 dark:bg-slate-800/40 border-slate-200/80 dark:border-slate-800 hover:border-[#0D7A52]/20'
                       }`}
                     >
                       <div className="flex items-center space-x-3 min-w-0">
@@ -1155,20 +1155,20 @@ const UserDashboard = () => {
                           <span className={`text-xs font-black block truncate ${q.completed ? 'text-slate-500 dark:text-slate-400 line-through' : 'text-slate-800 dark:text-slate-200'}`}>
                             {q.title}
                           </span>
-                          <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-extrabold">
+                          <span className="text-[10px] text-[#0D7A52] dark:text-[#D7F27C] font-extrabold">
                             +{q.points} EcoPoints
                           </span>
                         </div>
                       </div>
 
                       {q.completed ? (
-                        <span className="h-6 w-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px] font-black shrink-0 shadow-sm">
+                        <span className="h-6 w-6 rounded-full bg-[#0D7A52] text-white flex items-center justify-center text-[10px] font-black shrink-0 shadow-sm">
                           <FaCheck />
                         </span>
                       ) : (
                         <button
                           onClick={() => handleCompleteQuest(q)}
-                          className="px-3 py-1.5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white text-[11px] font-black rounded-xl shadow-xs transition shrink-0 cursor-pointer active:scale-95"
+                          className="shrink-0 cursor-pointer rounded-full bg-[#0B2A1E] px-3.5 py-1.5 text-[11px] font-semibold text-[#F3F8F2] transition-colors hover:bg-[#143B2C] active:scale-95 dark:bg-[#D7F27C] dark:text-[#0B2A1E]"
                         >
                           Start
                         </button>
@@ -1184,7 +1184,7 @@ const UserDashboard = () => {
             <div className="glass-card p-5 sm:p-6 rounded-3xl text-slate-900 dark:text-slate-100 space-y-4">
               <div className="flex items-center justify-between border-b border-slate-200/50 dark:border-slate-800/50 pb-3">
                 <div className="flex items-center space-x-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-sm border border-emerald-500/25 shadow-xs">
+                  <div className="w-8 h-8 rounded-xl bg-[#0D7A52]/10 text-[#0D7A52] dark:text-[#D7F27C] flex items-center justify-center text-sm border border-[#0D7A52]/15 shadow-xs">
                     <FaLeaf />
                   </div>
                   <div>
@@ -1192,14 +1192,14 @@ const UserDashboard = () => {
                     <p className="text-[10px] text-slate-500 dark:text-slate-400">From your 35.3 kg CO₂ reduction</p>
                   </div>
                 </div>
-                <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-[#0D7A52]/10 text-[#0D7A52] dark:text-[#D7F27C] border border-[#0D7A52]/15">
                   Net Positive
                 </span>
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div className="p-3.5 rounded-2xl bg-white/60 dark:bg-slate-800/40 border border-white/80 dark:border-slate-800">
-                  <div className="flex items-center space-x-1.5 text-sky-600 dark:text-sky-400 text-xs mb-1">
+                  <div className="flex items-center space-x-1.5 text-[#0D7A52] dark:text-[#D7F27C] text-xs mb-1">
                     <FaCarSide />
                     <span className="text-[9px] font-bold uppercase text-slate-400">Car Travel</span>
                   </div>
@@ -1217,7 +1217,7 @@ const UserDashboard = () => {
                 </div>
 
                 <div className="p-3.5 rounded-2xl bg-white/60 dark:bg-slate-800/40 border border-white/80 dark:border-slate-800">
-                  <div className="flex items-center space-x-1.5 text-amber-600 dark:text-amber-400 text-xs mb-1">
+                  <div className="flex items-center space-x-1.5 text-[#0D7A52] dark:text-[#D7F27C] text-xs mb-1">
                     <FaLightbulb />
                     <span className="text-[9px] font-bold uppercase text-slate-400">Clean Power</span>
                   </div>
@@ -1226,7 +1226,7 @@ const UserDashboard = () => {
                 </div>
 
                 <div className="p-3.5 rounded-2xl bg-white/60 dark:bg-slate-800/40 border border-white/80 dark:border-slate-800">
-                  <div className="flex items-center space-x-1.5 text-teal-600 dark:text-teal-400 text-xs mb-1">
+                  <div className="flex items-center space-x-1.5 text-[#0D7A52] dark:text-[#D7F27C] text-xs mb-1">
                     <FaWater />
                     <span className="text-[9px] font-bold uppercase text-slate-400">Fresh Water</span>
                   </div>

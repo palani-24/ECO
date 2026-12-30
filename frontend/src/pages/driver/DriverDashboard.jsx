@@ -280,44 +280,46 @@ const DriverDashboard = () => {
       <div className={`space-y-6 w-full pb-8 transition-all ${daylightMode ? 'daylight-mode p-3' : ''}`}>
 
         {/* Driver Command Hero */}
-        <div className="page-hero p-5 sm:p-6">
-          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="brand-panel p-5 sm:p-6">
+          <div className="brand-grid" aria-hidden="true" />
+          <div className="relative z-10 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
             <div className="flex items-center gap-3.5">
               <div className="relative shrink-0">
-                <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-xl shadow-lg shadow-emerald-500/20">
-                  <FaTruck />
+                <div className="flex h-12 w-12 items-center justify-center rounded-[16px] bg-[#D7F27C] text-xl text-[#0B2A1E]">
+                  <FaTruck aria-hidden="true" />
                 </div>
-                {isOnline && <span className="absolute -top-1 -right-1 h-3.5 w-3.5 bg-emerald-400 rounded-full border-2 border-white dark:border-slate-900 animate-pulse" />}
+                {isOnline && <span className="absolute -right-1 -top-1 h-3.5 w-3.5 rounded-full border-2 border-[#0B2A1E] bg-[#D7F27C] animate-pulse" />}
               </div>
-              <div className="space-y-1">
+              <div className="space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="section-kicker">EV Pilot Cockpit</span>
-                  <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold border ${isOnline ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20' : 'bg-slate-500/10 text-slate-600 dark:text-slate-300 border-slate-500/20'}`}>
-                    {isOnline ? 'Online & Ready' : 'Standby Offline'}
+                  <span className="brand-kicker">EV pilot cockpit</span>
+                  <span className="brand-chip">
+                    <span className={`h-1.5 w-1.5 rounded-full ${isOnline ? 'bg-[#D7F27C]' : 'bg-white/40'}`} aria-hidden="true" />
+                    {isOnline ? 'Online & ready' : 'Standby offline'}
                   </span>
                 </div>
-                <h1 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white">Driver Operations Dashboard</h1>
-                <p className="text-sm text-slate-600 dark:text-slate-300">{driverProfile?.vehicleNumber || 'TN-38-ECO-9945'} • {driverProfile?.vehicleType || 'EV Fleet Vehicle'}</p>
+                <h1 className="font-display text-[24px] font-bold leading-[1.1] tracking-[-0.03em] text-[#F3F8F2] sm:text-[30px]">Driver operations dashboard</h1>
+                <p className="text-sm text-[#C6D9CD]">{driverProfile?.vehicleNumber || 'TN-38-ECO-9945'} • {driverProfile?.vehicleType || 'EV Fleet Vehicle'}</p>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              <button 
+              <button
                 onClick={() => { triggerHaptic(30); setDaylightMode(!daylightMode); addToast(!daylightMode ? '☀️ High-Contrast Daylight Mode Enabled' : 'Standard Cockpit Mode', 'info', 'Cockpit Optics'); }}
-                className={`px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer border ${daylightMode ? 'bg-amber-400 text-slate-950 border-amber-300' : 'bg-white/80 dark:bg-slate-800/70 text-slate-700 dark:text-slate-200 border-slate-200/80 dark:border-slate-700/80 hover:bg-white dark:hover:bg-slate-800'}`}
+                className={`flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-2.5 text-xs font-semibold transition-colors ${daylightMode ? 'bg-amber-400 text-slate-950' : 'border border-white/20 bg-white/[0.08] text-[#F3F8F2] hover:bg-white/[0.14]'}`}
               >
-                <FaSun className="h-3.5 w-3.5" />
-                <span>{daylightMode ? 'Sunlight ON' : 'Sunlight'}</span>
+                <FaSun className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{daylightMode ? 'Sunlight on' : 'Sunlight'}</span>
               </button>
-              <button onClick={() => setShowSosModal(true)} className="px-3.5 py-2.5 bg-rose-500/10 hover:bg-rose-500/15 text-rose-600 dark:text-rose-400 font-bold rounded-xl text-xs flex items-center gap-1.5 border border-rose-500/20 transition cursor-pointer">
-                <FaExclamationTriangle className="h-3 w-3" /><span>SOS Alert</span>
+              <button onClick={() => setShowSosModal(true)} className="flex cursor-pointer items-center gap-1.5 rounded-full border border-rose-300/30 bg-rose-500/15 px-3.5 py-2.5 text-xs font-semibold text-rose-200 transition-colors hover:bg-rose-500/25">
+                <FaExclamationTriangle className="h-3 w-3" aria-hidden="true" /><span>SOS alert</span>
               </button>
-              <button 
+              <button
                 onClick={toggleOnline}
-                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-black text-xs transition-all cursor-pointer border ${isOnline ? 'bg-white/80 dark:bg-slate-800/70 border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800' : 'bg-emerald-600 border-emerald-500 text-white hover:bg-emerald-500 shadow-md shadow-emerald-500/20'}`}
+                className={`flex cursor-pointer items-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold transition-colors ${isOnline ? 'border border-white/20 bg-white/[0.08] text-[#F3F8F2] hover:bg-white/[0.14]' : 'bg-[#D7F27C] text-[#0B2A1E] hover:bg-[#E4F898]'}`}
               >
-                {isOnline ? <FaToggleOff className="text-lg" /> : <FaToggleOn className="text-lg" />}
-                <span>{isOnline ? 'Go Offline' : 'Go Online'}</span>
+                {isOnline ? <FaToggleOff className="text-lg" aria-hidden="true" /> : <FaToggleOn className="text-lg" aria-hidden="true" />}
+                <span>{isOnline ? 'Go offline' : 'Go online'}</span>
               </button>
             </div>
           </div>
@@ -327,52 +329,52 @@ const DriverDashboard = () => {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           
           {/* Earnings */}
-          <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center space-x-3.5 hover:border-emerald-500/40 transition-all">
-            <div className="h-10 w-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg flex-shrink-0 border border-emerald-500/20">
-              <FaCoins />
+          <div className="flex items-center gap-3.5 rounded-[22px] border border-[#DDE7DD] bg-white p-4 shadow-[0_14px_34px_-24px_rgba(11,42,30,0.35)] transition-colors hover:border-[#0D7A52]/35 dark:border-[#1A3227] dark:bg-[#0C1F17]">
+            <div className="icon-tile h-11 w-11 text-lg">
+              <FaCoins aria-hidden="true" />
             </div>
             <div>
-              <span className="text-xl font-black text-slate-900 dark:text-white block leading-tight">₹1,250</span>
-              <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Today's Earnings</span>
+              <span className="block font-display text-xl font-bold leading-tight tracking-tight text-[#0B2A1E] dark:text-[#F3F8F2]">₹1,250</span>
+              <span className="mt-0.5 block text-[10px] font-semibold uppercase tracking-[0.14em] text-[#5B6B62] dark:text-[#AFC8B9]">Today&apos;s earnings</span>
             </div>
           </div>
 
           {/* Pickups */}
-          <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center space-x-3.5 hover:border-sky-500/40 transition-all">
-            <div className="h-10 w-10 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center text-lg flex-shrink-0 border border-sky-500/20">
-              <FaCheckCircle />
+          <div className="flex items-center gap-3.5 rounded-[22px] border border-[#DDE7DD] bg-white p-4 shadow-[0_14px_34px_-24px_rgba(11,42,30,0.35)] transition-colors hover:border-[#0D7A52]/35 dark:border-[#1A3227] dark:bg-[#0C1F17]">
+            <div className="icon-tile h-11 w-11 text-lg">
+              <FaCheckCircle aria-hidden="true" />
             </div>
             <div>
-              <span className="text-xl font-black text-slate-900 dark:text-white block leading-tight">
+              <span className="block font-display text-xl font-bold leading-tight tracking-tight text-[#0B2A1E] dark:text-[#F3F8F2]">
                 {recentCompleted.length || 8}
               </span>
-              <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Completed Pickups</span>
+              <span className="mt-0.5 block text-[10px] font-semibold uppercase tracking-[0.14em] text-[#5B6B62] dark:text-[#AFC8B9]">Completed pickups</span>
             </div>
           </div>
 
           {/* EV Battery Gauge */}
-          <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center space-x-3.5 hover:border-cyan-500/40 transition-all">
-            <div className="relative h-10 w-10 flex items-center justify-center flex-shrink-0">
-              <svg className="w-10 h-10 -rotate-90" viewBox="0 0 36 36">
-                <path className="text-slate-200 dark:text-slate-800" strokeWidth="3" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                <path className="text-cyan-500 stroke-current" strokeDasharray="85, 100" strokeWidth="3" strokeLinecap="round" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+          <div className="flex items-center gap-3.5 rounded-[22px] border border-[#DDE7DD] bg-white p-4 shadow-[0_14px_34px_-24px_rgba(11,42,30,0.35)] transition-colors hover:border-[#0D7A52]/35 dark:border-[#1A3227] dark:bg-[#0C1F17]">
+            <div className="relative flex h-11 w-11 shrink-0 items-center justify-center">
+              <svg className="h-11 w-11 -rotate-90" viewBox="0 0 36 36" aria-hidden="true">
+                <path className="text-[#DDE7DD] dark:text-[#1A3227]" strokeWidth="3" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                <path className="stroke-current text-[#0D7A52] dark:text-[#D7F27C]" strokeDasharray="85, 100" strokeWidth="3" strokeLinecap="round" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
               </svg>
-              <FaBatteryThreeQuarters className="absolute text-cyan-500 text-xs" />
+              <FaBatteryThreeQuarters className="absolute text-xs text-[#0D7A52] dark:text-[#D7F27C]" aria-hidden="true" />
             </div>
             <div>
-              <span className="text-xl font-black text-cyan-600 dark:text-cyan-400 block leading-tight font-mono">85%</span>
-              <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">EV Range: 45 km</span>
+              <span className="block font-mono text-xl font-bold leading-tight text-[#0B2A1E] dark:text-[#F3F8F2]">85%</span>
+              <span className="mt-0.5 block text-[10px] font-semibold uppercase tracking-[0.14em] text-[#5B6B62] dark:text-[#AFC8B9]">EV range: 45 km</span>
             </div>
           </div>
 
           {/* Weight */}
-          <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center space-x-3.5 hover:border-amber-500/40 transition-all">
-            <div className="h-10 w-10 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center text-lg flex-shrink-0 border border-amber-500/20">
-              <FaWeight />
+          <div className="flex items-center gap-3.5 rounded-[22px] border border-[#DDE7DD] bg-white p-4 shadow-[0_14px_34px_-24px_rgba(11,42,30,0.35)] transition-colors hover:border-[#0D7A52]/35 dark:border-[#1A3227] dark:bg-[#0C1F17]">
+            <div className="icon-tile h-11 w-11 text-lg">
+              <FaWeight aria-hidden="true" />
             </div>
             <div>
-              <span className="text-xl font-black text-amber-600 dark:text-amber-400 block leading-tight font-mono">42.5 kg</span>
-              <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Collected Today</span>
+              <span className="block font-mono text-xl font-bold leading-tight text-[#0B2A1E] dark:text-[#F3F8F2]">42.5 kg</span>
+              <span className="mt-0.5 block text-[10px] font-semibold uppercase tracking-[0.14em] text-[#5B6B62] dark:text-[#AFC8B9]">Collected today</span>
             </div>
           </div>
 
@@ -385,7 +387,7 @@ const DriverDashboard = () => {
           <div className="lg:col-span-8 space-y-6">
             
             {/* Live GPS Route Map */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 rounded-3xl shadow-sm space-y-4">
+            <div className="border border-[#DDE7DD] bg-white dark:border-[#1A3227] dark:bg-[#0C1F17] p-5 rounded-3xl shadow-sm space-y-4">
               <div className="flex justify-between items-center text-xs border-b border-slate-100 dark:border-slate-800 pb-3">
                 <span className="font-extrabold text-slate-900 dark:text-white flex items-center space-x-2">
                   <FaCompass className="text-emerald-500 animate-spin-slow" />
@@ -416,12 +418,12 @@ const DriverDashboard = () => {
 
             {/* Current Active Collection Job Card */}
             {activePickup ? (
-              <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 rounded-3xl shadow-sm space-y-4">
+              <div className="border border-[#DDE7DD] bg-white dark:border-[#1A3227] dark:bg-[#0C1F17] p-5 sm:p-6 rounded-3xl shadow-sm space-y-4">
                 
                 {/* Header */}
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-slate-100 dark:border-slate-800 pb-3 gap-2">
                   <div>
-                    <h3 className="font-black text-slate-900 dark:text-white text-base">
+                    <h3 className="font-display font-bold text-[#0B2A1E] dark:text-[#F3F8F2] text-base">
                       Current Assigned Collection
                     </h3>
                     <span className="text-xs text-slate-400 font-medium">
@@ -442,7 +444,7 @@ const DriverDashboard = () => {
 
                 {/* Customer Details */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  <div className="p-3.5 bg-slate-50 dark:bg-slate-800/40 rounded-2xl space-y-1 border border-slate-100 dark:border-slate-800">
+                  <div className="p-3.5 bg-[#F7FAF5] dark:bg-white/[0.04] rounded-[18px] space-y-1 border border-[#DDE7DD] dark:border-[#1A3227]">
                     <span className="text-[10px] text-slate-400 font-black uppercase block">Customer Name</span>
                     <p className="font-extrabold text-slate-900 dark:text-white text-sm">{activePickup.user?.name || 'Customer'}</p>
                   </div>
@@ -454,7 +456,7 @@ const DriverDashboard = () => {
                     </p>
                   </div>
 
-                  <div className="sm:col-span-2 p-3.5 bg-slate-50 dark:bg-slate-800/40 rounded-2xl space-y-1 border border-slate-100 dark:border-slate-800">
+                  <div className="sm:col-span-2 p-3.5 bg-[#F7FAF5] dark:bg-white/[0.04] rounded-[18px] space-y-1 border border-[#DDE7DD] dark:border-[#1A3227]">
                     <span className="text-[10px] text-slate-400 font-black uppercase block">Pickup Location</span>
                     <p className="font-bold text-slate-900 dark:text-white text-xs leading-relaxed">
                       📍 {formatAddress(activePickup.pickupAddress)}
@@ -516,7 +518,7 @@ const DriverDashboard = () => {
                 </div>
 
                 {/* Doorstep Verification Form */}
-                <div className="p-4 bg-slate-50 dark:bg-slate-800/40 rounded-2xl border border-slate-200/80 dark:border-slate-800 space-y-4">
+                <div className="p-4 bg-[#F7FAF5] dark:bg-white/[0.04] rounded-2xl border border-slate-200/80 dark:border-slate-800 space-y-4">
                   <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-2 text-xs">
                     <span className="font-extrabold text-slate-900 dark:text-white flex items-center space-x-1.5">
                       <span>⚖️</span>
@@ -636,8 +638,8 @@ const DriverDashboard = () => {
 
               </div>
             ) : (
-              <div className="p-8 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl text-center space-y-2 text-xs">
-                <p className="font-black text-slate-900 dark:text-white text-sm">No Active Job Currently</p>
+              <div className="p-8 border border-[#DDE7DD] bg-white dark:border-[#1A3227] dark:bg-[#0C1F17] rounded-3xl text-center space-y-2 text-xs">
+                <p className="font-display font-bold text-[#0B2A1E] dark:text-[#F3F8F2] text-sm">No Active Job Currently</p>
                 <span className="text-slate-400 font-medium">Toggle status to ONLINE to receive automatic dispatch.</span>
               </div>
             )}
@@ -648,7 +650,7 @@ const DriverDashboard = () => {
           <div className="lg:col-span-4 space-y-6">
             
             {/* Assigned Jobs Queue */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 rounded-3xl shadow-sm space-y-3">
+            <div className="border border-[#DDE7DD] bg-white dark:border-[#1A3227] dark:bg-[#0C1F17] p-5 rounded-3xl shadow-sm space-y-3">
               <div className="flex justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-2 text-xs">
                 <h3 className="font-extrabold text-slate-900 dark:text-white">Assigned Jobs Queue</h3>
                 <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-black">
@@ -658,10 +660,10 @@ const DriverDashboard = () => {
 
               <div className="space-y-2 text-xs">
                 {upcomingPickups.map((pickup, idx) => (
-                  <div key={pickup?._id || idx} className="p-3 bg-slate-50 dark:bg-slate-800/40 rounded-2xl border border-slate-100 dark:border-slate-800 space-y-2">
+                  <div key={pickup?._id || idx} className="p-3 bg-[#F7FAF5] dark:bg-white/[0.04] rounded-2xl border border-slate-100 dark:border-slate-800 space-y-2">
                     <div className="flex justify-between items-start">
                       <div>
-                        <p className="font-black text-slate-900 dark:text-white">{pickup?.user?.name || 'Customer'}</p>
+                        <p className="font-display font-bold text-[#0B2A1E] dark:text-[#F3F8F2]">{pickup?.user?.name || 'Customer'}</p>
                         <span className="text-[10px] text-slate-400 font-semibold">{pickup?.wasteCategory} • {pickup?.estimatedWeight || 5}kg</span>
                       </div>
                       <button 
@@ -776,7 +778,7 @@ const DriverDashboard = () => {
                     setShowReportModal(false);
                     addToast(`Issue Reported: "${reason}". Dispatch notified.`, 'info', 'Report Submitted');
                   }}
-                  className="w-full p-2.5 bg-slate-50 dark:bg-slate-800/40 hover:bg-rose-500/10 text-left font-bold text-slate-800 dark:text-slate-200 rounded-xl border border-slate-200 dark:border-slate-700 text-xs transition-colors cursor-pointer"
+                  className="w-full p-2.5 bg-[#F7FAF5] dark:bg-white/[0.04] hover:bg-rose-500/10 text-left font-bold text-slate-800 dark:text-slate-200 rounded-xl border border-slate-200 dark:border-slate-700 text-xs transition-colors cursor-pointer"
                 >
                   {reason}
                 </button>

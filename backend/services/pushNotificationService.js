@@ -1,9 +1,6 @@
-import { createRequire } from 'module';
+import * as webpush from 'web-push';
 import PushSubscription from '../models/PushSubscription.js';
 import { broadcastEvent, emitToUser } from '../config/socket.js';
-
-const require = createRequire(import.meta.url);
-const webpush = require('web-push');
 
 // Load VAPID keys exclusively from environment variables (never commit private keys)
 const VAPID_PUBLIC_KEY = process.env.VAPID_PUBLIC_KEY || '';

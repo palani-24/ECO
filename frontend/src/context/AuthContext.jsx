@@ -77,13 +77,27 @@ export const AuthProvider = ({ children }) => {
       return { success: false, message: 'Please enter your password.' };
     }
     setLoading(true);
+    const payload = {
+      email,
+      emailOrPhone: email,
+      password,
+      role
+    };
+    const isTransientGatewayError = (err) => {
+      const status = err?.response?.status;
+      return !err?.response || status === 502 || status === 503 || status === 504;
+    };
+
     try {
-      const res = await api.post('/auth/login', {
-        email,
-        emailOrPhone: email,
-        password,
-        role
-      });
+      let res;
+      try {
+        res = await api.post('/auth/login', payload);
+      } catch (firstErr) {
+        if (!isTransientGatewayError(firstErr)) throw firstErr;
+        // Retry once after brief backoff in case a serverless cold start timed out or reset.
+        await new Promise((resolve) => setTimeout(resolve, 600));
+        res = await api.post('/auth/login', payload);
+      }
       if (res.data?.success) {
         const userData = persistAuth(res.data.data);
         return { success: true, user: userData };
@@ -93,9 +107,12 @@ export const AuthProvider = ({ children }) => {
       // The server is the only authority for authentication. Offline or
       // unexpected failures must never fabricate a signed-in session.
       console.warn('API login request error:', err);
+      const fallbackMessage = err?.response?.status >= 500
+        ? 'Server is temporarily unavailable. Please try again in a moment.'
+        : 'Unable to sign in right now. Please try again later.';
       return {
         success: false,
-        message: err.response?.data?.message || 'Unable to sign in right now. Please try again later.'
+        message: err.response?.data?.message || fallbackMessage
       };
     } finally {
       setLoading(false);

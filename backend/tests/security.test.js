@@ -214,3 +214,22 @@ describe('per-user cache isolation', () => {
     assert.equal(otherUser.nextCalled, true);
   });
 });
+
+describe('vercel serverless compatibility', () => {
+  it('loads pushNotificationService with pure ESM web-push exports and boots serverless handlers cleanly', async () => {
+    const pushService = await import('../services/pushNotificationService.js');
+    assert.equal(typeof pushService.isPushConfigured, 'function');
+    assert.equal(typeof pushService.getVapidPublicKey, 'function');
+    assert.equal(typeof pushService.sendMorningWasteAlertToUser, 'function');
+    assert.equal(typeof pushService.broadcastMorningWasteAlert, 'function');
+
+    const rootHandler = (await import('../../api/index.js')).default;
+    const frontendHandler = (await import('../../frontend/api/index.js')).default;
+    assert.equal(typeof rootHandler, 'function');
+    assert.equal(typeof frontendHandler, 'function');
+
+    const res = await request(app).get('/api/health');
+    assert.equal(res.status, 200);
+    assert.equal(res.body.success, true);
+  });
+});

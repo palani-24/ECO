@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { TAMIL_NADU_DISTRICTS } from '../context/DistrictContext';
-import { FaUser, FaEnvelope, FaPhoneAlt, FaEye, FaEyeSlash, FaSpinner, FaTruck, FaMapMarkerAlt, FaLock } from 'react-icons/fa';
+import { FaUser, FaEnvelope, FaPhoneAlt, FaEye, FaEyeSlash, FaSpinner, FaTruck, FaMapMarkerAlt, FaLock, FaArrowRight } from 'react-icons/fa';
 import { motion } from 'framer-motion';
 import { updatePageSEO } from '../utils/seo';
 import AuthLayout from '../components/AuthLayout';
@@ -46,8 +46,8 @@ const Signup = () => {
     });
   }, []);
 
-  const inputClass = 'w-full eco-auth-input rounded-xl py-3 px-4 text-white placeholder:text-slate-400 text-sm font-semibold outline-none transition-all';
-  const labelClass = 'block text-[11px] font-bold uppercase tracking-[0.14em] text-white/70 mb-2';
+  const inputClass = 'eco-auth-input w-full rounded-[14px] py-3 px-4 text-sm font-medium outline-none transition-all';
+  const labelClass = 'mb-1.5 block text-xs font-semibold text-[#3D4F45]';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -95,7 +95,7 @@ const Signup = () => {
 
   return (
     <AuthLayout
-      title="Create Your Account"
+      title="Create your account"
       subtitle="Join EcoReward and start turning recyclables into real rewards."
       badge="Get Started"
       sideTitle="A cleaner Tamil Nadu starts with your next pickup."
@@ -110,38 +110,42 @@ const Signup = () => {
     >
       <div className="space-y-5">
         <div>
-          <p className={labelClass}>Register As</p>
-          <div className="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-black/20 border border-white/10">
+          <p className={labelClass}>Register as</p>
+          <div className="grid grid-cols-2 gap-2">
             {REGISTRATION_ROLES.map((role) => {
               const Icon = role.icon;
               const selected = selectedRole === role.id;
               return (
-                <button key={role.id} type="button" onClick={() => { setSelectedRole(role.id); setError(''); }}
-                  className={`py-3 px-3 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 ${selected ? 'bg-white text-slate-900 shadow-md' : 'text-white/75 hover:text-white hover:bg-white/8'}`}>
-                  <Icon className="text-xs" /><span>{role.name}</span>
+                <button key={role.id} type="button" onClick={() => { setSelectedRole(role.id); setError(''); }} aria-pressed={selected}
+                  className={`flex items-center justify-center gap-2 rounded-[14px] border px-3 py-3 text-sm font-semibold transition-all ${selected ? 'border-[#0B2A1E] bg-[#0B2A1E] text-white shadow-[0_12px_24px_-14px_rgba(11,42,30,0.8)]' : 'border-[#D8E2D9] bg-white text-[#42554A] hover:border-[#B9CDBF] hover:bg-[#F7FAF5]'}`}>
+                  <Icon className={`text-xs ${selected ? 'text-[#D7F27C]' : 'text-[#7C8F84]'}`} aria-hidden="true" /><span>{role.name}</span>
                 </button>
               );
             })}
           </div>
-          <p className="text-[11px] text-white/60 mt-2.5 text-center"><span className="font-semibold text-emerald-300">{activeRole.name}</span> • {activeRole.badge}</p>
+          <p className="mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-[11px] font-medium text-[#5B6B62]">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-[#0D7A52]"><span className="h-1.5 w-1.5 rounded-full bg-[#0D7A52]" aria-hidden="true" />{activeRole.name}</span>
+            <span className="text-[#C3D0C6]" aria-hidden="true">/</span>
+            <span>{activeRole.badge}</span>
+          </p>
         </div>
 
-        {error && <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="p-3 rounded-xl bg-rose-500/15 border border-rose-400/30 text-rose-100 text-xs font-medium text-center">{error}</motion.div>}
+        {error && <motion.div role="alert" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="rounded-[14px] border border-[#F2CFCF] bg-[#FDF2F2] p-3 text-center text-xs font-medium text-[#9B2C2C]">{error}</motion.div>}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className={labelClass}>Full Name</label>
-            <div className="relative"><input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your full name" required className={`${inputClass} pr-10`} /><FaUser className="absolute right-3 top-1/2 -translate-y-1/2 text-white/35 text-sm" /></div>
+            <div className="relative"><input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your full name" required className={`${inputClass} pr-10`} /><FaUser className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-sm text-[#8A9A90]" aria-hidden="true" /></div>
           </div>
 
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
               <label className={labelClass}>Mobile Number</label>
-              <div className="relative"><input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="10-digit mobile" required maxLength={10} className={`${inputClass} pr-10`} /><FaPhoneAlt className="absolute right-3 top-1/2 -translate-y-1/2 text-white/35 text-sm" /></div>
+              <div className="relative"><input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="10-digit mobile" required maxLength={10} className={`${inputClass} pr-10`} /><FaPhoneAlt className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-sm text-[#8A9A90]" aria-hidden="true" /></div>
             </div>
             <div>
               <label className={labelClass}>Email (Optional)</label>
-              <div className="relative"><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className={`${inputClass} pr-10`} /><FaEnvelope className="absolute right-3 top-1/2 -translate-y-1/2 text-white/35 text-sm" /></div>
+              <div className="relative"><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className={`${inputClass} pr-10`} /><FaEnvelope className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-sm text-[#8A9A90]" aria-hidden="true" /></div>
             </div>
           </div>
 
@@ -155,7 +159,7 @@ const Signup = () => {
               </div>
               <div>
                 <label className={labelClass}>Ward / Area</label>
-                <div className="relative"><input type="text" value={ward} onChange={(e) => setWard(e.target.value)} placeholder="Ward or area" className={`${inputClass} pr-10`} /><FaMapMarkerAlt className="absolute right-3 top-1/2 -translate-y-1/2 text-white/35 text-sm" /></div>
+                <div className="relative"><input type="text" value={ward} onChange={(e) => setWard(e.target.value)} placeholder="Ward or area" className={`${inputClass} pr-10`} /><FaMapMarkerAlt className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-sm text-[#8A9A90]" aria-hidden="true" /></div>
               </div>
             </div>
           )}
@@ -170,7 +174,7 @@ const Signup = () => {
               </div>
               <div>
                 <label className={labelClass}>Vehicle Plate</label>
-                <div className="relative"><input type="text" value={vehicleNumber} onChange={(e) => setVehicleNumber(e.target.value.toUpperCase())} placeholder="TN-38-ECO-9945" required className={`${inputClass} pr-10 uppercase tracking-wide`} /><FaTruck className="absolute right-3 top-1/2 -translate-y-1/2 text-white/35 text-sm" /></div>
+                <div className="relative"><input type="text" value={vehicleNumber} onChange={(e) => setVehicleNumber(e.target.value.toUpperCase())} placeholder="TN-38-ECO-9945" required className={`${inputClass} pr-10 uppercase tracking-wide`} /><FaTruck className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-sm text-[#8A9A90]" aria-hidden="true" /></div>
               </div>
             </div>
           )}
@@ -180,27 +184,30 @@ const Signup = () => {
               <label className={labelClass}>Password</label>
               <div className="relative">
                 <input type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Min 8 characters" required className={`${inputClass} pr-10`} />
-                <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/55 hover:text-white p-1">{showPassword ? <FaEyeSlash /> : <FaEye />}</button>
+                <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#73847A] transition-colors hover:text-[#0B2A1E]" aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword}>{showPassword ? <FaEyeSlash aria-hidden="true" /> : <FaEye aria-hidden="true" />}</button>
               </div>
             </div>
             <div>
               <label className={labelClass}>Confirm Password</label>
-              <div className="relative"><input type={showPassword ? 'text' : 'password'} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Re-enter password" required className={`${inputClass} pr-10`} /><FaLock className="absolute right-3 top-1/2 -translate-y-1/2 text-white/35 text-sm" /></div>
+              <div className="relative"><input type={showPassword ? 'text' : 'password'} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Re-enter password" required className={`${inputClass} pr-10`} /><FaLock className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-sm text-[#8A9A90]" aria-hidden="true" /></div>
             </div>
           </div>
 
-          <label htmlFor="agreeTerms" className="flex items-start gap-2.5 text-xs text-white/70 cursor-pointer">
-            <input type="checkbox" id="agreeTerms" checked={agreeTerms} onChange={(e) => setAgreeTerms(e.target.checked)} className="mt-0.5 h-4 w-4 rounded border-white/20 bg-white/10 accent-emerald-500" />
-            <span>I agree to the terms & conditions and platform usage policy.</span>
+          <label htmlFor="agreeTerms" className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-[#5B6B62]">
+            <input type="checkbox" id="agreeTerms" checked={agreeTerms} onChange={(e) => setAgreeTerms(e.target.checked)} className="mt-0.5 h-4 w-4 rounded border-[#C3D0C6] accent-[#0D7A52]" />
+            <span>I agree to the terms &amp; conditions and platform usage policy.</span>
           </label>
 
-          <button type="submit" disabled={loading} className="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-sm shadow-lg shadow-emerald-500/20 transition-all active:scale-[0.99] disabled:opacity-60 flex items-center justify-center gap-2">
-            {loading ? <><FaSpinner className="animate-spin" /><span>Creating account...</span></> : <span>Create {activeRole.name} Account</span>}
+          <button type="submit" disabled={loading} className="group flex w-full items-center justify-between gap-3 rounded-[14px] bg-[#0B2A1E] px-5 py-3.5 text-sm font-semibold text-white shadow-[0_18px_36px_-22px_rgba(11,42,30,0.9)] transition-all hover:bg-[#143B2C] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60">
+            {loading ? <span className="flex items-center gap-2.5"><FaSpinner className="animate-spin text-[#D7F27C]" aria-hidden="true" /><span>Creating account...</span></span> : <span>Create {activeRole.name} Account</span>}
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#D7F27C] text-[11px] text-[#0B2A1E] transition-transform group-hover:translate-x-0.5">
+              {loading ? <FaSpinner className="animate-spin" aria-hidden="true" /> : <FaArrowRight aria-hidden="true" />}
+            </span>
           </button>
         </form>
 
-        <p className="text-center text-sm text-white/65">
-          Already have an account? <Link to="/login" className="font-bold text-white hover:text-emerald-300 transition-colors">Sign in</Link>
+        <p className="text-center text-sm text-[#5B6B62]">
+          Already have an account? <Link to="/login" className="font-semibold text-[#0D7A52] underline-offset-4 transition-colors hover:text-[#0B2A1E] hover:underline">Sign in</Link>
         </p>
       </div>
     </AuthLayout>

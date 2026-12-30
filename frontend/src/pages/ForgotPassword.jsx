@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { FaEnvelope, FaKey, FaSpinner, FaArrowLeft } from 'react-icons/fa';
+import { FaEnvelope, FaKey, FaSpinner, FaArrowLeft, FaArrowRight, FaCheckCircle } from 'react-icons/fa';
 import { motion } from 'framer-motion';
 import api from '../utils/api';
 import { updatePageSEO } from '../utils/seo';
@@ -42,11 +42,14 @@ const ForgotPassword = () => {
     }
   };
 
-  const inputClass = 'w-full eco-auth-input rounded-xl py-3 px-4 text-white placeholder:text-slate-400 text-sm font-semibold outline-none transition-all';
+  const inputClass = 'eco-auth-input w-full rounded-[14px] py-3 pr-10 text-sm font-medium outline-none transition-all';
+  const labelClass = 'mb-1.5 block text-xs font-semibold text-[#3D4F45]';
+  const alertErrorClass = 'rounded-[14px] border border-[#F2CFCF] bg-[#FDF2F2] p-3 text-center text-xs font-medium text-[#9B2C2C]';
+  const submitClass = 'flex w-full items-center justify-between gap-3 rounded-[14px] bg-[#0B2A1E] px-5 py-3.5 text-sm font-semibold text-white shadow-[0_18px_36px_-22px_rgba(11,42,30,0.9)] transition-all hover:bg-[#143B2C] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60';
 
   return (
     <AuthLayout
-      title="Forgot Password"
+      title="Forgot password"
       subtitle="Enter your registered email to generate a secure reset token."
       badge="Account Recovery"
       sideTitle="Recover access without losing momentum."
@@ -59,21 +62,24 @@ const ForgotPassword = () => {
       maxWidth="max-w-[440px]"
     >
       <div className="space-y-5">
-        <Link to="/login" className="inline-flex items-center gap-2 text-xs font-semibold text-white/65 hover:text-white transition-colors">
-          <FaArrowLeft className="text-[10px]" /> Back to Login
+        <Link to="/login" className="inline-flex items-center gap-2 text-xs font-semibold text-[#5B6B62] transition-colors hover:text-[#0B2A1E]">
+          <FaArrowLeft className="text-[10px]" aria-hidden="true" /> Back to Login
         </Link>
 
-        {error && <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="p-3 rounded-xl bg-rose-500/15 border border-rose-400/30 text-rose-100 text-xs font-medium text-center">{error}</motion.div>}
+        {error && <motion.div role="alert" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className={alertErrorClass}>{error}</motion.div>}
 
         {success && (
-          <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="p-4 rounded-2xl bg-emerald-500/12 border border-emerald-400/25 text-white space-y-3">
-            <p className="text-sm font-semibold text-emerald-200">{success}</p>
+          <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="space-y-3 rounded-[18px] border border-[#CBE6D6] bg-[#F1FAF4] p-4">
+            <p className="flex items-start gap-2.5 text-sm font-semibold leading-relaxed text-[#0B4D35]">
+              <FaCheckCircle className="mt-0.5 shrink-0 text-[#0D7A52]" aria-hidden="true" />
+              <span>{success}</span>
+            </p>
             {devResetToken && (
-              <div className="bg-black/20 p-3 rounded-xl border border-white/10 space-y-2">
-                <p className="text-[10px] font-bold text-white/55 uppercase tracking-[0.14em]">Development-only reset token</p>
-                <code className="block bg-black/25 text-emerald-300 p-2.5 rounded-lg text-xs font-mono break-all border border-white/5">{devResetToken}</code>
-                <Link to={`/reset-password?token=${devResetToken}`} className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-300 hover:text-emerald-100 transition-colors">
-                  <span>Continue to Reset Password</span><FaKey className="text-[10px]" />
+              <div className="space-y-2 rounded-[14px] border border-[#D8E2D9] bg-white p-3">
+                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#73847A]">Development-only reset token</p>
+                <code className="block break-all rounded-lg border border-[#E4ECE4] bg-[#F5F7F1] p-2.5 font-mono text-xs text-[#0B2A1E]">{devResetToken}</code>
+                <Link to={`/reset-password?token=${devResetToken}`} className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0D7A52] transition-colors hover:text-[#0B2A1E]">
+                  <span>Continue to Reset Password</span><FaKey className="text-[10px]" aria-hidden="true" />
                 </Link>
               </div>
             )}
@@ -82,20 +88,23 @@ const ForgotPassword = () => {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-[0.14em] text-white/55 mb-2">Registered Email</label>
+            <label htmlFor="forgot-email" className={labelClass}>Registered email</label>
             <div className="relative">
-              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" required className={`${inputClass} pr-10`} />
-              <FaEnvelope className="absolute right-3 top-1/2 -translate-y-1/2 text-white/35 text-sm" />
+              <input id="forgot-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" required className={inputClass} />
+              <FaEnvelope className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-sm text-[#8A9A90]" aria-hidden="true" />
             </div>
           </div>
 
-          <button type="submit" disabled={loading} className="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-sm shadow-lg shadow-emerald-500/20 transition-all active:scale-[0.99] disabled:opacity-60 flex items-center justify-center gap-2">
-            {loading ? <><FaSpinner className="animate-spin" /><span>Generating...</span></> : <span>Send Reset Link</span>}
+          <button type="submit" disabled={loading} className={submitClass}>
+            {loading ? <span className="flex items-center gap-2.5"><FaSpinner className="animate-spin text-[#D7F27C]" aria-hidden="true" /><span>Generating...</span></span> : <span>Send Reset Link</span>}
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#D7F27C] text-[11px] text-[#0B2A1E]">
+              {loading ? <FaSpinner className="animate-spin" aria-hidden="true" /> : <FaArrowRight aria-hidden="true" />}
+            </span>
           </button>
         </form>
 
-        <p className="text-center text-sm text-white/65">
-          Remembered your password? <Link to="/login" className="font-bold text-white hover:text-emerald-300 transition-colors">Sign in</Link>
+        <p className="text-center text-sm text-[#5B6B62]">
+          Remembered your password? <Link to="/login" className="font-semibold text-[#0D7A52] underline-offset-4 transition-colors hover:text-[#0B2A1E] hover:underline">Sign in</Link>
         </p>
       </div>
     </AuthLayout>

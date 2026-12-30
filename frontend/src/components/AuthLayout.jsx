@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FaBars, FaLeaf, FaTimes } from 'react-icons/fa';
+import { FaBars, FaCheck, FaLeaf, FaTimes } from 'react-icons/fa';
 
 const navLinks = [
   { label: 'Home', to: '/landing' },
@@ -23,44 +23,43 @@ const AuthLayout = ({
   maxWidth = 'max-w-[460px]',
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const pathname = typeof window !== 'undefined' ? window.location.pathname : '';
+  const headerCta = pathname === '/login'
+    ? { label: 'Create account', to: '/signup' }
+    : { label: 'Login', to: '/login' };
 
   return (
-    <div className="relative min-h-screen w-full overflow-x-hidden font-sans text-white">
-      <div
-        className="fixed inset-0 bg-cover bg-center bg-no-repeat z-0"
-        style={{ backgroundImage: `url('${backgroundImage}')`, filter: 'brightness(0.72) saturate(1.05)' }}
-      />
-      <div className="fixed inset-0 z-0 bg-[radial-gradient(ellipse_at_top,rgba(16,185,129,0.18),transparent_45%),linear-gradient(180deg,rgba(2,6,23,0.35)_0%,rgba(2,6,23,0.25)_35%,rgba(2,6,23,0.55)_100%)]" />
-      <div className="fixed inset-0 z-0 backdrop-blur-[1px]" />
-
+    <div className="relative flex min-h-screen w-full flex-col overflow-x-hidden bg-[#F5F7F1] font-sans text-[#10231B]">
       <header
-        className="relative z-20 w-full px-4 sm:px-8 lg:px-12 py-5"
+        className="relative z-20 w-full px-4 pb-2 pt-4 sm:px-6 lg:px-10"
         style={{ paddingTop: 'max(1.25rem, env(safe-area-inset-top, 0px))' }}
       >
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <Link to="/landing" className="flex items-center gap-2.5 group">
-            <div className="w-10 h-10 rounded-2xl bg-white/12 backdrop-blur-md border border-white/20 flex items-center justify-center text-emerald-300 shadow-lg shadow-black/10 group-hover:scale-105 transition-transform">
-              <FaLeaf className="text-base" />
-            </div>
-            <div className="leading-none">
-              <span className="block font-black tracking-[0.14em] text-sm sm:text-base text-white">ECOREWARD</span>
-              <span className="block text-[10px] font-semibold text-emerald-200/90 mt-1 tracking-wide">Recycle Today, Reward Tomorrow</span>
-            </div>
+        <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-4">
+          <Link to="/landing" className="group flex items-center gap-3" aria-label="EcoReward home">
+            <span className="grid h-10 w-10 place-items-center rounded-[14px] bg-[#0B2A1E] text-[#D7F27C] shadow-[0_10px_24px_-12px_rgba(11,42,30,0.8)] transition-transform group-hover:-rotate-6">
+              <FaLeaf className="text-base" aria-hidden="true" />
+            </span>
+            <span className="leading-none">
+              <span className="block font-display text-[15px] font-bold tracking-[-0.01em] text-[#0B2A1E]">EcoReward</span>
+              <span className="mt-1 block text-[11px] font-medium text-[#5B6B62]">Recycle today, reward tomorrow</span>
+            </span>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-1 text-sm font-semibold text-white/85">
+          <nav className="hidden items-center gap-1 text-sm font-medium text-[#42554A] md:flex" aria-label="Primary">
             {navLinks.map((item) => item.to ? (
-              <Link key={item.label} to={item.to} className="px-3 py-2 rounded-lg hover:text-white hover:bg-white/10 transition-all">{item.label}</Link>
+              <Link key={item.label} to={item.to} className="rounded-full px-3.5 py-2 transition-colors hover:bg-[#0B2A1E]/5 hover:text-[#0B2A1E]">{item.label}</Link>
             ) : (
-              <a key={item.label} href={item.href} className="px-3 py-2 rounded-lg hover:text-white hover:bg-white/10 transition-all">{item.label}</a>
+              <a key={item.label} href={item.href} className="rounded-full px-3.5 py-2 transition-colors hover:bg-[#0B2A1E]/5 hover:text-[#0B2A1E]">{item.label}</a>
             ))}
-            <Link to="/login" className="ml-2 px-4 py-2 rounded-xl border border-white/25 bg-white/10 hover:bg-white/18 backdrop-blur-md font-bold transition-all">Login</Link>
+            <Link to={headerCta.to} className="ml-2 rounded-full bg-[#0B2A1E] px-5 py-2.5 text-sm font-semibold text-[#F3F8F2] transition-colors hover:bg-[#143B2C]">
+              {headerCta.label}
+            </Link>
           </nav>
 
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="touch-target md:hidden p-2.5 rounded-xl bg-white/12 backdrop-blur-md border border-white/20 text-white"
+            className="touch-target grid place-items-center rounded-xl border border-[#D8E2D9] bg-white p-2.5 text-[#0B2A1E] md:hidden"
             aria-label="Toggle navigation"
             aria-expanded={mobileMenuOpen}
             aria-controls="auth-mobile-nav"
@@ -76,15 +75,15 @@ const AuthLayout = ({
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              className="md:hidden max-w-7xl mx-auto mt-3 p-4 rounded-2xl bg-slate-950/75 backdrop-blur-xl border border-white/10 shadow-2xl"
+              className="mx-auto mt-3 max-w-[1320px] rounded-2xl border border-[#D8E2D9] bg-white p-3 shadow-[0_24px_50px_-30px_rgba(11,42,30,0.35)] md:hidden"
             >
-              <div className="flex flex-col gap-1 text-sm font-semibold">
+              <div className="flex flex-col gap-1 text-sm font-medium text-[#42554A]">
                 {navLinks.map((item) => item.to ? (
-                  <Link key={item.label} to={item.to} onClick={() => setMobileMenuOpen(false)} className="px-3 py-2.5 rounded-xl hover:bg-white/10">{item.label}</Link>
+                  <Link key={item.label} to={item.to} onClick={() => setMobileMenuOpen(false)} className="rounded-xl px-3.5 py-2.5 hover:bg-[#F3F6F1]">{item.label}</Link>
                 ) : (
-                  <a key={item.label} href={item.href} onClick={() => setMobileMenuOpen(false)} className="px-3 py-2.5 rounded-xl hover:bg-white/10">{item.label}</a>
+                  <a key={item.label} href={item.href} onClick={() => setMobileMenuOpen(false)} className="rounded-xl px-3.5 py-2.5 hover:bg-[#F3F6F1]">{item.label}</a>
                 ))}
-                <Link to="/login" onClick={() => setMobileMenuOpen(false)} className="mt-1 px-3 py-2.5 rounded-xl bg-emerald-600/90 text-center font-bold">Login</Link>
+                <Link to={headerCta.to} onClick={() => setMobileMenuOpen(false)} className="mt-1 rounded-xl bg-[#0B2A1E] px-3.5 py-3 text-center font-semibold text-white">{headerCta.label}</Link>
               </div>
             </motion.div>
           )}
@@ -94,68 +93,82 @@ const AuthLayout = ({
       <main
         id="main-content"
         tabIndex={-1}
-        className="relative z-10 px-4 sm:px-6 lg:px-8 pb-8 pt-2 sm:pt-6 focus:outline-none"
+        className="relative z-10 flex-1 px-4 pb-5 focus:outline-none sm:px-6 lg:px-10"
       >
-        <div className="max-w-7xl mx-auto grid lg:grid-cols-[1fr_minmax(0,460px)] gap-8 lg:gap-10 items-center min-h-[calc(100dvh-170px)]">
-          <motion.div
+        <div className="mx-auto grid max-w-[1320px] items-stretch gap-6 md:grid-cols-[minmax(0,1fr)_auto] lg:gap-8">
+          <motion.aside
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45 }}
-            className="hidden lg:block max-w-xl"
+            transition={{ duration: 0.45, ease: 'easeOut' }}
+            className="relative hidden min-h-[520px] overflow-hidden rounded-[32px] bg-[#0B2A1E] p-7 text-white md:flex md:flex-col md:justify-between lg:p-10"
           >
-            {badge && (
-              <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-[11px] font-bold tracking-[0.16em] uppercase text-emerald-200">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                {badge}
-              </span>
-            )}
-            <h2 className="mt-5 text-4xl xl:text-5xl font-black tracking-tight leading-[1.08] text-white drop-shadow-sm">
-              {sideTitle}
-            </h2>
-            <p className="mt-4 text-base text-white/78 leading-relaxed max-w-lg">
-              {sideText}
-            </p>
+            <div className="absolute inset-0" aria-hidden="true">
+              <img src={backgroundImage} alt="" className="h-full w-full object-cover opacity-40 saturate-[0.85]" />
+              <div className="absolute inset-0 bg-[#0B2A1E]/60" />
+              <div className="auth-grid absolute inset-0" />
+            </div>
+
+            <div className="relative">
+              {badge && (
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.08] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#D7F27C]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#D7F27C]" aria-hidden="true" />
+                  {badge}
+                </span>
+              )}
+              <h2 className="mt-4 text-balance font-display text-[28px] font-bold leading-[1.05] tracking-[-0.03em] text-white lg:text-[36px] xl:text-[42px]">
+                {sideTitle}
+              </h2>
+              {sideText && (
+                <p className="mt-3 max-w-[46ch] text-sm leading-relaxed text-[#C6D9CD]">
+                  {sideText}
+                </p>
+              )}
+            </div>
+
             {sidePoints.length > 0 && (
-              <div className="mt-7 grid gap-3">
+              <div className="relative mt-6 space-y-2">
                 {sidePoints.map((point, i) => (
-                  <div key={i} className="flex items-start gap-3 p-3 rounded-2xl bg-white/6 border border-white/10 backdrop-blur-sm">
-                    <div className="mt-0.5 w-7 h-7 rounded-lg bg-emerald-500/20 border border-emerald-400/20 text-emerald-300 flex items-center justify-center text-xs font-bold shrink-0">
-                      {i + 1}
-                    </div>
+                  <div key={i} className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.06] px-3.5 py-2.5 backdrop-blur-sm">
+                    <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md bg-[#D7F27C] text-[9px] text-[#0B2A1E]">
+                      <FaCheck aria-hidden="true" />
+                    </span>
                     <div>
-                      <p className="text-sm font-semibold text-white">{point.title}</p>
-                      {point.text && <p className="text-xs text-white/65 mt-0.5 leading-relaxed">{point.text}</p>}
+                      <p className="text-[13px] font-semibold leading-snug text-white">{point.title}</p>
+                      {point.text && <p className="mt-0.5 text-xs leading-relaxed text-[#AFC8B9]">{point.text}</p>}
                     </div>
                   </div>
                 ))}
               </div>
             )}
-          </motion.div>
+          </motion.aside>
 
-          <motion.div
-            initial={{ opacity: 0, y: 18, scale: 0.985 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.45, ease: 'easeOut' }}
-            className={`w-full ${maxWidth} mx-auto lg:mx-0 lg:justify-self-end`}
+          <motion.section
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: 'easeOut', delay: 0.05 }}
+            className={`mx-auto w-full self-center md:mx-0 md:justify-self-end ${maxWidth}`}
           >
-            <div className="relative rounded-[28px] sm:rounded-[32px] p-6 sm:p-8 backdrop-blur-2xl bg-slate-950/28 border border-white/18 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.55)] overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-white/[0.03] to-transparent pointer-events-none" />
-              <div className="absolute -top-24 -right-16 w-48 h-48 bg-emerald-400/15 rounded-full blur-3xl pointer-events-none" />
-              <div className="absolute -bottom-24 -left-16 w-48 h-48 bg-cyan-400/10 rounded-full blur-3xl pointer-events-none" />
-
-              <div className="relative z-10">
-                {badge && <div className="lg:hidden mb-4 flex justify-center"><span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[10px] font-bold tracking-[0.14em] uppercase text-emerald-200"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />{badge}</span></div>}
-                <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white text-center">{title}</h1>
-                {subtitle && <p className="mt-2 text-sm text-white/72 text-center leading-relaxed">{subtitle}</p>}
-                <div className="mt-6">{children}</div>
-              </div>
+            <div className="rounded-[28px] border border-[#DDE7DD] bg-white p-5 shadow-[0_30px_70px_-40px_rgba(11,42,30,0.4)] sm:p-6">
+              {badge && (
+                <span className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#0D7A52]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#0D7A52]" aria-hidden="true" />
+                  {badge}
+                </span>
+              )}
+              <h1 className="mt-2.5 text-balance font-display text-[27px] font-bold leading-[1.08] tracking-[-0.03em] text-[#0B2A1E] sm:text-[30px]">
+                {title}
+              </h1>
+              {subtitle && (
+                <p className="mt-1.5 text-sm leading-relaxed text-[#5B6B62]">{subtitle}</p>
+              )}
+              <div className="mt-5">{children}</div>
             </div>
-          </motion.div>
+          </motion.section>
         </div>
       </main>
 
       <footer
-        className="relative z-10 px-4 pb-5 text-center text-[11px] sm:text-xs font-medium text-white/65"
+        className="relative z-10 px-4 pb-4 text-center text-[11px] font-medium text-[#73847A]"
         style={{ paddingBottom: 'max(1.25rem, env(safe-area-inset-bottom, 0px))' }}
       >
         {footerText}

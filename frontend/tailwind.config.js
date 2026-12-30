@@ -8,31 +8,40 @@ export default {
     extend: {
       colors: {
         primary: {
-          50: '#f0fdf4',
-          100: '#dcfce7',
-          200: '#bbf7d0',
-          300: '#86efac',
-          400: '#4ade80',
-          500: '#10b981', // Emerald / Mint Green
-          600: '#059669',
-          700: '#047857',
-          800: '#065f46',
-          900: '#064e3b',
+          50: '#eef8f1',
+          100: '#d9f0e2',
+          200: '#b4e1c7',
+          300: '#84cda5',
+          400: '#4db380',
+          500: '#1f9563',
+          600: '#127a4f', // Cabinet Green
+          700: '#0e6140',
+          800: '#0c4d34',
+          900: '#0a3f2c',
         },
         accent: {
-          light: '#38bdf8',
-          dark: '#0369a1',
+          light: '#8fb9a1',
+          dark: '#0d7a52',
         },
+        pine: {
+          DEFAULT: '#0b2a1e',
+          700: '#143b2c',
+          900: '#071911',
+        },
+        leaf: '#0d7a52',
+        lime: '#d7f27c',
+        paper: '#f5f7f1',
         dark: {
-          bg: '#050c18',
-          card: '#0f172a',
-          border: '#1e293b',
-          text: '#f8fafc',
-          textMuted: '#94a3b8'
+          bg: '#05130d',
+          card: '#0c1f17',
+          border: '#1a3227',
+          text: '#f3f8f2',
+          textMuted: '#9fb3a6'
         }
       },
       fontFamily: {
-        sans: ['Outfit', 'Inter', 'system-ui', 'sans-serif'],
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        display: ['Space Grotesk', 'Outfit', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
         glass: '0 8px 32px 0 rgba(31, 38, 135, 0.07)',

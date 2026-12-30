@@ -194,29 +194,32 @@ const AdminDashboard = () => {
       <div className="hidden md:block space-y-6">
         
         {/* Admin Command Hero */}
-        <div className="page-hero p-6 sm:p-7">
-          <div className="relative z-10 flex flex-col xl:flex-row xl:items-start justify-between gap-5">
-            <div className="space-y-2">
+        <div className="brand-panel p-6 sm:p-7">
+          <div className="brand-grid" aria-hidden="true" />
+          <div className="relative z-10 flex flex-col justify-between gap-5 xl:flex-row xl:items-start">
+            <div className="space-y-2.5">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="section-kicker">Admin Command Center</span>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold border border-emerald-500/20">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" /> Live Operations
-                </span>
+                <span className="brand-kicker">Admin command center</span>
+                <span className="brand-chip"><span className="h-1.5 w-1.5 rounded-full bg-[#D7F27C]" aria-hidden="true" /> Live operations</span>
               </div>
-              <h1 className="page-title">Statewide Operations Overview</h1>
-              <p className="page-subtitle max-w-2xl">Monitor recycling throughput, driver approvals, pickup flow, and citizen support across the EcoReward network.</p>
+              <h1 className="font-display text-[26px] font-bold leading-[1.08] tracking-[-0.03em] text-[#F3F8F2] sm:text-[32px]">Statewide operations overview</h1>
+              <p className="max-w-2xl text-sm leading-relaxed text-[#C6D9CD]">Monitor recycling throughput, driver approvals, pickup flow, and citizen support across the EcoReward network.</p>
             </div>
             <div className="flex flex-wrap items-center gap-2.5">
-              <button type="button" onClick={openDistrictModal} className="px-3.5 py-2.5 rounded-xl bg-white/80 dark:bg-slate-800/70 hover:bg-white dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs border border-slate-200/80 dark:border-slate-700/80 transition flex items-center gap-2">
-                <FaMapMarkerAlt className="text-emerald-500" /><span>{currentDistrict.name}</span><span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-black">38 TN</span>
+              <button type="button" onClick={openDistrictModal} className="btn-brand-ghost px-4 py-2.5 text-xs">
+                <FaMapMarkerAlt className="text-[#D7F27C]" aria-hidden="true" />
+                <span>{currentDistrict.name}</span>
+                <span className="rounded-full bg-[#D7F27C] px-2 py-0.5 text-[10px] font-bold text-[#0B2A1E]">38 TN</span>
               </button>
-              <div className="px-3.5 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-bold">🌿 142.8 Tons CO₂ Offset</div>
+              <div className="brand-chip px-3.5 py-2.5 text-xs">
+                <FaLeaf className="h-3 w-3 text-[#D7F27C]" aria-hidden="true" /> 142.8 tons CO₂ offset
+              </div>
             </div>
           </div>
-          <div className="relative z-10 mt-4 pt-4 border-t border-slate-200/70 dark:border-slate-800/70 flex flex-wrap gap-3 text-xs text-slate-500 dark:text-slate-400">
-            <span>🌲 <strong className="text-slate-700 dark:text-slate-200">1,620</strong> Trees Saved</span>
-            <span>⚡ <strong className="text-slate-700 dark:text-slate-200">95.2 Tons</strong> Recycled Throughput</span>
-            <span>🛡️ ISO 14001 / ESG Audit Ready</span>
+          <div className="relative z-10 mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-white/10 pt-4 text-xs text-[#AFC8B9]">
+            <span><strong className="font-semibold text-[#F3F8F2]">1,620</strong> trees saved</span>
+            <span><strong className="font-semibold text-[#F3F8F2]">95.2 tons</strong> recycled throughput</span>
+            <span>ISO 14001 / ESG audit ready</span>
           </div>
         </div>
 
@@ -233,22 +236,22 @@ const AdminDashboard = () => {
               <CardSkeleton /><CardSkeleton /><CardSkeleton /><CardSkeleton />
             </div>
           ) : (
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
               
               {/* Card 1: Users */}
               <a 
                 href="/admin/users"
-                className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center space-x-4 hover:border-emerald-500/40 transition-all group cursor-pointer"
+                className="glass-card group flex items-center gap-4 rounded-[24px] p-5"
               >
-                <div className="h-12 w-12 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0 text-xl border border-emerald-500/20 group-hover:scale-110 transition-transform">
-                  <FaUsers />
+                <div className="icon-tile h-12 w-12 text-lg">
+                  <FaUsers aria-hidden="true" />
                 </div>
                 <div>
-                  <span className="text-2xl font-black text-slate-900 dark:text-white block leading-tight">
+                  <span className="block font-display text-2xl font-bold leading-tight tracking-tight text-[#0B2A1E] dark:text-[#F3F8F2]">
                     {(analytics?.metrics?.totalUsers || 0).toLocaleString()}
                   </span>
-                  <span className="text-[10px] uppercase font-black tracking-wider text-emerald-600 dark:text-emerald-400 block mt-0.5">
-                    Recycling Users
+                  <span className="mt-0.5 block text-[10px] font-semibold uppercase tracking-[0.14em] text-[#5B6B62] dark:text-[#AFC8B9]">
+                    Recycling users
                   </span>
                 </div>
               </a>
@@ -256,17 +259,17 @@ const AdminDashboard = () => {
               {/* Card 2: Drivers */}
               <a 
                 href="/admin/drivers"
-                className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center space-x-4 hover:border-sky-500/40 transition-all group cursor-pointer"
+                className="glass-card group flex items-center gap-4 rounded-[24px] p-5"
               >
-                <div className="h-12 w-12 rounded-2xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center flex-shrink-0 text-xl border border-sky-500/20 group-hover:scale-110 transition-transform">
-                  <FaTruck />
+                <div className="icon-tile h-12 w-12 text-lg">
+                  <FaTruck aria-hidden="true" />
                 </div>
                 <div>
-                  <span className="text-2xl font-black text-slate-900 dark:text-white block leading-tight">
+                  <span className="block font-display text-2xl font-bold leading-tight tracking-tight text-[#0B2A1E] dark:text-[#F3F8F2]">
                     {(analytics?.metrics?.totalDrivers || 0).toLocaleString()}
                   </span>
-                  <span className="text-[10px] uppercase font-black tracking-wider text-sky-600 dark:text-sky-400 block mt-0.5">
-                    Registered Drivers
+                  <span className="mt-0.5 block text-[10px] font-semibold uppercase tracking-[0.14em] text-[#5B6B62] dark:text-[#AFC8B9]">
+                    Registered drivers
                   </span>
                 </div>
               </a>
@@ -274,17 +277,17 @@ const AdminDashboard = () => {
               {/* Card 3: Pickups */}
               <a 
                 href="/admin/pickups"
-                className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center space-x-4 hover:border-amber-500/40 transition-all group cursor-pointer"
+                className="glass-card group flex items-center gap-4 rounded-[24px] p-5"
               >
-                <div className="h-12 w-12 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center flex-shrink-0 text-xl border border-amber-500/20 group-hover:scale-110 transition-transform">
-                  <FaClipboardCheck />
+                <div className="icon-tile h-12 w-12 text-lg">
+                  <FaClipboardCheck aria-hidden="true" />
                 </div>
                 <div>
-                  <span className="text-2xl font-black text-slate-900 dark:text-white block leading-tight">
+                  <span className="block font-display text-2xl font-bold leading-tight tracking-tight text-[#0B2A1E] dark:text-[#F3F8F2]">
                     {(analytics?.metrics?.totalPickups || 0).toLocaleString()}
                   </span>
-                  <span className="text-[10px] uppercase font-black tracking-wider text-amber-600 dark:text-amber-400 block mt-0.5">
-                    Total Pickups
+                  <span className="mt-0.5 block text-[10px] font-semibold uppercase tracking-[0.14em] text-[#5B6B62] dark:text-[#AFC8B9]">
+                    Total pickups
                   </span>
                 </div>
               </a>
@@ -292,20 +295,20 @@ const AdminDashboard = () => {
               {/* Card 4: Support */}
               <a 
                 href="/admin/support"
-                className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center space-x-4 hover:border-rose-500/40 transition-all group cursor-pointer"
+                className="glass-card group flex items-center gap-4 rounded-[24px] p-5"
               >
-                <div className="h-12 w-12 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center flex-shrink-0 text-xl border border-rose-500/20 group-hover:scale-110 transition-transform">
-                  <FaComments />
+                <div className="icon-tile h-12 w-12 text-lg">
+                  <FaComments aria-hidden="true" />
                 </div>
                 <div>
-                  <div className="flex items-baseline space-x-1.5">
-                    <span className="text-2xl font-black text-slate-900 dark:text-white leading-tight">
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="font-display text-2xl font-bold leading-tight tracking-tight text-[#0B2A1E] dark:text-[#F3F8F2]">
                       {pendingSupportCount}
                     </span>
-                    <span className="text-xs font-bold text-slate-400">/ {supportMessages.length}</span>
+                    <span className="text-xs font-medium text-[#8A9A90]">/ {supportMessages.length}</span>
                   </div>
-                  <span className="text-[10px] uppercase font-black tracking-wider text-rose-600 dark:text-rose-400 block mt-0.5">
-                    Support Inquiries
+                  <span className="mt-0.5 block text-[10px] font-semibold uppercase tracking-[0.14em] text-[#5B6B62] dark:text-[#AFC8B9]">
+                    Support inquiries
                   </span>
                 </div>
               </a>
@@ -320,13 +323,13 @@ const AdminDashboard = () => {
             <div className="lg:col-span-7 space-y-6">
               
               {/* Waste Collected by Category Bar Chart */}
-              <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 rounded-3xl shadow-sm space-y-5">
+              <div className="rounded-[26px] border border-[#DDE7DD] bg-white p-5 shadow-[0_20px_48px_-32px_rgba(11,42,30,0.38)] dark:border-[#1A3227] dark:bg-[#0C1F17] sm:p-6 space-y-5">
                 <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-                  <h3 className="font-black text-slate-900 dark:text-white text-sm sm:text-base flex items-center space-x-2">
-                    <FaRecycle className="text-emerald-500" />
+                  <h3 className="flex items-center gap-2 font-display text-sm font-bold text-[#0B2A1E] dark:text-[#F3F8F2] sm:text-base">
+                    <FaRecycle className="h-4 w-4 text-[#0D7A52] dark:text-[#D7F27C]" aria-hidden="true" />
                     <span>Recycled Materials Throughput (kg)</span>
                   </h3>
-                  <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                  <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-[#0D7A52]/10 text-[#0D7A52] dark:text-[#D7F27C] border border-[#0D7A52]/15">
                     Live Weights
                   </span>
                 </div>
@@ -338,20 +341,20 @@ const AdminDashboard = () => {
                       const heightPercent = Math.min(100, Math.round((val / maxVal) * 100));
 
                       const barColors = {
-                        Plastic: 'bg-emerald-500 shadow-emerald-500/30',
-                        Paper: 'bg-sky-500 shadow-sky-500/30',
-                        Metal: 'bg-indigo-500 shadow-indigo-500/30',
-                        Glass: 'bg-amber-500 shadow-amber-500/30',
-                        Organic: 'bg-lime-500 shadow-lime-500/30',
-                        'E-Waste': 'bg-rose-500 shadow-rose-500/30'
+                        Plastic: 'bg-[#0B2A1E] dark:bg-[#D7F27C]',
+                        Paper: 'bg-[#0D7A52]',
+                        Metal: 'bg-[#2c5540]',
+                        Glass: 'bg-[#4db380]',
+                        Organic: 'bg-[#84cda5]',
+                        'E-Waste': 'bg-[#b4e1c7]'
                       };
 
                       return (
                         <div key={cat} className="flex-1 flex flex-col items-center group relative">
                           <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1">{val} kg</span>
-                          <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-xl h-28 flex items-end p-1">
+                          <div className="flex h-28 w-full items-end rounded-xl bg-[#EEF3EA] p-1 dark:bg-white/10">
                             <div 
-                              className={`w-full rounded-lg ${barColors[cat] || 'bg-emerald-500'} transition-all duration-700 shadow-sm`} 
+                              className={`w-full rounded-lg ${barColors[cat] || 'bg-[#0D7A52]'} transition-all duration-700`} 
                               style={{ height: `${heightPercent || 10}%` }}
                             ></div>
                           </div>
@@ -366,17 +369,17 @@ const AdminDashboard = () => {
               </div>
 
               {/* User Support Messages Inbox Preview */}
-              <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 rounded-3xl shadow-sm space-y-4">
+              <div className="rounded-[26px] border border-[#DDE7DD] bg-white p-5 shadow-[0_20px_48px_-32px_rgba(11,42,30,0.38)] dark:border-[#1A3227] dark:bg-[#0C1F17] sm:p-6 space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
                   <div className="flex items-center space-x-2.5">
-                    <div className="h-9 w-9 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center text-base border border-emerald-500/20">
+                    <div className="h-9 w-9 rounded-xl bg-[#0D7A52]/10 text-[#0D7A52] dark:text-[#D7F27C] flex items-center justify-center text-base border border-[#0D7A52]/15">
                       <FaComments />
                     </div>
                     <div>
-                      <h3 className="font-black text-slate-900 dark:text-white text-sm sm:text-base">
-                        Citizen Support Inquiries
+                      <h3 className="font-display text-sm font-bold text-[#0B2A1E] dark:text-[#F3F8F2] sm:text-base">
+                        Citizen support inquiries
                       </h3>
-                      <p className="text-[11px] text-slate-400 font-medium">Respond to user tickets in real-time</p>
+                      <p className="text-[11px] font-medium text-[#5B6B62] dark:text-[#AFC8B9]">Respond to citizen tickets in real time</p>
                     </div>
                   </div>
 
@@ -385,7 +388,7 @@ const AdminDashboard = () => {
                       <button
                         onClick={() => setSupportFilter('all')}
                         className={`px-2.5 py-1 rounded-lg transition-all ${
-                          supportFilter === 'all' ? 'bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-sm' : 'text-slate-400'
+                          supportFilter === 'all' ? 'bg-white dark:bg-slate-900 text-[#0D7A52] dark:text-[#D7F27C] shadow-sm' : 'text-slate-400'
                         }`}
                       >
                         All ({supportMessages.length})
@@ -401,7 +404,7 @@ const AdminDashboard = () => {
                     </div>
                     <a
                       href="/admin/support"
-                      className="px-3 py-1.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 rounded-xl text-xs font-black transition flex items-center space-x-1"
+                      className="px-3 py-1.5 bg-[#0D7A52]/10 hover:bg-[#0D7A52]/15 text-[#0D7A52] dark:text-[#D7F27C] rounded-xl text-xs font-black transition flex items-center space-x-1"
                     >
                       <span>Full Desk</span>
                       <FaArrowRight className="text-[10px]" />
@@ -411,7 +414,7 @@ const AdminDashboard = () => {
 
                 <div className="space-y-3 max-h-[380px] overflow-y-auto pr-1">
                   {filteredSupportMessages.slice(0, 4).map((msg) => (
-                    <div key={msg._id} className="p-3.5 bg-slate-50 dark:bg-slate-800/40 rounded-2xl border border-slate-200/60 dark:border-slate-800 space-y-2.5">
+                    <div key={msg._id} className="p-3.5 rounded-[18px] border border-[#DDE7DD] bg-[#F7FAF5] dark:border-[#1A3227] dark:bg-white/[0.04] space-y-2.5">
                       <div className="flex items-start justify-between">
                         <div>
                           <p className="font-black text-slate-900 dark:text-white text-xs flex items-center space-x-2">
@@ -425,7 +428,7 @@ const AdminDashboard = () => {
 
                         <span className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase ${
                           msg.status === 'replied' 
-                            ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' 
+                            ? 'bg-[#0D7A52]/10 text-[#0D7A52] dark:text-[#D7F27C] border border-[#0D7A52]/15' 
                             : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20'
                         }`}>
                           {msg.status === 'replied' ? '✓ Replied' : '⏳ Pending'}
@@ -433,7 +436,7 @@ const AdminDashboard = () => {
                       </div>
 
                       <div className="p-2.5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/60 dark:border-slate-800 text-xs space-y-1">
-                        <span className="text-[10px] font-black text-emerald-600 dark:text-emerald-400 uppercase tracking-wider block">
+                        <span className="text-[10px] font-black text-[#0D7A52] dark:text-[#D7F27C] uppercase tracking-wider block">
                           Subject: {msg.subject}
                         </span>
                         <p className="text-slate-800 dark:text-slate-200 font-medium text-[11px] leading-relaxed">
@@ -442,8 +445,8 @@ const AdminDashboard = () => {
                       </div>
 
                       {msg.adminReply && (
-                        <div className="p-2.5 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-xs space-y-1">
-                          <span className="text-[9px] font-black text-emerald-700 dark:text-emerald-300 uppercase tracking-wider flex items-center space-x-1">
+                        <div className="p-2.5 bg-[#0D7A52]/10 border border-[#0D7A52]/15 rounded-xl text-xs space-y-1">
+                          <span className="text-[9px] font-black text-[#0D7A52] dark:text-[#D7F27C] uppercase tracking-wider flex items-center space-x-1">
                             <FaReply className="h-2.5 w-2.5" />
                             <span>Your Admin Reply:</span>
                           </span>
@@ -452,7 +455,7 @@ const AdminDashboard = () => {
                       )}
 
                       {replyingMsgId === msg._id ? (
-                        <div className="p-3 bg-white dark:bg-slate-900 rounded-xl border border-emerald-500/40 space-y-2">
+                        <div className="p-3 bg-white dark:bg-slate-900 rounded-xl border border-[#0D7A52]/30 space-y-2">
                           <textarea
                             rows="2"
                             value={replyText}
@@ -475,7 +478,7 @@ const AdminDashboard = () => {
                               type="button"
                               onClick={() => handleSendReply(msg._id)}
                               disabled={sendingReply || !replyText.trim()}
-                              className="px-3.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-black rounded-lg shadow flex items-center space-x-1 cursor-pointer"
+                              className="flex cursor-pointer items-center gap-1.5 rounded-full bg-[#0B2A1E] px-3.5 py-1.5 text-[10px] font-semibold text-[#F3F8F2] transition-colors hover:bg-[#143B2C] disabled:opacity-50"
                             >
                               <FaPaperPlane className="h-2.5 w-2.5" />
                               <span>{sendingReply ? 'Sending...' : 'Send'}</span>
@@ -492,7 +495,7 @@ const AdminDashboard = () => {
                             }}
                             className="px-3 py-1 bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-black text-[11px] rounded-xl transition flex items-center space-x-1.5 cursor-pointer"
                           >
-                            <FaReply className="h-2.5 w-2.5 text-emerald-500" />
+                            <FaReply className="h-2.5 w-2.5 text-[#0D7A52] dark:text-[#D7F27C]" />
                             <span>{msg.adminReply ? 'Edit Reply' : 'Quick Reply'}</span>
                           </button>
                         </div>
@@ -514,17 +517,17 @@ const AdminDashboard = () => {
             <div className="lg:col-span-5 space-y-6">
               
               {/* Top Performing Drivers */}
-              <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 rounded-3xl shadow-sm space-y-4">
+              <div className="rounded-[26px] border border-[#DDE7DD] bg-white p-5 shadow-[0_20px_48px_-32px_rgba(11,42,30,0.38)] dark:border-[#1A3227] dark:bg-[#0C1F17] sm:p-6 space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-                  <h3 className="font-black text-slate-900 dark:text-white text-sm flex items-center space-x-2">
-                    <FaTruck className="text-emerald-500" />
-                    <span>Top Performing Drivers</span>
+                  <h3 className="flex items-center gap-2 font-display text-sm font-bold text-[#0B2A1E] dark:text-[#F3F8F2]">
+                    <FaTruck className="h-4 w-4 text-[#0D7A52] dark:text-[#D7F27C]" aria-hidden="true" />
+                    <span>Top performing drivers</span>
                   </h3>
-                  <span className="text-[10px] font-black uppercase text-emerald-500">Live Ranks</span>
+                  <span className="text-[10px] font-black uppercase text-[#0D7A52] dark:text-[#D7F27C]">Live Ranks</span>
                 </div>
 
                 <div className="space-y-2.5 text-xs">
-                  <div className="p-3 bg-slate-50 dark:bg-slate-800/40 rounded-2xl border border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                  <div className="p-3 rounded-[18px] border border-[#DDE7DD] bg-[#F7FAF5] dark:border-[#1A3227] dark:bg-white/[0.04] flex items-center justify-between">
                     <div className="flex items-center space-x-3">
                       <img src="https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=100" alt="Driver" className="h-9 w-9 rounded-xl object-cover ring-1 ring-emerald-500/30" />
                       <div>
@@ -538,7 +541,7 @@ const AdminDashboard = () => {
                     </span>
                   </div>
 
-                  <div className="p-3 bg-slate-50 dark:bg-slate-800/40 rounded-2xl border border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                  <div className="p-3 rounded-[18px] border border-[#DDE7DD] bg-[#F7FAF5] dark:border-[#1A3227] dark:bg-white/[0.04] flex items-center justify-between">
                     <div className="flex items-center space-x-3">
                       <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100" alt="Driver" className="h-9 w-9 rounded-xl object-cover ring-1 ring-emerald-500/30" />
                       <div>
@@ -555,31 +558,31 @@ const AdminDashboard = () => {
               </div>
 
               {/* Driver Approvals Queue */}
-              <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 rounded-3xl shadow-sm space-y-4">
+              <div className="rounded-[26px] border border-[#DDE7DD] bg-white p-5 shadow-[0_20px_48px_-32px_rgba(11,42,30,0.38)] dark:border-[#1A3227] dark:bg-[#0C1F17] sm:p-6 space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-                  <h3 className="font-black text-slate-900 dark:text-white text-sm flex items-center space-x-2">
-                    <FaShieldAlt className="text-sky-500" />
-                    <span>Driver Approvals ({pendingDrivers.length})</span>
+                  <h3 className="flex items-center gap-2 font-display text-sm font-bold text-[#0B2A1E] dark:text-[#F3F8F2]">
+                    <FaShieldAlt className="h-4 w-4 text-[#0D7A52] dark:text-[#D7F27C]" aria-hidden="true" />
+                    <span>Driver approvals ({pendingDrivers.length})</span>
                   </h3>
-                  <a href="/admin/drivers" className="text-xs text-emerald-600 font-bold hover:underline">
+                  <a href="/admin/drivers" className="text-xs text-[#0D7A52] dark:text-[#D7F27C] font-bold hover:underline">
                     View Fleet
                   </a>
                 </div>
                 
                 <div className="space-y-3">
                   {pendingDrivers.map((driver) => (
-                    <div key={driver._id} className="p-3.5 bg-slate-50 dark:bg-slate-800/30 rounded-2xl border border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs">
+                    <div key={driver._id} className="p-3.5 rounded-[18px] border border-[#DDE7DD] bg-[#F7FAF5] dark:border-[#1A3227] dark:bg-white/[0.04] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs">
                       <div>
                         <p className="font-black text-slate-900 dark:text-white text-xs">{driver.user?.name}</p>
                         <p className="text-[10px] text-slate-400 font-medium">{driver.user?.email}</p>
-                        <span className="text-[10px] text-emerald-600 dark:text-emerald-400 block pt-0.5 font-bold">
+                        <span className="text-[10px] text-[#0D7A52] dark:text-[#D7F27C] block pt-0.5 font-bold">
                           {driver.vehicleType} • Code: {driver.vehicleNumber}
                         </span>
                       </div>
                       
                       <button 
                         onClick={() => handleApproveDriver(driver._id)}
-                        className="w-full sm:w-auto px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-black rounded-xl text-xs transition shadow-xs cursor-pointer"
+                        className="w-full cursor-pointer rounded-full bg-[#0B2A1E] px-3.5 py-1.5 text-xs font-semibold text-[#F3F8F2] transition-colors hover:bg-[#143B2C] dark:bg-[#D7F27C] dark:text-[#0B2A1E] sm:w-auto"
                       >
                         Approve
                       </button>
@@ -587,8 +590,8 @@ const AdminDashboard = () => {
                   ))}
 
                   {pendingDrivers.length === 0 && (
-                    <div className="p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl text-center space-y-1">
-                      <FaCheckCircle className="h-6 w-6 text-emerald-500 mx-auto" />
+                    <div className="p-4 bg-[#0D7A52]/10 border border-[#0D7A52]/15 rounded-2xl text-center space-y-1">
+                      <FaCheckCircle className="h-6 w-6 text-[#0D7A52] dark:text-[#D7F27C] mx-auto" />
                       <p className="text-xs font-black text-slate-900 dark:text-white">All Drivers Verified</p>
                       <span className="text-[10px] text-slate-400 font-medium block">
                         No pending driver license registrations to review.
@@ -599,13 +602,13 @@ const AdminDashboard = () => {
               </div>
 
               {/* System Settings Quick Configuration */}
-              <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 rounded-3xl shadow-sm space-y-4">
+              <div className="rounded-[26px] border border-[#DDE7DD] bg-white p-5 shadow-[0_20px_48px_-32px_rgba(11,42,30,0.38)] dark:border-[#1A3227] dark:bg-[#0C1F17] sm:p-6 space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-                  <h3 className="font-black text-slate-900 dark:text-white text-sm flex items-center space-x-2">
-                    <FaTools className="text-emerald-500" />
-                    <span>Quick Configuration</span>
+                  <h3 className="flex items-center gap-2 font-display text-sm font-bold text-[#0B2A1E] dark:text-[#F3F8F2]">
+                    <FaTools className="h-4 w-4 text-[#0D7A52] dark:text-[#D7F27C]" aria-hidden="true" />
+                    <span>Quick configuration</span>
                   </h3>
-                  <a href="/admin/settings" className="text-xs text-emerald-600 font-bold hover:underline">
+                  <a href="/admin/settings" className="text-xs text-[#0D7A52] dark:text-[#D7F27C] font-bold hover:underline">
                     Advanced
                   </a>
                 </div>
@@ -628,7 +631,7 @@ const AdminDashboard = () => {
                       type="checkbox" 
                       checked={systemMaintenance} 
                       onChange={(e) => setSystemMaintenance(e.target.checked)}
-                      className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                      className="h-4 w-4 rounded border-slate-300 text-[#0D7A52] dark:text-[#D7F27C] focus:ring-emerald-500"
                     />
                     <span className="font-bold text-slate-700 dark:text-slate-300 text-xs">
                       Enable System Maintenance Mode
@@ -637,7 +640,7 @@ const AdminDashboard = () => {
 
                   <button 
                     type="submit" 
-                    className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-black rounded-xl transition-all shadow cursor-pointer text-xs"
+                    className="w-full cursor-pointer rounded-full bg-[#0B2A1E] py-2.5 text-xs font-semibold text-[#F3F8F2] transition-colors hover:bg-[#143B2C] dark:bg-[#D7F27C] dark:text-[#0B2A1E]"
                   >
                     Save Configuration
                   </button>

@@ -108,8 +108,8 @@ const Navbar = () => {
       <nav
         className={`sticky top-0 z-50 ${
           isLandingPage 
-            ? 'bg-white/80 dark:bg-[#07131f]/80 backdrop-blur-2xl border-b border-slate-200/70 dark:border-slate-800/80 text-slate-900 dark:text-white shadow-[0_1px_0_rgba(255,255,255,0.6)] dark:shadow-none' 
-            : 'bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-900/10 border-b border-emerald-400/20'
+            ? 'bg-[#F5F7F1]/85 dark:bg-[#06130D]/85 backdrop-blur-2xl border-b border-[#DDE7DD] dark:border-[#1A3227] text-[#0B2A1E] dark:text-[#F3F8F2]' 
+            : 'bg-[#0B2A1E] text-[#F3F8F2] shadow-[0_18px_40px_-30px_rgba(11,42,30,0.9)] border-b border-white/10'
         } transition-colors duration-300`}
         style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
       >
@@ -123,16 +123,16 @@ const Navbar = () => {
               onClick={() => setIsOpen(false)}
             >
               <div className={`h-9 w-9 rounded-xl flex items-center justify-center text-lg shadow-sm ${
-                isLandingPage ? 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white' : 'bg-white text-emerald-700'
+                isLandingPage ? 'bg-[#0B2A1E] text-[#D7F27C]' : 'bg-[#D7F27C] text-[#0B2A1E]'
               }`}>
                 <FaLeaf className="transform -rotate-12" />
               </div>
               <div className="flex flex-col">
-                <span className={`text-xs font-black uppercase tracking-wider leading-none ${isLandingPage ? 'text-slate-900 dark:text-white' : 'text-white'}`}>
-                  ECOREWARD
+                <span className={`font-display text-[13px] font-bold tracking-tight leading-none ${isLandingPage ? 'text-[#0B2A1E] dark:text-[#F3F8F2]' : 'text-[#F3F8F2]'}`}>
+                  EcoReward
                 </span>
-                <span className={`text-[9px] font-mono leading-none mt-0.5 ${isLandingPage ? 'text-slate-500 dark:text-slate-400' : 'text-emerald-100'}`}>
-                  Recycle Today, Reward Tomorrow
+                <span className={`text-[9px] leading-none mt-1 ${isLandingPage ? 'text-[#5B6B62] dark:text-[#9FB3A6]' : 'text-[#AFC8B9]'}`}>
+                  Recycle today, reward tomorrow
                 </span>
               </div>
             </Link>
@@ -148,9 +148,9 @@ const Navbar = () => {
                     { label: 'How It Works', href: '#how-it-works', type: 'hash' },
                     { label: 'Contact', href: '#contact', type: 'hash' },
                   ].map((item) => item.type === 'route' ? (
-                    <Link key={item.label} to={item.href} className="px-3 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-500/8 transition-all">{item.label}</Link>
+                    <Link key={item.label} to={item.href} className="px-3.5 py-2 rounded-full text-[#42554A] dark:text-[#C6D9CD] hover:text-[#0B2A1E] dark:hover:text-[#D7F27C] hover:bg-[#0B2A1E]/5 transition-colors">{item.label}</Link>
                   ) : (
-                    <a key={item.label} href={item.href} className="px-3 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-500/8 transition-all">{item.label}</a>
+                    <a key={item.label} href={item.href} className="px-3.5 py-2 rounded-full text-[#42554A] dark:text-[#C6D9CD] hover:text-[#0B2A1E] dark:hover:text-[#D7F27C] hover:bg-[#0B2A1E]/5 transition-colors">{item.label}</a>
                   ))}
                 </div>
 
@@ -168,18 +168,18 @@ const Navbar = () => {
                   {user ? (
                     <Link 
                       to={getDashboardLink()} 
-                      className="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-extrabold text-xs shadow-md shadow-emerald-600/20 hover:shadow-emerald-500/30 hover:-translate-y-0.5 transition-all"
+                      className="px-5 py-2.5 rounded-full bg-[#0B2A1E] text-[#F3F8F2] font-semibold text-xs hover:bg-[#143B2C] transition-colors"
                     >
                       Dashboard
                     </Link>
                   ) : (
-                    <div className="flex items-center gap-2 text-xs font-bold">
-                      <Link to="/login" className="px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-500/8 transition-all">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold">
+                      <Link to="/login" className="px-3.5 py-2 rounded-full text-[#42554A] dark:text-[#C6D9CD] hover:text-[#0B2A1E] dark:hover:text-[#D7F27C] transition-colors">
                         Login
                       </Link>
                       <Link 
                         to="/signup" 
-                        className="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-extrabold shadow-md shadow-emerald-600/20 hover:shadow-emerald-500/30 hover:-translate-y-0.5 transition-all"
+                        className="px-5 py-2.5 rounded-full bg-[#0B2A1E] text-[#F3F8F2] hover:bg-[#143B2C] transition-colors"
                       >
                         Sign Up
                       </Link>
@@ -197,14 +197,14 @@ const Navbar = () => {
                   onClick={() => setShowCommandPalette(true)}
                   className="hidden sm:relative sm:block w-64 md:w-80 lg:w-96 cursor-pointer group"
                 >
-                  <FaSearch className="absolute left-3.5 top-2.5 text-emerald-600 dark:text-emerald-400 text-xs transition-colors" />
+                  <FaSearch className="absolute left-3.5 top-2.5 text-[#D7F27C] text-xs transition-colors" />
                   <input
                     type="text"
                     readOnly
                     onClick={() => setShowCommandPalette(true)}
                     placeholder="Search scrap rates, pickups, tools... (Ctrl + K)"
                     aria-label="Open search and command palette"
-                    className="w-full pl-9 pr-4 py-1.5 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-full text-xs font-semibold placeholder-slate-400 focus:outline-none transition-all border border-emerald-300/40 shadow-inner cursor-pointer"
+                    className="w-full pl-9 pr-4 py-2 bg-white/[0.08] text-[#F3F8F2] rounded-full text-xs font-medium placeholder-[#8FA99A] focus:outline-none focus:bg-white/[0.12] transition-colors border border-white/15 cursor-pointer"
                   />
                 </div>
 
@@ -218,12 +218,12 @@ const Navbar = () => {
                       triggerHaptic(20);
                       if (openDistrictModal) openDistrictModal();
                     }}
-                    className="hidden sm:flex items-center space-x-1.5 px-3 py-1.5 bg-emerald-800/60 hover:bg-emerald-800/90 text-white rounded-full border border-emerald-400/30 text-xs font-bold cursor-pointer active:scale-95 transition shadow-xs"
+                    className="hidden sm:flex items-center space-x-1.5 px-3 py-1.5 bg-white/[0.08] hover:bg-white/[0.14] text-[#F3F8F2] rounded-full border border-white/15 text-xs font-medium cursor-pointer active:scale-95 transition-colors"
                     title="Select Location (38 Districts)"
                   >
-                    <FaMapMarkerAlt className="text-emerald-300 text-xs shrink-0" />
+                    <FaMapMarkerAlt className="text-[#D7F27C] text-xs shrink-0" />
                     <span className="truncate">{currentDistrict?.name || 'Coimbatore'}</span>
-                    <span className="text-[10px] text-emerald-200">⌵</span>
+                    <span className="text-[10px] text-[#AFC8B9]">⌵</span>
                   </button>
 
                   {/* EcoPoints Balance Pill (Mobile Theme Matching) */}
@@ -231,10 +231,10 @@ const Navbar = () => {
                     <button
                       type="button"
                       onClick={() => navigate('/redeem')}
-                      className="hidden md:flex items-center space-x-1.5 px-3 py-1.5 bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-300/30 rounded-full text-xs font-extrabold cursor-pointer active:scale-95 transition shadow-xs"
+                      className="hidden md:flex items-center space-x-1.5 px-3 py-1.5 bg-[#D7F27C] hover:bg-[#E4F898] text-[#0B2A1E] rounded-full text-xs font-bold cursor-pointer active:scale-95 transition-colors"
                       title="EcoPoints Wallet"
                     >
-                      <FaCoins className="text-amber-300 text-xs shrink-0" />
+                      <FaCoins className="text-[#0B2A1E] text-xs shrink-0" />
                       <span>{user?.points || 0} pts</span>
                     </button>
                   )}
@@ -242,14 +242,14 @@ const Navbar = () => {
                   {/* Sun / Moon Theme Toggle Button */}
                   <button 
                     onClick={toggleTheme}
-                    className="touch-target p-2 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-white transition-all cursor-pointer shadow-xs"
+                    className="touch-target p-2 rounded-full bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 text-[#F3F8F2] transition-colors cursor-pointer"
                     aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
                     title={isDark ? "Switch to Light Theme" : "Switch to Dark Theme"}
                   >
                     {isDark ? (
-                      <FaSun className="h-3.5 w-3.5 text-amber-300 animate-spin-slow" />
+                      <FaSun className="h-3.5 w-3.5 text-[#D7F27C]" />
                     ) : (
-                      <FaMoon className="h-3.5 w-3.5 text-white" />
+                      <FaMoon className="h-3.5 w-3.5 text-[#F3F8F2]" />
                     )}
                   </button>
 
@@ -262,11 +262,11 @@ const Navbar = () => {
                         triggerHaptic(30);
                         requestPushPermission(addToast);
                       }}
-                      className="touch-target p-2 bg-white/15 hover:bg-white/25 border border-white/20 text-white rounded-full text-xs relative transition-colors cursor-pointer shadow-xs"
+                      className="touch-target p-2 bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 text-[#F3F8F2] rounded-full text-xs relative transition-colors cursor-pointer"
                       aria-label="Enable or manage notifications"
                       title="Notifications"
                     >
-                      <FaBell className="h-3.5 w-3.5 text-white" aria-hidden="true" />
+                      <FaBell className="h-3.5 w-3.5 text-[#F3F8F2]" aria-hidden="true" />
                     </button>
                   )}
 
@@ -275,24 +275,24 @@ const Navbar = () => {
                     <button 
                       type="button"
                       onClick={() => setIsOpen(prev => !prev)}
-                      className="touch-target flex items-center space-x-2 px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-white transition cursor-pointer shadow-xs"
+                      className="touch-target flex items-center space-x-2 px-2.5 py-1 rounded-full bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 text-[#F3F8F2] transition-colors cursor-pointer"
                       aria-label="Toggle portal navigation menu"
                       aria-expanded={isOpen}
                       aria-controls="desktop-portal-menu"
                       title="Toggle Portal Navigation Menu"
                     >
-                      <div className="h-6 w-6 rounded-full bg-white text-emerald-700 flex items-center justify-center text-xs font-black shadow-xs">
+                      <div className="h-6 w-6 rounded-full bg-[#D7F27C] text-[#0B2A1E] flex items-center justify-center text-xs font-bold">
                         <FaLeaf className="h-3 w-3" />
                       </div>
                       <div className="hidden lg:flex flex-col text-left">
-                        <span className="font-black text-white text-xs leading-none">
+                        <span className="font-semibold text-[#F3F8F2] text-xs leading-none">
                           {user?.name?.replace(/\s*\([^)]*\)/g, '') || user?.name || 'Palani'}
                         </span>
-                        <span className="text-[9px] text-emerald-200 font-semibold leading-none mt-0.5">
-                          Citizen Account
+                        <span className="text-[9px] text-[#AFC8B9] leading-none mt-0.5 capitalize">
+                          {user?.role || 'Citizen'} account
                         </span>
                       </div>
-                      <span className="text-[10px] text-emerald-200">⌵</span>
+                      <span className="text-[10px] text-[#AFC8B9]">⌵</span>
                     </button>
                   )}
 
@@ -300,7 +300,7 @@ const Navbar = () => {
                   <button
                     type="button"
                     onClick={() => setShowMobileSearch(prev => !prev)}
-                    className="touch-target sm:hidden p-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white transition-all shadow-xs cursor-pointer active:scale-95"
+                    className="touch-target sm:hidden p-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 text-[#F3F8F2] transition-colors cursor-pointer active:scale-95"
                     aria-label={showMobileSearch ? 'Hide search' : 'Show search'}
                     aria-expanded={showMobileSearch}
                     aria-controls="mobile-navbar-search"
@@ -316,7 +316,7 @@ const Navbar = () => {
                       triggerHaptic(20);
                       setIsOpen(prev => !prev);
                     }}
-                    className="touch-target p-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white transition-all shadow-xs cursor-pointer active:scale-95"
+                    className="touch-target p-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 text-[#F3F8F2] transition-colors cursor-pointer active:scale-95"
                     aria-label="Toggle portal menu list"
                     aria-expanded={isOpen}
                     aria-controls="desktop-portal-menu"
@@ -333,28 +333,28 @@ const Navbar = () => {
 
           {/* AUTHENTICATED PORTAL DROP-DOWN / SLIDE-DOWN DRAWER MENU */}
           {!isLandingPage && user && isOpen && (
-            <div id="desktop-portal-menu" className="py-4 px-3 sm:px-6 border-t border-slate-200 dark:border-slate-800 bg-white/98 dark:bg-[#071518]/98 backdrop-blur-xl shadow-2xl animate-fadeIn">
+            <div id="desktop-portal-menu" className="py-4 px-3 sm:px-6 border-t border-white/10 bg-[#0B2A1E] shadow-[0_30px_50px_-30px_rgba(0,0,0,0.55)] animate-fadeIn">
               <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-start justify-between gap-4">
                 
                 {/* User Info Strip */}
-                <div className="p-3.5 bg-slate-50 dark:bg-slate-800/80 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-3 shrink-0 md:w-72 shadow-xs">
+                <div className="p-3.5 bg-white/[0.06] rounded-2xl border border-white/10 flex items-center justify-between gap-3 shrink-0 md:w-72">
                   <div className="flex items-center space-x-3">
                     <img 
                       src={getAvatarUrl(user, user?.name)} 
                       onError={(e) => handleAvatarError(e, user?.name)}
                       alt="Avatar" 
-                      className="h-10 w-10 rounded-full object-cover ring-2 ring-emerald-500/40"
+                      className="h-10 w-10 rounded-full object-cover ring-2 ring-[#D7F27C]/50"
                     />
                     <div className="min-w-0">
-                      <h4 className="text-xs font-black text-slate-900 dark:text-white truncate">
+                      <h4 className="text-xs font-semibold text-[#F3F8F2] truncate">
                         {user?.name || 'Eco Member'}
                       </h4>
-                      <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-extrabold capitalize block">
-                        {user.role} Portal
+                      <span className="text-[10px] text-[#AFC8B9] font-medium capitalize block">
+                        {user.role} portal
                       </span>
                     </div>
                   </div>
-                  <span className="px-2.5 py-1 bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-[10px] font-black rounded-lg border border-emerald-500/30 shrink-0">
+                  <span className="px-2.5 py-1 bg-[#D7F27C] text-[#0B2A1E] text-[10px] font-bold rounded-full shrink-0">
                     {user.points || 0} pts
                   </span>
                 </div>
@@ -369,13 +369,13 @@ const Navbar = () => {
                         key={idx}
                         to={link.path}
                         onClick={() => setIsOpen(false)}
-                        className={`p-2.5 rounded-xl border flex items-center space-x-2 text-xs font-bold transition-all cursor-pointer ${
+                        className={`p-2.5 rounded-xl border flex items-center space-x-2 text-xs font-semibold transition-colors cursor-pointer ${
                           isActive
-                            ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
-                            : 'bg-white dark:bg-slate-800/60 hover:bg-emerald-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200/80 dark:border-slate-700/80'
+                            ? 'bg-[#D7F27C] text-[#0B2A1E] border-[#D7F27C]'
+                            : 'bg-white/[0.05] hover:bg-white/[0.12] text-[#E6F0EA] border-white/10'
                         }`}
                       >
-                        <Icon className={`text-sm shrink-0 ${isActive ? 'text-white' : 'text-emerald-600 dark:text-emerald-400'}`} />
+                        <Icon className={`text-sm shrink-0 ${isActive ? 'text-[#0B2A1E]' : 'text-[#D7F27C]'}`} />
                         <span className="truncate">{link.label}</span>
                       </Link>
                     );
@@ -386,7 +386,7 @@ const Navbar = () => {
                 <div className="shrink-0 pt-2 md:pt-0">
                   <button
                     onClick={handleLogout}
-                    className="w-full md:w-auto px-4 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-300 hover:bg-rose-100 font-black text-xs border border-rose-300 dark:border-rose-800 flex items-center justify-center space-x-2 cursor-pointer active:scale-95 transition"
+                    className="w-full md:w-auto px-4 py-2.5 rounded-xl bg-rose-500/10 text-rose-200 hover:bg-rose-500/20 font-semibold text-xs border border-rose-400/25 flex items-center justify-center space-x-2 cursor-pointer active:scale-95 transition-colors"
                   >
                     <FaSignOutAlt className="text-xs" />
                     <span>Logout</span>
@@ -398,7 +398,7 @@ const Navbar = () => {
 
           {/* MOBILE LANDING PAGE SLIDE-DOWN DRAWER MENU */}
           {isLandingPage && isOpen && (
-            <div className="md:hidden py-4 border-t border-slate-200 dark:border-slate-800 space-y-3 px-2 bg-white dark:bg-[#06121e] animate-fadeIn">
+            <div className="md:hidden py-4 border-t border-[#DDE7DD] dark:border-[#1A3227] space-y-3 px-2 bg-[#F5F7F1] dark:bg-[#0A1F16] animate-fadeIn">
               <div className="flex flex-col space-y-2 text-sm font-extrabold">
                 <Link 
                   to="/" 
@@ -450,7 +450,7 @@ const Navbar = () => {
                   <Link 
                     to={getDashboardLink()}
                     onClick={() => setIsOpen(false)}
-                    className="flex-1 py-2 px-3 rounded-xl bg-emerald-600 text-white text-center font-bold text-xs"
+                    className="flex-1 py-2 px-3 rounded-full bg-[#0B2A1E] text-[#F3F8F2] dark:bg-[#D7F27C] dark:text-[#0B2A1E] text-center font-semibold text-xs"
                   >
                     Dashboard
                   </Link>
@@ -466,7 +466,7 @@ const Navbar = () => {
                     <Link 
                       to="/signup"
                       onClick={() => setIsOpen(false)}
-                      className="flex-1 py-2 text-center rounded-xl bg-emerald-600 text-white font-bold text-xs"
+                      className="flex-1 py-2 text-center rounded-full bg-[#0B2A1E] text-[#F3F8F2] dark:bg-[#D7F27C] dark:text-[#0B2A1E] font-semibold text-xs"
                     >
                       Sign Up
                     </Link>
@@ -478,16 +478,16 @@ const Navbar = () => {
 
           {/* Expandable Mobile Search Bar */}
           {!isLandingPage && showMobileSearch && (
-            <div id="mobile-navbar-search" className="sm:hidden px-2 pb-3 pt-1 border-t border-slate-100 dark:border-slate-800 animate-fadeIn">
+            <div id="mobile-navbar-search" className="sm:hidden px-2 pb-3 pt-2 border-t border-white/10 animate-fadeIn">
               <div className="relative">
-                <FaSearch className="absolute left-3 top-3 text-slate-400 text-xs" aria-hidden="true" />
+                <FaSearch className="absolute left-3 top-3 text-[#D7F27C] text-xs" aria-hidden="true" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search catalog, pickups, orders..."
                   aria-label="Search catalog, pickups and orders"
-                  className="w-full pl-9 pr-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs font-semibold text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-emerald-500 border border-transparent dark:border-slate-700"
+                  className="w-full pl-9 pr-3 py-2 bg-white/[0.08] rounded-full text-xs font-medium text-[#F3F8F2] placeholder-[#8FA99A] focus:outline-none focus:ring-1 focus:ring-[#D7F27C]/60 border border-white/15"
                 />
               </div>
             </div>

@@ -1,17 +1,17 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { FaEye, FaEyeSlash, FaSpinner } from 'react-icons/fa';
+import { FaEye, FaEyeSlash, FaSpinner, FaUser, FaLock, FaTruck, FaLandmark, FaShieldAlt, FaArrowRight } from 'react-icons/fa';
 import { motion } from 'framer-motion';
 import { updatePageSEO } from '../utils/seo';
 import AuthLayout from '../components/AuthLayout';
 
 const ROLES = [
-  { id: 'user', name: 'Citizen', icon: '🧑', badge: 'Doorstep Recycling', portalDesc: 'Doorstep scrap pickup & instant UPI cash rewards', destination: '/dashboard', defaultEmail: 'user@ecoreward.com' },
-  { id: 'driver', name: 'Driver', icon: '🚚', badge: 'EV Fleet Partner', portalDesc: 'Route pickups, QR weighing & daily logistics earnings', destination: '/driver', defaultEmail: 'driver@ecoreward.com' },
-  { id: 'municipality', name: 'Municipal', icon: '🏛️', badge: 'Ward SWM Admin', portalDesc: 'Zonal waste command, GIS heatmap & grievance hub', destination: '/municipality/dashboard', defaultEmail: 'municipality@ecoreward.com' },
-  { id: 'admin', name: 'Admin HQ', icon: '👑', badge: '38 Districts HQ', portalDesc: 'Centralized state recycling analytics & ESG control', destination: '/admin', defaultEmail: 'admin@ecoreward.com' }
+  { id: 'user', name: 'Citizen', Icon: FaUser, badge: 'Doorstep Recycling', portalDesc: 'Doorstep scrap pickup & instant UPI cash rewards', destination: '/dashboard', defaultEmail: 'user@ecoreward.com' },
+  { id: 'driver', name: 'Driver', Icon: FaTruck, badge: 'EV Fleet Partner', portalDesc: 'Route pickups, QR weighing & daily logistics earnings', destination: '/driver', defaultEmail: 'driver@ecoreward.com' },
+  { id: 'municipality', name: 'Municipal', Icon: FaLandmark, badge: 'Ward SWM Admin', portalDesc: 'Zonal waste command, GIS heatmap & grievance hub', destination: '/municipality/dashboard', defaultEmail: 'municipality@ecoreward.com' },
+  { id: 'admin', name: 'Admin HQ', Icon: FaShieldAlt, badge: '38 Districts HQ', portalDesc: 'Centralized state recycling analytics & ESG control', destination: '/admin', defaultEmail: 'admin@ecoreward.com' }
 ];
 
 const Login = () => {
@@ -76,12 +76,12 @@ const Login = () => {
     }
   };
 
-  const inputClass = 'w-full eco-auth-input rounded-xl py-3 px-4 text-white placeholder:text-slate-400 text-sm font-semibold outline-none transition-all';
-  const labelClass = 'block text-[11px] font-bold uppercase tracking-[0.14em] text-white/70 mb-2';
+  const inputClass = 'eco-auth-input w-full rounded-[14px] py-3 pr-4 text-sm font-medium outline-none transition-all';
+  const labelClass = 'mb-1.5 block text-xs font-semibold text-[#3D4F45]';
 
   return (
     <AuthLayout
-      title="Welcome Back"
+      title="Welcome back"
       subtitle="Sign in to manage pickups, rewards, and your eco impact."
       badge="Secure Access"
       sideTitle="One platform for every EcoReward role."
@@ -93,11 +93,12 @@ const Login = () => {
       ]}
       backgroundImage="/images/eco_sprout_auth_bg.jpg"
     >
-      <div className="space-y-5">
+      <div className="space-y-4">
         <div>
-          <p className={labelClass}>Select Portal</p>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-1.5 rounded-2xl bg-black/20 border border-white/10">
+          <p className={labelClass}>Select portal</p>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {ROLES.map((role) => {
+              const Icon = role.Icon;
               const selected = selectedRole === role.id;
               return (
                 <button
@@ -105,34 +106,62 @@ const Login = () => {
                   type="button"
                   onClick={() => handleRoleChange(role.id)}
                   aria-pressed={selected}
-                  className={`py-2.5 px-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${selected ? 'bg-white text-slate-900 shadow-md' : 'text-white/75 hover:text-white hover:bg-white/8'}`}
+                  className={`group flex flex-col items-center justify-center gap-1.5 rounded-[14px] border px-2 py-2 text-[11px] font-semibold transition-all ${
+                    selected
+                      ? 'border-[#0B2A1E] bg-[#0B2A1E] text-white shadow-[0_12px_24px_-14px_rgba(11,42,30,0.8)]'
+                      : 'border-[#D8E2D9] bg-white text-[#42554A] hover:border-[#B9CDBF] hover:bg-[#F7FAF5]'
+                  }`}
                 >
-                  <span aria-hidden="true">{role.icon}</span>
-                  <span className="truncate">{role.name}</span>
+                  <Icon className={`text-[15px] ${selected ? 'text-[#D7F27C]' : 'text-[#7C8F84] group-hover:text-[#0D7A52]'}`} aria-hidden="true" />
+                  <span className="max-w-full truncate leading-none">{role.name}</span>
                 </button>
               );
             })}
           </div>
-          <p className="text-[11px] text-white/60 mt-2.5 text-center">
-            <span className="font-semibold text-emerald-300">{activeRole.name} Portal</span> • {activeRole.badge}
+          <p className="mt-2.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-[11px] font-medium text-[#5B6B62]">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-[#0D7A52]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#0D7A52]" aria-hidden="true" />
+              {activeRole.name} Portal
+            </span>
+            <span className="text-[#C3D0C6]" aria-hidden="true">/</span>
+            <span>{activeRole.badge}</span>
           </p>
         </div>
 
         {error && (
-          <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="p-3 rounded-xl bg-rose-500/15 border border-rose-400/30 text-rose-100 text-xs font-medium text-center">
+          <motion.div
+            role="alert"
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="rounded-[14px] border border-[#F2CFCF] bg-[#FDF2F2] p-3 text-center text-xs font-medium text-[#9B2C2C]"
+          >
             {error}
           </motion.div>
         )}
 
-        <form onSubmit={handleLoginSubmit} autoComplete="off" className="space-y-4">
+        <form onSubmit={handleLoginSubmit} autoComplete="off" className="space-y-3.5">
           <div>
-            <label htmlFor="login-identifier" className={labelClass}>Email or Mobile</label>
-            <input id="login-identifier" name="username" type="text" value={emailOrPhone} onChange={(e) => setEmailOrPhone(e.target.value)} placeholder="Enter email or mobile number" autoComplete="username" required className={inputClass} />
+            <label htmlFor="login-identifier" className={labelClass}>Email or mobile</label>
+            <div className="relative">
+              <FaUser className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[12px] text-[#8A9A90]" aria-hidden="true" />
+              <input
+                id="login-identifier"
+                name="username"
+                type="text"
+                value={emailOrPhone}
+                onChange={(e) => setEmailOrPhone(e.target.value)}
+                placeholder="Enter email or mobile number"
+                autoComplete="username"
+                required
+                className={`${inputClass} pl-10`}
+              />
+            </div>
           </div>
 
           <div>
             <label htmlFor="login-password" className={labelClass}>Password</label>
             <div className="relative">
+              <FaLock className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[12px] text-[#8A9A90]" aria-hidden="true" />
               <input
                 id="login-password"
                 name="password"
@@ -143,12 +172,12 @@ const Login = () => {
                 autoComplete="current-password"
                 data-lpignore="true"
                 required
-                className={`${inputClass} pr-11`}
+                className={`${inputClass} pl-10 pr-11`}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="touch-target absolute right-2 top-1/2 -translate-y-1/2 text-white/55 hover:text-white p-1"
+                className="touch-target absolute right-2 top-1/2 flex -translate-y-1/2 items-center justify-center rounded-lg p-1.5 text-[#73847A] transition-colors hover:text-[#0B2A1E]"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
                 aria-pressed={showPassword}
               >
@@ -157,21 +186,46 @@ const Login = () => {
             </div>
           </div>
 
-          <div className="flex items-center justify-between text-xs text-white/70 gap-3">
-            <label htmlFor="rememberMe" className="flex items-center gap-2 cursor-pointer select-none">
-              <input type="checkbox" id="rememberMe" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} className="h-4 w-4 rounded border-white/20 bg-white/10 accent-emerald-500" />
+          <div className="flex items-center justify-between gap-3 text-xs text-[#5B6B62]">
+            <label htmlFor="rememberMe" className="flex cursor-pointer select-none items-center gap-2">
+              <input
+                type="checkbox"
+                id="rememberMe"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                className="h-4 w-4 rounded border-[#C3D0C6] accent-[#0D7A52]"
+              />
               <span>Remember me</span>
             </label>
-            <Link to="/forgot-password" className="hover:text-white font-medium transition-colors">Forgot password?</Link>
+            <Link to="/forgot-password" className="font-medium text-[#0D7A52] underline-offset-4 transition-colors hover:text-[#0B2A1E] hover:underline">
+              Forgot password?
+            </Link>
           </div>
 
-          <button type="submit" disabled={loading} className="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-sm shadow-lg shadow-emerald-500/20 transition-all active:scale-[0.99] disabled:opacity-60 flex items-center justify-center gap-2">
-            {loading ? <><FaSpinner className="animate-spin" /><span>Signing in...</span></> : <span>Sign In</span>}
+          <button
+            type="submit"
+            disabled={loading}
+            className="group flex w-full items-center justify-between gap-3 rounded-[14px] bg-[#0B2A1E] px-5 py-3 text-sm font-semibold text-white shadow-[0_18px_36px_-22px_rgba(11,42,30,0.9)] transition-all hover:bg-[#143B2C] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {loading ? (
+              <span className="flex items-center gap-2.5">
+                <FaSpinner className="animate-spin text-[#D7F27C]" aria-hidden="true" />
+                <span>Signing in...</span>
+              </span>
+            ) : (
+              <span>Sign In</span>
+            )}
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#D7F27C] text-[11px] text-[#0B2A1E] transition-transform group-hover:translate-x-0.5">
+              {loading ? <FaSpinner className="animate-spin" aria-hidden="true" /> : <FaArrowRight aria-hidden="true" />}
+            </span>
           </button>
         </form>
 
-        <p className="text-center text-sm text-white/65">
-          New to EcoReward? <Link to="/signup" className="font-bold text-white hover:text-emerald-300 transition-colors">Create account</Link>
+        <p className="text-center text-sm text-[#5B6B62]">
+          New to EcoReward?{' '}
+          <Link to="/signup" className="font-semibold text-[#0D7A52] underline-offset-4 transition-colors hover:text-[#0B2A1E] hover:underline">
+            Create account
+          </Link>
         </p>
       </div>
     </AuthLayout>
